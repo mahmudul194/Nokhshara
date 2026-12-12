@@ -22,6 +22,7 @@ import { EscrowModule } from './payouts/escrow.module';
 import { PdfModule } from './orders/pdf.module';
 import { CustomerModule } from './customer/customer.module';
 import { VendorPortalModule } from './vendors/vendor-portal.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { VendorPortalModule } from './vendors/vendor-portal.module';
     PdfModule,
     CustomerModule,
     VendorPortalModule,
+    AdminModule,
   ],
   providers: [
     {
