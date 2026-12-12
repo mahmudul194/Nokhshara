@@ -192,9 +192,10 @@ export class AuthController {
     );
 
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    const adminSlug = (process.env.ADMIN_PATH || 'nk-9f4a8c2e7b1d').replace(/^\/+|\/+$/g, '');
     const redirectPath =
       result.user.role === 'admin'
-        ? '/admin/dashboard'
+        ? `/${adminSlug}/dashboard`
         : result.user.role === 'vendor'
           ? '/vendor/dashboard'
           : '/account';
