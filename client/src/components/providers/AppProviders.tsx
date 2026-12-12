@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
+import { useAuthStore } from '@/stores/authStore';
 
 const BrandedIntro = dynamic(
   () => import('@/components/motion/MotionPrimitives').then((m) => m.BrandedIntro),
@@ -34,6 +35,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    void useAuthStore.getState().fetchMe();
+  }, []);
 
   useEffect(() => {
     const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;

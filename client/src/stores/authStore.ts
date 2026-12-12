@@ -10,7 +10,7 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   loading: false,
   setUser: (user) => set({ user }),
@@ -21,8 +21,12 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ user, loading: false });
       return user;
     } catch {
-      set({ user: null, loading: false });
-      return null;
+      if (!get().user) {
+        set({ user: null, loading: false });
+      } else {
+        set({ loading: false });
+      }
+      return get().user;
     }
   },
   logout: async () => {
