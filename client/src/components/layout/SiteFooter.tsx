@@ -56,7 +56,6 @@ export function SiteFooter() {
 
         <div className="border-t border-[#2A302C] pt-8 flex flex-wrap items-center justify-between gap-4 text-[14px] text-[#9A9890]">
           <p>© {new Date().getFullYear()} ROSHER MARKETPLACE. ALL RIGHTS RESERVED.</p>
-          <p className="tabular-nums">ESCROW PROTECTED · SSLCOMMERZ · BKASH · NAGAD · STRIPE · COD</p>
         </div>
       </div>
     </footer>
