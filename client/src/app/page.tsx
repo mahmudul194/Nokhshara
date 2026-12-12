@@ -5,7 +5,6 @@ import {
   FlashDealsSection,
   HeroBento,
   LookbookSpread,
-  TrustStrip,
   VendorSpotlight,
   type HomeCampaignSlide,
   type HomeCategory,
@@ -47,7 +46,6 @@ export default async function HomePage() {
   return (
     <StorefrontShell>
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
-      <TrustStrip />
       <CategoryCarousel
         categories={homeData.categories?.length ? homeData.categories : FALLBACK_CATEGORIES}
       />

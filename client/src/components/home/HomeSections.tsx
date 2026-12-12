@@ -150,28 +150,6 @@ export function HeroBento({
   );
 }
 
-export function TrustStrip() {
-  const pillars = [
-    { num: '01', title: 'Express Dispatch', detail: '48-hour fulfillment from studio to door' },
-    { num: '02', title: '14-Day Size Exchange', detail: 'Instant complimentary size swaps' },
-    { num: '03', title: 'Verified Ateliers', detail: 'KYC-approved independent fashion houses' },
-    { num: '04', title: 'Escrow Checkout', detail: 'SSLCommerz, bKash, Nagad, Stripe & COD' },
-  ];
-
-  return (
-    <section className="border-b border-[#D2CFC5] bg-[#FFFFFF]">
-      <div className="container-monolith grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2CFC5]">
-        {pillars.map((p) => (
-          <div key={p.num} className="py-7 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-1.5">
-            <p className="kicker text-[#1B3B2B]">{p.num} / {p.title}</p>
-            <p className="text-[15px] text-[#4A4A48]">{p.detail}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function CategoryCarousel({ categories }: { categories: HomeCategory[] }) {
   return (
     <section className="section-py border-b border-[#D2CFC5]">
