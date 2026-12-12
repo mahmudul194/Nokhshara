@@ -10,6 +10,7 @@ import { apiFetch, getApiBase } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
 import type { AuthUser } from '@/types/api';
+import { adminRoute } from '@/lib/admin-path';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function LoginPage() {
       await syncGuestCartOnLogin();
 
       if (res.user.role === 'admin') {
-        router.push('/admin/dashboard');
+        router.push(adminRoute('dashboard'));
       } else if (res.user.role === 'vendor') {
         router.push('/vendor/dashboard');
       } else {

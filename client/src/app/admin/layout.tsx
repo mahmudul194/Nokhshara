@@ -22,15 +22,16 @@ import {
 import { LogoutButton } from '@/components/layout/LogoutButton';
 import { useAuthStore } from '@/stores/authStore';
 import { apiFetch } from '@/lib/api';
+import { adminRoute } from '@/lib/admin-path';
 
 const NAV = [
-  { href: '/admin/dashboard', label: 'Command Center', icon: Activity },
-  { href: '/admin/users', label: 'User Directory', icon: UserCheck },
-  { href: '/admin/vendors', label: 'Vendors & KYC', icon: Store },
-  { href: '/admin/payouts', label: 'Vendor Payouts', icon: Wallet },
-  { href: '/admin/catalog', label: 'Catalog & Attributes', icon: Layers },
-  { href: '/admin/campaigns', label: 'CMS & Campaigns', icon: ImageIcon },
-  { href: '/admin/operations', label: 'Orders & Gateways', icon: ShieldAlert },
+  { href: adminRoute('dashboard'), label: 'Command Center', icon: Activity },
+  { href: adminRoute('users'), label: 'User Directory', icon: UserCheck },
+  { href: adminRoute('vendors'), label: 'Vendors & KYC', icon: Store },
+  { href: adminRoute('payouts'), label: 'Vendor Payouts', icon: Wallet },
+  { href: adminRoute('catalog'), label: 'Catalog & Attributes', icon: Layers },
+  { href: adminRoute('campaigns'), label: 'CMS & Campaigns', icon: ImageIcon },
+  { href: adminRoute('operations'), label: 'Orders & Gateways', icon: ShieldAlert },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -59,7 +60,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQ.trim()) return;
-    router.push(`/admin/operations?orderQ=${encodeURIComponent(searchQ.trim())}`);
+    router.push(`${adminRoute('operations')}?orderQ=${encodeURIComponent(searchQ.trim())}`);
   };
 
   return (
@@ -160,7 +161,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   <p className="kicker text-[#1B3B2B]">Action Required ({pendingTotal})</p>
                   <div className="divide-y divide-[#D2CFC5] text-[14px]">
                     <Link
-                      href="/admin/vendors"
+                      href={adminRoute('vendors')}
                       onClick={() => setNotifOpen(false)}
                       className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
                     >
@@ -168,7 +169,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       <span className="font-semibold tabular-nums">{overview?.queues?.pendingVendors?.length ?? 0}</span>
                     </Link>
                     <Link
-                      href="/admin/catalog"
+                      href={adminRoute('catalog')}
                       onClick={() => setNotifOpen(false)}
                       className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
                     >
@@ -176,7 +177,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       <span className="font-semibold tabular-nums">{overview?.queues?.pendingProducts?.length ?? 0}</span>
                     </Link>
                     <Link
-                      href="/admin/payouts"
+                      href={adminRoute('payouts')}
                       onClick={() => setNotifOpen(false)}
                       className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
                     >

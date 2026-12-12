@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { adminRoute } from '@/lib/admin-path';
 import { apiFetch } from '@/lib/api';
 import { Price } from '@/components/ui/Price';
 import { DataTable } from '@/components/ui/Table';
@@ -100,7 +101,7 @@ export default function AdminDashboardPage() {
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="kicker text-[#4A4A48]">Pending Vendor KYC</p>
-            <Link href="/admin/vendors" className="text-sm underline font-medium">Review</Link>
+            <Link href={adminRoute('vendors')} className="text-sm underline font-medium">Review</Link>
           </div>
           {(data?.queues.pendingVendors || []).map((v) => (
             <div key={v.id} className="flex items-center justify-between text-[15px] border-b border-[#D2CFC5] pb-3">
@@ -114,7 +115,7 @@ export default function AdminDashboardPage() {
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="kicker text-[#4A4A48]">Product Moderation</p>
-            <Link href="/admin/catalog" className="text-sm underline font-medium">Moderate</Link>
+            <Link href={adminRoute('catalog')} className="text-sm underline font-medium">Moderate</Link>
           </div>
           {(data?.queues.pendingProducts || []).map((p) => (
             <div key={p.id} className="flex items-center justify-between text-[15px] border-b border-[#D2CFC5] pb-3 gap-2">
@@ -128,7 +129,7 @@ export default function AdminDashboardPage() {
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="kicker text-[#4A4A48]">Pending Payouts</p>
-            <Link href="/admin/payouts" className="text-sm underline font-medium">Settle</Link>
+            <Link href={adminRoute('payouts')} className="text-sm underline font-medium">Settle</Link>
           </div>
           {(data?.queues.pendingPayouts || []).map((po) => (
             <div key={po.id} className="flex items-center justify-between text-[15px] border-b border-[#D2CFC5] pb-3">

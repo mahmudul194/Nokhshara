@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const ADMIN_BASE = `/${(process.env.NEXT_PUBLIC_ADMIN_PATH || 'nk-9f4a8c2e7b1d').replace(/^\/+|\/+$/g, '')}`;
+
 test.describe('Nokshara Marketplace E2E Smoke Suite', () => {
   test('renders P01 Home Storefront and navigates to Shop & PDP', async ({ page }) => {
     await page.goto('/');
@@ -21,7 +23,7 @@ test.describe('Nokshara Marketplace E2E Smoke Suite', () => {
   });
 
   test('enforces RBAC middleware redirects for unauthenticated portal access', async ({ page }) => {
-    for (const protectedPath of ['/account', '/vendor/dashboard', '/admin/dashboard']) {
+    for (const protectedPath of ['/account', '/vendor/dashboard', `${ADMIN_BASE}/dashboard`]) {
       await page.goto(protectedPath);
       await expect(page).toHaveURL(/\/login/);
     }

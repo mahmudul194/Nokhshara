@@ -12,6 +12,7 @@ import Link, { type LinkProps } from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, m } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/motion';
+import { ADMIN_BASE } from '@/lib/admin-path';
 
 const CURTAIN_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 const EVENT_NAME = 'nokshara:curtain-nav';
@@ -75,7 +76,7 @@ export function CurtainOverlay() {
     const onPopState = () => {
       if (curtainLocked) return;
       const p = window.location.pathname;
-      if (p.startsWith('/admin') || p.startsWith('/vendor/') || p.startsWith('/account')) return;
+      if (p.startsWith(ADMIN_BASE) || p.startsWith('/admin') || p.startsWith('/vendor/') || p.startsWith('/account')) return;
       curtainLocked = true;
       setDirection('back');
       setLabel(lastKnownLabel || 'Nokshara');

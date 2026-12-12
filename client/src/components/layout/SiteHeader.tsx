@@ -7,6 +7,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { ArrowUpRight, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { useAuthStore } from '@/stores/authStore';
+import { adminRoute } from '@/lib/admin-path';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { LogoutButton } from './LogoutButton';
@@ -117,7 +118,7 @@ export function SiteHeader() {
   const activeCategory = NAV_CATEGORIES.find((c) => c.label === hoveredCat);
   const portalHref =
     user?.role === 'admin'
-      ? '/admin/dashboard'
+      ? adminRoute('dashboard')
       : user?.role === 'vendor'
         ? '/vendor/dashboard'
         : '/account';
