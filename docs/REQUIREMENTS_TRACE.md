@@ -152,8 +152,8 @@ Columns: `ID | Spec Reference | Requirement | Implementing File(s) | Status | No
 | DB-07 | Sec 12 | `payments` (unique `gateway_tx_id`), `vendor_payouts` | `server/prisma/schema.prisma` | Done | |
 | DB-08 | Sec 12 | `returns_exchanges` (return \| size_exchange, target_variant_id, photo_urls, status) | `server/prisma/schema.prisma` | Done | |
 | DB-09 | Sec 12 | `coupons`, `reviews` (rating, fit_feedback, photos, vendor_reply), `campaigns`, `support_tickets`, `support_messages`, `audit_logs` | `server/prisma/schema.prisma` | Done | |
-| DB-10 | Prompt + Sec 12 | Deny-all RLS enabled on all tables via raw SQL migration | `server/prisma/sql/constraints_and_rls.sql` | Done | Apply via `psql` or Supabase SQL editor after `prisma migrate deploy` |
-| DB-11 | Prompt | Realistic `prisma/seed.ts`: admin, 3 approved vendors, categories, 30+ products with color x size variants, images, reviews, coupons, campaigns, flash sales, orders in all statuses, payouts, returns, tickets | `server/prisma/seed.ts` | Done | |
+| DB-10 | Prompt + Sec 12 | Deny-all RLS enabled on all tables via raw SQL migration | `server/prisma/sql/constraints_and_rls.sql` | Done | Executed on live Supabase PostgreSQL |
+| DB-11 | Prompt | Realistic `prisma/seed.ts`: admin, 3 approved vendors, categories, 30+ products with color x size variants, images, reviews, coupons, campaigns, flash sales, orders in all statuses, payouts, returns, tickets | `server/prisma/seed.ts` | Done | Seeded 32 products + full portal data to Supabase |
 | BR-01 | Sec 12 | Atomic 15-min stock reservation (`SELECT ... FOR UPDATE` inside `prisma.$transaction`), commit on payment, scheduled expiry release | `server/src/checkout/checkout.module.ts` | Done | |
 | BR-02 | Sec 10 | Multi-vendor split checkout: single buyer payment -> automatic `vendor_sub_orders` + commission (10% default or vendor override) + escrow hold (delivered + 7-day return window) | `server/src/checkout/checkout.module.ts`, `server/src/payouts/escrow.module.ts` | Done | |
 | BR-03 | Sec 09, 10 | 14-day size exchange & return window validation + target SKU stock check | `server/src/customer/customer.module.ts` | Done | |
