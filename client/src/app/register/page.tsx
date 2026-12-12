@@ -61,7 +61,7 @@ export default function RegisterPage() {
   return (
     <AuthSplitLayout
       kicker="CREATE ACCOUNT"
-      title="Join Rosher"
+      title="Join Nokshara"
       subtitle="Save sizes, track multi-vendor orders, and request 14-day size exchanges."
       imageUrl="/images/auth/register.webp"
     >

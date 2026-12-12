@@ -24,7 +24,7 @@ export function AuthSplitLayout({
       <div className="relative hidden lg:block lg:col-span-6 bg-[#161A18] overflow-hidden">
         <SafeImage
           src={imageUrl}
-          alt="Rosher editorial portrait"
+          alt="Nokshara editorial portrait"
           fill
           priority
           sizes="50vw"
@@ -34,7 +34,7 @@ export function AuthSplitLayout({
 
         <div className="absolute top-10 left-10 flex items-center gap-4">
           <Link href="/" className="font-display text-3xl tracking-[-0.03em] text-[#F5F4F0]">
-            ROSHER
+            NOKSHARA
           </Link>
         </div>
 
@@ -55,7 +55,7 @@ export function AuthSplitLayout({
         >
           <div className="lg:hidden border-b border-[#D2CFC5] pb-4">
             <Link href="/" className="font-display text-3xl text-[#111111]">
-              ROSHER
+              NOKSHARA
             </Link>
           </div>
 

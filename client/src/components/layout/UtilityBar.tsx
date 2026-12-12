@@ -43,7 +43,7 @@ export function UtilityBar() {
           </Link>
           <span className="text-[#4A4A48]">|</span>
           <Link href="/vendor/register" className="text-[#EAE8E1] hover:text-[#C84B31] transition-colors">
-            Sell on Rosher
+            Sell on Nokshara
           </Link>
         </div>
       </div>

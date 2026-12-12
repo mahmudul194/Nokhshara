@@ -30,8 +30,8 @@ const hindSiliguri = Hind_Siliguri({
 
 export const metadata: Metadata = {
   title: {
-    default: 'ROSHER — Botanical Monolith Fashion Marketplace',
-    template: '%s | ROSHER',
+    default: 'NOKSHARA — Botanical Monolith Fashion Marketplace',
+    template: '%s | NOKSHARA',
   },
   description:
     'Multi-vendor minimalist fashion and apparel marketplace uniting independent ateliers, architectural tailoring, and natural textiles.',

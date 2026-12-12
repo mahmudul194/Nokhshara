@@ -69,7 +69,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <div className="space-y-8">
           <div>
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-white">
-              ROSHER
+              NOKSHARA
             </Link>
             <p className="text-[13px] uppercase tracking-[0.08em] text-[#EAE8E1] mt-1">
               Super Admin Console
@@ -205,7 +205,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <div className="relative z-10 w-72 bg-[#111111] text-white p-6 flex flex-col justify-between">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xl font-semibold">ROSHER ADMIN</span>
+                  <span className="font-display text-xl font-semibold">NOKSHARA ADMIN</span>
                   <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close">
                     <X className="h-5 w-5" />
                   </button>

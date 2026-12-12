@@ -114,7 +114,7 @@ export default function VendorRegisterPage() {
   return (
     <AuthSplitLayout
       kicker="PARTNER APPLICATION"
-      title={step === 4 ? 'Application Under Review' : 'Sell on Rosher'}
+      title={step === 4 ? 'Application Under Review' : 'Sell on Nokshara'}
       subtitle={
         step === 4
           ? 'Our curation team is reviewing your brand profile and KYC documents.'
@@ -180,7 +180,7 @@ export default function VendorRegisterPage() {
               value={slug}
               onChange={(e) => setSlug(e.target.value.toLowerCase())}
               placeholder="serein-studio"
-              hint={`rosher.store/stores/${slug || 'your-brand'}`}
+              hint={`nokshara.store/stores/${slug || 'your-brand'}`}
               required
             />
             {slugAvailable !== null && (

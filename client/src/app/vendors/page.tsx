@@ -5,7 +5,7 @@ import { FALLBACK_VENDORS, serverApiGet } from '@/lib/storefront-data';
 
 export const metadata: Metadata = {
   title: 'Partner Fashion Houses',
-  description: 'Explore verified independent fashion brands and designers on Rosher.',
+  description: 'Explore verified independent fashion brands and designers on Nokshara.',
   alternates: { canonical: '/vendors' },
 };
 

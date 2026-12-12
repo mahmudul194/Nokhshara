@@ -1,4 +1,4 @@
-# Rosher — Multi-Vendor Minimalist Fashion & Apparel Marketplace
+# Nokshara — Multi-Vendor Minimalist Fashion & Apparel Marketplace
 
 Two independent projects: `/client` (Next.js App Router) and `/server` (NestJS + Prisma + Supabase PostgreSQL/Storage).
 

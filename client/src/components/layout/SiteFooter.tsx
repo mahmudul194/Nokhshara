@@ -10,7 +10,7 @@ export function SiteFooter() {
         <Reveal>
           <div className="border-b border-[#2A302C] pb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <p className="font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.88] tracking-[-0.04em] text-[#F5F4F0]">
-              ROSHER
+              NOKSHARA
             </p>
             <p className="max-w-md text-[16px] text-[#C5C3BA] leading-relaxed">
               Independent fashion houses, breathable natural textiles, and direct studio fulfillment across Bangladesh.
@@ -60,7 +60,7 @@ export function SiteFooter() {
         </div>
 
         <div className="border-t border-[#2A302C] pt-8 flex flex-wrap items-center justify-between gap-4 text-[14px] text-[#9A9890]">
-          <p>© {new Date().getFullYear()} ROSHER MARKETPLACE. ALL RIGHTS RESERVED.</p>
+          <p>© {new Date().getFullYear()} NOKSHARA MARKETPLACE. ALL RIGHTS RESERVED.</p>
         </div>
       </div>
     </footer>

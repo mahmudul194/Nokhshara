@@ -67,7 +67,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new AllExceptionsFilter());
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Rosher Marketplace API')
+    .setTitle('Nokshara Marketplace API')
     .setDescription('Multi-Vendor Minimalist Fashion & Apparel Marketplace REST API')
     .setVersion('1.0')
     .addCookieAuth('access_token')

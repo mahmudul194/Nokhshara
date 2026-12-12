@@ -30,7 +30,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
         <div className="space-y-8">
           <div>
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-[#111111]">
-              ROSHER
+              NOKSHARA
             </Link>
             <p className="kicker text-[#1B3B2B] mt-1">Seller Portal</p>
           </div>
@@ -67,7 +67,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 min-w-0">
         {/* Mobile top nav */}
         <div className="flex lg:hidden items-center justify-between border-b border-[#D2CFC5] bg-white px-4 py-3">
-          <Link href="/" className="font-display text-lg font-semibold">ROSHER SELLER</Link>
+          <Link href="/" className="font-display text-lg font-semibold">NOKSHARA SELLER</Link>
           <LogoutButton label="Exit" />
         </div>
         <div className="flex lg:hidden gap-2 overflow-x-auto scrollbar-minimal border-b border-[#D2CFC5] bg-white px-4 py-2">

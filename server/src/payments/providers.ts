@@ -63,7 +63,7 @@ export class StripeProvider implements PaymentGatewayProvider {
         {
           price_data: {
             currency: input.currency.toLowerCase(),
-            product_data: { name: `Rosher Order ${input.orderNumber}` },
+            product_data: { name: `Nokshara Order ${input.orderNumber}` },
             unit_amount: Math.round(input.amount * 100),
           },
           quantity: 1,

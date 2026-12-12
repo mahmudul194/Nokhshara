@@ -25,7 +25,7 @@ const FAQS = [
   },
   {
     id: 'faq-4',
-    title: 'How do independent brands apply to sell on Rosher?',
+    title: 'How do independent brands apply to sell on Nokshara?',
     content:
       'Submit your brand application via the 3-step Vendor Registration wizard with your trade license or NID. Our curation team reviews applications within 2 business days.',
   },

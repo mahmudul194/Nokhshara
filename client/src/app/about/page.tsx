@@ -4,7 +4,7 @@ import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { SafeImage } from '@/components/ui/SafeImage';
 
 export const metadata: Metadata = {
-  title: 'About Rosher',
+  title: 'About Nokshara',
   description: 'Independent fashion houses, natural fibers, and small-batch craftsmanship.',
 };
 
@@ -18,7 +18,7 @@ export default function AboutPage() {
             Built for <span className="italic text-[#1B3B2B]">permanence</span>.
           </h1>
           <p className="text-editorial-lead max-w-2xl">
-            Rosher unites vetted independent fashion houses across Bangladesh in one transparent, escrow-protected archive.
+            Nokshara unites vetted independent fashion houses across Bangladesh in one transparent, escrow-protected archive.
           </p>
         </header>
 
@@ -44,7 +44,7 @@ export default function AboutPage() {
             <div className="relative aspect-[16/9] bg-[#EAE8E1] overflow-hidden">
               <SafeImage
                 src="/images/lookbook/editorial-wide.webp"
-                alt="Rosher Studio"
+                alt="Nokshara Studio"
                 fill
                 priority
                 sizes="(min-width:1024px) 60vw, 100vw"
@@ -56,7 +56,7 @@ export default function AboutPage() {
               <p className="kicker text-[#C84B31]">01 / Textile Provenance</p>
               <h2 className="font-display text-4xl text-[#111111]">Small-Batch Natural Fibers</h2>
               <p className="text-[18px] leading-relaxed text-[#4A4A48]">
-                Every house on Rosher works with breathable linen, hand-loomed khadi, organic poplin, and vegetable-tanned leather—producing measured runs rather than seasonal overstock.
+                Every house on Nokshara works with breathable linen, hand-loomed khadi, organic poplin, and vegetable-tanned leather—producing measured runs rather than seasonal overstock.
               </p>
             </article>
 

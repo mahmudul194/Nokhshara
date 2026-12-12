@@ -24,7 +24,7 @@ export class PdfService {
       doc.on('data', (c: Buffer) => chunks.push(c));
       doc.on('end', () => resolve(Buffer.concat(chunks)));
 
-      doc.fontSize(18).text('ROSHER — TAX INVOICE', { align: 'left' });
+      doc.fontSize(18).text('NOKSHARA — TAX INVOICE', { align: 'left' });
       doc.moveDown(0.5);
       doc.fontSize(10).text(`Order Number: ${order.orderNumber}`);
       doc.text(`Date: ${new Date(order.createdAt).toLocaleDateString()}`);
@@ -74,7 +74,7 @@ export class PdfService {
       doc.on('data', (c: Buffer) => chunks.push(c));
       doc.on('end', () => resolve(Buffer.concat(chunks)));
 
-      doc.fontSize(14).text('ROSHER DISPATCH LABEL');
+      doc.fontSize(14).text('NOKSHARA DISPATCH LABEL');
       doc.fontSize(9).text(`Order: ${subOrder.orderNumber}  |  Sub-Order: ${subOrder.id.slice(0, 8)}`);
       doc.text(`From: ${subOrder.vendorName}`);
       doc.text(`Courier: ${subOrder.courierName || 'Pending'}  |  Tracking: ${subOrder.trackingNo || 'N/A'}`);

@@ -118,7 +118,7 @@ export default function LoginPage() {
 
         <div className="pt-2 border-t border-[#D2CFC5] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#4A4A48]">
           <span>
-            New to Rosher?{' '}
+            New to Nokshara?{' '}
             <Link href="/register" className="font-medium text-[#111111] underline underline-offset-4">
               Create Account
             </Link>

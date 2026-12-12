@@ -327,7 +327,7 @@ export class AdminService {
         slug: cleanSlug,
         city: body.city?.trim() || 'Dhaka',
         niche: body.niche?.trim() || 'Minimalist Apparel',
-        bio: body.bio?.trim() || 'Curated independent fashion house on Rosher.',
+        bio: body.bio?.trim() || 'Curated independent fashion house on Nokshara.',
         logoUrl: '/images/vendors/serein-logo.webp',
         bannerUrl: '/images/vendors/serein-cover.webp',
         status: VendorStatus.approved,

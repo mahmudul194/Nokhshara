@@ -320,7 +320,7 @@ export function BrandedIntro() {
             className="text-center space-y-2"
           >
             <p className="kicker text-[#C84B31]">Archive 04</p>
-            <p className="font-display text-6xl sm:text-8xl tracking-[-0.03em]">ROSHER</p>
+            <p className="font-display text-6xl sm:text-8xl tracking-[-0.03em]">NOKSHARA</p>
           </m.div>
         </m.div>
       )}

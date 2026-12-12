@@ -12,7 +12,7 @@ export async function generateMetadata({
   const v = FALLBACK_VENDORS.find((x) => x.slug === slug) || FALLBACK_VENDORS[0];
   return {
     title: v.storeName,
-    description: `Shop ${v.storeName} (${v.niche}) on Rosher.`,
+    description: `Shop ${v.storeName} (${v.niche}) on Nokshara.`,
     alternates: { canonical: `/stores/${slug}` },
   };
 }

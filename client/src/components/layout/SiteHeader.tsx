@@ -145,7 +145,7 @@ export function SiteHeader() {
             href="/"
             className="font-display text-3xl sm:text-4xl tracking-[-0.03em] text-[#111111] leading-none shrink-0"
           >
-            ROSHER
+            NOKSHARA
           </Link>
         </div>
 
@@ -398,7 +398,7 @@ export function SiteHeader() {
               className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-[#F5F4F0] p-6 overflow-y-auto"
             >
               <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-4">
-                <span className="font-display text-2xl text-[#111111]">ROSHER</span>
+                <span className="font-display text-2xl text-[#111111]">NOKSHARA</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
@@ -455,7 +455,7 @@ export function SiteHeader() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex min-h-[48px] items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px]"
                 >
-                  Sell on Rosher
+                  Sell on Nokshara
                 </Link>
               </div>
             </m.div>

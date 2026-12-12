@@ -23,7 +23,7 @@ const POLICIES: Record<string, { title: string; kicker: string; sections: Array<
     sections: [
       {
         heading: 'Information We Collect',
-        body: 'We collect only the contact, shipping, and order data required to fulfill multi-vendor purchases and provide customer support. No raw card numbers are ever stored on Rosher servers.',
+        body: 'We collect only the contact, shipping, and order data required to fulfill multi-vendor purchases and provide customer support. No raw card numbers are ever stored on Nokshara servers.',
       },
       {
         heading: 'Authentication & Cookies',
@@ -37,7 +37,7 @@ const POLICIES: Record<string, { title: string; kicker: string; sections: Array<
     sections: [
       {
         heading: 'Multi-Vendor Fulfillment',
-        body: 'Rosher operates as a curated marketplace. Each partner studio is responsible for garment craftsmanship and timely dispatch within its stated SLA.',
+        body: 'Nokshara operates as a curated marketplace. Each partner studio is responsible for garment craftsmanship and timely dispatch within its stated SLA.',
       },
       {
         heading: 'Escrow Protection',

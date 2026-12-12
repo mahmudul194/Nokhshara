@@ -13,7 +13,7 @@ export async function generateMetadata({
   const label = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   return {
     title: `${label} Collection`,
-    description: `Curated ${label} apparel from independent fashion houses on Rosher.`,
+    description: `Curated ${label} apparel from independent fashion houses on Nokshara.`,
     alternates: { canonical: `/collections/${slug}` },
   };
 }

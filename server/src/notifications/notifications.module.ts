@@ -16,7 +16,7 @@ export class NotificationsService {
   constructor() {
     const apiKey = process.env.RESEND_API_KEY;
     this.resend = apiKey ? new Resend(apiKey) : null;
-    this.fromAddress = process.env.EMAIL_FROM || 'Rosher <noreply@rosher.store>';
+    this.fromAddress = process.env.EMAIL_FROM || 'Nokshara <noreply@rosher.store>';
   }
 
   async sendEmail(payload: EmailPayload): Promise<{ sent: boolean; id?: string }> {
@@ -42,9 +42,9 @@ export class NotificationsService {
   async sendOtpEmail(to: string, code: string, purpose: string): Promise<void> {
     await this.sendEmail({
       to,
-      subject: `Your Rosher verification code: ${code}`,
+      subject: `Your Nokshara verification code: ${code}`,
       html: `<div style="font-family:Inter,sans-serif;color:#141416;max-width:480px;margin:0 auto;padding:32px;background:#FAF9F6;border:1px solid #E7E5DF;">
-        <p style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8C6239;margin:0 0 12px;">Rosher Verification</p>
+        <p style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8C6239;margin:0 0 12px;">Nokshara Verification</p>
         <h2 style="margin:0 0 16px;font-weight:600;">Verification Code (${purpose})</h2>
         <p style="font-size:28px;letter-spacing:0.25em;font-weight:700;margin:16px 0;color:#141416;">${code}</p>
         <p style="color:#52525B;font-size:13px;">This code expires in 10 minutes. Do not share it with anyone.</p>
@@ -55,7 +55,7 @@ export class NotificationsService {
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
     await this.sendEmail({
       to,
-      subject: 'Reset your Rosher password',
+      subject: 'Reset your Nokshara password',
       html: `<div style="font-family:Inter,sans-serif;color:#141416;max-width:480px;margin:0 auto;padding:32px;background:#FAF9F6;border:1px solid #E7E5DF;">
         <p style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8C6239;margin:0 0 12px;">Account Security</p>
         <h2 style="margin:0 0 16px;font-weight:600;">Reset your password</h2>
