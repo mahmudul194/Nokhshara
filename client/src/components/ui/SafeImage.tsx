@@ -1,12 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image, { type ImageProps } from 'next/image';
 
 const BLUR_SVG =
   'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAwIiBoZWlnaHQ9IjEyMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0Y0RjNFRiIvPjwvc3ZnPg==';
 
 const FALLBACK_SRC = '/images/products/shirt-1.webp';
+
+function isAllowedImageSrc(src: ImageProps['src']): boolean {
+  if (typeof src !== 'string') return Boolean(src);
+  if (!src) return false;
+  if (src.startsWith('/') || src.startsWith('data:')) return true;
+  try {
+    const { hostname } = new URL(src);
+    return hostname.endsWith('.supabase.co') || hostname === 'localhost' || hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
 
 export function SafeImage({
   src,
@@ -16,7 +28,12 @@ export function SafeImage({
   loading,
   ...props
 }: ImageProps & { fallbackSrc?: string }) {
-  const [imgSrc, setImgSrc] = useState(src || fallbackSrc);
+  const safeInitial = isAllowedImageSrc(src) ? src : fallbackSrc;
+  const [imgSrc, setImgSrc] = useState<ImageProps['src']>(safeInitial);
+
+  useEffect(() => {
+    setImgSrc(isAllowedImageSrc(src) ? src : fallbackSrc);
+  }, [src, fallbackSrc]);
 
   return (
     <Image
