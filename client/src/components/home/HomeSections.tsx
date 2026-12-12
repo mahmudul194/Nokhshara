@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
@@ -13,6 +14,7 @@ import {
   MagneticButton,
   ParallaxFrame,
   Reveal,
+  dispatchCardExpand,
 } from '@/components/motion/MotionPrimitives';
 
 const HeroWebGLBackdrop = dynamic(
@@ -158,6 +160,24 @@ export function HeroBento({
 }
 
 export function CategoryCarousel({ categories }: { categories: HomeCategory[] }) {
+  const router = useRouter();
+
+  const handleCardClick = (e: React.MouseEvent<HTMLAnchorElement>, cat: HomeCategory, idx: number) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const href = `/collections/${cat.slug}`;
+    const cardEl = e.currentTarget.querySelector('[data-expand-plate]') || e.currentTarget;
+    const rect = cardEl.getBoundingClientRect();
+    dispatchCardExpand({
+      rect: { top: rect.top, left: rect.left, width: rect.width, height: rect.height },
+      imageUrl: cat.imageUrl || '/images/categories/men.webp',
+      title: cat.name,
+      kicker: `0${idx + 1} / Collection`,
+      href,
+    });
+    setTimeout(() => router.push(href), 240);
+  };
+
   return (
     <section className="section-py border-b border-[#D2CFC5]">
       <div className="container-monolith space-y-10">
@@ -181,21 +201,24 @@ export function CategoryCarousel({ categories }: { categories: HomeCategory[] })
             <Reveal key={cat.id} delay={idx * 0.04}>
               <Link
                 href={`/collections/${cat.slug}`}
-                data-cursor="VIEW"
+                onClick={(e) => handleCardClick(e, cat, idx)}
+                data-cursor="OPEN"
                 className="group block space-y-3"
               >
-                <ClipReveal className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
-                  <SafeImage
-                    src={cat.imageUrl || '/images/categories/men.webp'}
-                    alt={cat.name}
-                    fill
-                    sizes="(min-width:768px) 24vw, 50vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute left-3 top-3 bg-[#F5F4F0]/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums tracking-[0.14em] text-[#111111]">
-                    0{idx + 1}
-                  </span>
-                </ClipReveal>
+                <div data-expand-plate>
+                  <ClipReveal className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
+                    <SafeImage
+                      src={cat.imageUrl || '/images/categories/men.webp'}
+                      alt={cat.name}
+                      fill
+                      sizes="(min-width:768px) 24vw, 50vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute left-3 top-3 bg-[#F5F4F0]/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums tracking-[0.14em] text-[#111111]">
+                      0{idx + 1}
+                    </span>
+                  </ClipReveal>
+                </div>
                 <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-2">
                   <span className="font-display text-2xl text-[#111111] group-hover:text-[#1B3B2B]">
                     {cat.name}

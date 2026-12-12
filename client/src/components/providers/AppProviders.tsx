@@ -21,6 +21,11 @@ const FlyToBagOverlay = dynamic(
   { ssr: false },
 );
 
+const CardExpandOverlay = dynamic(
+  () => import('@/components/motion/MotionPrimitives').then((m) => m.CardExpandOverlay),
+  { ssr: false },
+);
+
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -66,6 +71,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           {children}
           <CustomCursor />
           <FlyToBagOverlay />
+          <CardExpandOverlay />
         </MotionConfig>
       </LazyMotion>
     </QueryClientProvider>
