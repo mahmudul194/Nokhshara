@@ -5,7 +5,7 @@ const ADMIN_BASE = `/${(process.env.NEXT_PUBLIC_ADMIN_PATH || 'nk-9f4a8c2e7b1d')
 test.describe('Admin Console & Portal Functional E2E', () => {
   test('logs in as Admin and exercises P31-P34 governance pages', async ({ page }) => {
     await page.goto('/login');
-    await page.locator('input[name="identifier"]').fill('admin@rosher.store');
+    await page.locator('input[name="identifier"]').fill('admin@nokshara.store');
     await page.locator('input[name="password"]').fill('Admin@12345');
     await page.getByRole('button', { name: 'Sign In' }).click();
 
@@ -47,7 +47,7 @@ test.describe('Admin Console & Portal Functional E2E', () => {
 
   test('logs in as Customer and verifies P17-P18', async ({ page }) => {
     await page.goto('/login');
-    await page.locator('input[name="identifier"]').fill('ayaat.rahman@rosher.store');
+    await page.locator('input[name="identifier"]').fill('ayaat.rahman@nokshara.store');
     await page.locator('input[name="password"]').fill('Customer@12345');
     await page.getByRole('button', { name: 'Sign In' }).click();
 

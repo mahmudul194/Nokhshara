@@ -61,7 +61,7 @@ export default function ContactPage() {
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
             <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
               <p className="kicker text-[#1B3B2B]">Email</p>
-              <p className="text-sm font-medium text-[#111111]">concierge@rosher.store</p>
+              <p className="text-sm font-medium text-[#111111]">concierge@nokshara.store</p>
             </div>
             <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
               <p className="kicker text-[#1B3B2B]">Studio Hours</p>

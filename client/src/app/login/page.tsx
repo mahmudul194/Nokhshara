@@ -68,7 +68,7 @@ export default function LoginPage() {
           name="identifier"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="ayaat.rahman@rosher.store"
+          placeholder="ayaat.rahman@nokshara.store"
           required
         />
 

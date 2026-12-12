@@ -35,12 +35,22 @@ const PRODUCT_IMAGE_SETS: Record<string, [string, string, string]> = {
 };
 
 async function main(): Promise<void> {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@rosher.store';
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@nokshara.store';
   const adminPass = process.env.ADMIN_PASSWORD || 'Admin@12345';
 
   const adminHash = await argon2.hash(adminPass);
   const vendorHash = await argon2.hash('Vendor@12345');
   const customerHash = await argon2.hash('Customer@12345');
+
+  // Migrate legacy @rosher.store seeded accounts in-place if present
+  await prisma.user.updateMany({
+    where: { email: 'admin@rosher.store' },
+    data: { email: adminEmail },
+  });
+  await prisma.user.updateMany({
+    where: { email: 'ayaat.rahman@rosher.store' },
+    data: { email: 'ayaat.rahman@nokshara.store' },
+  });
 
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
@@ -55,10 +65,10 @@ async function main(): Promise<void> {
   });
 
   const customer = await prisma.user.upsert({
-    where: { email: 'ayaat.rahman@rosher.store' },
+    where: { email: 'ayaat.rahman@nokshara.store' },
     update: {},
     create: {
-      email: 'ayaat.rahman@rosher.store',
+      email: 'ayaat.rahman@nokshara.store',
       phone: '+8801711000001',
       fullName: 'Ayaat Rahman',
       passwordHash: customerHash,

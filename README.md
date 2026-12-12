@@ -25,7 +25,7 @@ npm run start:dev
 - Swagger OpenAPI docs at `http://localhost:4000/api/docs`
 - Tests: `npm test`
 - Verify all DB images exist on disk: `npx tsx scripts/verify-images.ts`
-- Seeded Admin credentials (configurable via `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `server/.env`): `admin@rosher.store` / `Admin@12345`
+- Seeded Admin credentials (configurable via `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `server/.env`): `admin@nokshara.store` / `Admin@12345`
 
 ## 2. Frontend (`/client`)
 

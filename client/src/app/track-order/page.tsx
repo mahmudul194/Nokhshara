@@ -81,7 +81,7 @@ export default function TrackOrderPage() {
               label="Email or Phone"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="ayaat.rahman@rosher.store"
+              placeholder="ayaat.rahman@nokshara.store"
               required
             />
           </div>

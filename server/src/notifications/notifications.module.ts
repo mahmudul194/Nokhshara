@@ -16,7 +16,7 @@ export class NotificationsService {
   constructor() {
     const apiKey = process.env.RESEND_API_KEY;
     this.resend = apiKey ? new Resend(apiKey) : null;
-    this.fromAddress = process.env.EMAIL_FROM || 'Nokshara <noreply@rosher.store>';
+    this.fromAddress = process.env.EMAIL_FROM || 'Nokshara <noreply@nokshara.store>';
   }
 
   async sendEmail(payload: EmailPayload): Promise<{ sent: boolean; id?: string }> {
