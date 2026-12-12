@@ -15,7 +15,7 @@
    - **Name:** `nokshara-api`
    - **Root Directory:** `server`
    - **Runtime:** `Node`
-   - **Build Command:** `npm install && npx prisma generate && npm run build`
+   - **Build Command:** `npm install --include=dev && npx prisma generate && npm run build`
    - **Start Command:** `npx prisma migrate deploy && npm run start:prod`
 3. Add **Environment Variables** in Render:
    - `NODE_ENV` = `production`
