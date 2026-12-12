@@ -37,6 +37,7 @@ interface AdminCatalogResponse {
   pendingProducts: Array<{ id: string; title: string; vendor: { storeName: string }; category: { name: string } }>;
   products: CatalogProductItem[];
   productsPagination: { page: number; total: number; totalPages: number };
+  vendors?: Array<{ id: string; storeName: string }>;
   attributes?: {
     fabricTags?: string[];
     colorSwatches?: Array<{ name: string; hex: string }>;
@@ -62,6 +63,19 @@ export default function AdminCatalogPage() {
   const [catParentId, setCatParentId] = useState('');
   const [editCat, setEditCat] = useState<CategoryItem | null>(null);
   const [editProd, setEditProd] = useState<CatalogProductItem | null>(null);
+  const [createProdOpen, setCreateProdOpen] = useState(false);
+  const [newProdTitle, setNewProdTitle] = useState('');
+  const [newProdVendorId, setNewProdVendorId] = useState('house');
+  const [newProdCategoryId, setNewProdCategoryId] = useState('');
+  const [newProdGender, setNewProdGender] = useState('Women');
+  const [newProdBasePrice, setNewProdBasePrice] = useState('');
+  const [newProdSalePrice, setNewProdSalePrice] = useState('');
+  const [newProdFabric, setNewProdFabric] = useState('100% Organic Linen');
+  const [newProdImageUrl, setNewProdImageUrl] = useState('/images/products/shirt-1.webp');
+  const [newProdSizes, setNewProdSizes] = useState('S,M,L,XL');
+  const [newProdColorName, setNewProdColorName] = useState('Alabaster');
+  const [newProdStock, setNewProdStock] = useState('15');
+  const [newProdFeatured, setNewProdFeatured] = useState(false);
 
   const [chartName, setChartName] = useState('');
   const [chartHint, setChartHint] = useState('');
@@ -146,6 +160,43 @@ export default function AdminCatalogPage() {
       notify('success', 'Product catalog entry updated');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Failed to update product');
+    }
+  };
+
+  const handleCreateProduct = async (e: FormEvent) => {
+    e.preventDefault();
+    const catId = newProdCategoryId || data?.categories?.[0]?.id;
+    if (!catId) {
+      notify('error', 'Create at least one category before adding a product');
+      return;
+    }
+    try {
+      await apiFetch('/admin/products', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: newProdTitle,
+          vendorId: newProdVendorId,
+          categoryId: catId,
+          gender: newProdGender,
+          basePrice: Number(newProdBasePrice),
+          salePrice: newProdSalePrice ? Number(newProdSalePrice) : null,
+          fabricSpec: newProdFabric,
+          imageUrl: newProdImageUrl,
+          sizes: newProdSizes,
+          colorName: newProdColorName,
+          stockQty: Number(newProdStock || 15),
+          status: 'published',
+          isFeatured: newProdFeatured,
+        }),
+      });
+      setCreateProdOpen(false);
+      setNewProdTitle('');
+      setNewProdBasePrice('');
+      setNewProdSalePrice('');
+      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
+      notify('success', 'Product created and published');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to create product');
     }
   };
 
@@ -433,6 +484,9 @@ export default function AdminCatalogPage() {
               <option value="draft">Draft</option>
               <option value="archived">Archived</option>
             </select>
+            <Button type="button" onClick={() => setCreateProdOpen(true)}>
+              + Add Product
+            </Button>
           </div>
         </div>
 
@@ -592,6 +646,124 @@ export default function AdminCatalogPage() {
             <Button type="submit" className="w-full">Save Product Changes</Button>
           </form>
         )}
+      </Modal>
+
+      <Modal open={createProdOpen} onClose={() => setCreateProdOpen(false)} title="Add Marketplace Product">
+        <form onSubmit={handleCreateProduct} className="space-y-4">
+          <Input
+            label="Product Title"
+            value={newProdTitle}
+            onChange={(e) => setNewProdTitle(e.target.value)}
+            placeholder="Raw Linen Relaxed Shirt"
+            required
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                Vendor / Label
+              </label>
+              <select
+                value={newProdVendorId}
+                onChange={(e) => setNewProdVendorId(e.target.value)}
+                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+              >
+                <option value="house">Nokshara House (Official)</option>
+                {(data?.vendors || []).map((v) => (
+                  <option key={v.id} value={v.id}>{v.storeName}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                Category
+              </label>
+              <select
+                value={newProdCategoryId || data?.categories?.[0]?.id || ''}
+                onChange={(e) => setNewProdCategoryId(e.target.value)}
+                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+              >
+                {(data?.categories || []).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-2">
+              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                Section / Gender
+              </label>
+              <select
+                value={newProdGender}
+                onChange={(e) => setNewProdGender(e.target.value)}
+                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+              >
+                <option value="Women">Women</option>
+                <option value="Men">Men</option>
+                <option value="Kids">Kids</option>
+                <option value="Unisex">Unisex</option>
+              </select>
+            </div>
+            <Input
+              label="Base Price (BDT)"
+              type="number"
+              value={newProdBasePrice}
+              onChange={(e) => setNewProdBasePrice(e.target.value)}
+              placeholder="4500"
+              required
+            />
+            <Input
+              label="Sale Price (Optional)"
+              type="number"
+              value={newProdSalePrice}
+              onChange={(e) => setNewProdSalePrice(e.target.value)}
+              placeholder="3900"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Input
+              label="Sizes (comma-separated)"
+              value={newProdSizes}
+              onChange={(e) => setNewProdSizes(e.target.value)}
+              placeholder="S,M,L,XL"
+            />
+            <Input
+              label="Color Name"
+              value={newProdColorName}
+              onChange={(e) => setNewProdColorName(e.target.value)}
+              placeholder="Alabaster"
+            />
+            <Input
+              label="Stock per Size"
+              type="number"
+              value={newProdStock}
+              onChange={(e) => setNewProdStock(e.target.value)}
+              placeholder="15"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Fabric Spec"
+              value={newProdFabric}
+              onChange={(e) => setNewProdFabric(e.target.value)}
+            />
+            <Input
+              label="Image Path / URL"
+              value={newProdImageUrl}
+              onChange={(e) => setNewProdImageUrl(e.target.value)}
+            />
+          </div>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={newProdFeatured}
+              onChange={(e) => setNewProdFeatured(e.target.checked)}
+              className="h-4 w-4 accent-[#1B3B2B]"
+            />
+            <span className="text-[15px]">Featured on Storefront</span>
+          </label>
+          <Button type="submit" className="w-full">Create & Publish Product</Button>
+        </form>
       </Modal>
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />

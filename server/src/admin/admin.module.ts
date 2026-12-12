@@ -413,7 +413,7 @@ export class AdminService {
       ...(q ? { title: { contains: q, mode: 'insensitive' } } : {}),
       ...(status && status !== 'all' ? { status: status as ProductStatus } : {}),
     };
-    const [categories, sizeCharts, pendingProducts, products, totalProducts, campaigns, nominations, attrRow] = await Promise.all([
+    const [categories, sizeCharts, pendingProducts, products, totalProducts, vendors, campaigns, nominations, attrRow] = await Promise.all([
       this.prisma.category.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
       this.prisma.sizeChart.findMany(),
       this.prisma.product.findMany({
@@ -428,6 +428,7 @@ export class AdminService {
         include: { vendor: { select: { storeName: true } }, category: { select: { id: true, name: true } } },
       }),
       this.prisma.product.count({ where: productWhere }),
+      this.prisma.vendor.findMany({ select: { id: true, storeName: true }, orderBy: { storeName: 'asc' } }),
       this.prisma.campaign.findMany({ orderBy: [{ type: 'asc' }, { sortOrder: 'asc' }] }),
       this.prisma.flashSaleItem.findMany({
         include: {
@@ -453,6 +454,7 @@ export class AdminService {
       pendingProducts,
       products,
       productsPagination: { page, limit, total: totalProducts, totalPages: Math.max(1, Math.ceil(totalProducts / limit)) },
+      vendors,
       campaigns,
       nominations,
       attributes,
@@ -536,6 +538,105 @@ export class AdminService {
       ipAddress: ip,
     });
     return chart;
+  }
+
+  async createProductByAdmin(
+    actorId: string,
+    body: {
+      title: string;
+      vendorId?: string;
+      categoryId: string;
+      gender?: string;
+      basePrice: number;
+      salePrice?: number | null;
+      fabricSpec?: string;
+      description?: string;
+      imageUrl?: string;
+      sizes?: string;
+      colorName?: string;
+      colorHex?: string;
+      stockQty?: number;
+      status?: ProductStatus;
+      isFeatured?: boolean;
+    },
+    ip?: string,
+  ) {
+    let targetVendorId = body.vendorId;
+    if (!targetVendorId || targetVendorId === 'house') {
+      let house = await this.prisma.vendor.findUnique({ where: { slug: 'nokshara-house' } });
+      if (!house) {
+        house = await this.prisma.vendor.create({
+          data: {
+            ownerId: actorId,
+            storeName: 'Nokshara House',
+            slug: 'nokshara-house',
+            bio: 'Official Nokshara house label.',
+            city: 'Dhaka',
+            niche: 'House Edit',
+            status: VendorStatus.approved,
+          },
+        });
+      }
+      targetVendorId = house.id;
+    }
+
+    const baseSlug = body.title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const slug = `${baseSlug || 'garment'}-${Date.now().toString(36)}`;
+    const sizeList = (body.sizes || 'S,M,L,XL')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const qty = Math.max(0, Number(body.stockQty ?? 15));
+    const colorName = (body.colorName || 'Alabaster').trim();
+    const colorHex = (body.colorHex || '#EDEAE2').trim();
+
+    const prod = await this.prisma.product.create({
+      data: {
+        vendorId: targetVendorId,
+        categoryId: body.categoryId,
+        title: body.title.trim(),
+        slug,
+        description: body.description?.trim() || `${body.title.trim()} crafted in small batches.`,
+        fabricSpec: body.fabricSpec?.trim() || '100% Natural Fiber',
+        gender: body.gender || 'Unisex',
+        basePrice: Number(body.basePrice),
+        status: body.status || ProductStatus.published,
+        isFeatured: Boolean(body.isFeatured),
+        images: {
+          create: [
+            {
+              url: body.imageUrl?.trim() || '/images/products/shirt-1.webp',
+              colorName,
+              sortOrder: 0,
+            },
+          ],
+        },
+        variants: {
+          create: (sizeList.length ? sizeList : ['M']).map((sz, i) => ({
+            sku: `NK-${Date.now().toString(36).toUpperCase()}-${i + 1}`,
+            colorName,
+            colorHex,
+            sizeLabel: sz,
+            price: Number(body.basePrice),
+            salePrice: body.salePrice ? Number(body.salePrice) : null,
+            stockQty: qty,
+          })),
+        },
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'PRODUCT_CREATED_BY_ADMIN',
+      entityType: 'product',
+      entityId: prod.id,
+      metadata: { title: prod.title, categoryId: prod.categoryId, gender: prod.gender },
+      ipAddress: ip,
+    });
+    return prod;
   }
 
   async updateProductByAdmin(
@@ -884,6 +985,31 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.service.createSizeChart(user.sub, body, req.ip);
+  }
+
+  @Post('products')
+  createProduct(
+    @CurrentUser() user: AuthUser,
+    @Body() body: {
+      title: string;
+      vendorId?: string;
+      categoryId: string;
+      gender?: string;
+      basePrice: number;
+      salePrice?: number | null;
+      fabricSpec?: string;
+      description?: string;
+      imageUrl?: string;
+      sizes?: string;
+      colorName?: string;
+      colorHex?: string;
+      stockQty?: number;
+      status?: ProductStatus;
+      isFeatured?: boolean;
+    },
+    @Req() req: Request,
+  ) {
+    return this.service.createProductByAdmin(user.sub, body, req.ip);
   }
 
   @Patch('products/:id/moderate')
