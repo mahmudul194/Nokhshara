@@ -7,7 +7,12 @@ export function Marquee({
   items: string[];
   dark?: boolean;
 }) {
-  const repeated = [...items, ...items];
+  if (!items.length) return null;
+
+  // Ensure each half of the track exceeds wide viewports (1920px+) so -50% wraps seamlessly
+  const copiesPerHalf = Math.max(4, Math.ceil(12 / items.length));
+  const halfTrack = Array.from({ length: copiesPerHalf }, () => items).flat();
+  const repeated = [...halfTrack, ...halfTrack];
 
   return (
     <div
@@ -19,7 +24,7 @@ export function Marquee({
     >
       <div className="ticker-track">
         {repeated.map((item, idx) => (
-          <div key={`${item}-${idx}`} className="flex items-center">
+          <div key={`${item}-${idx}`} className="flex items-center shrink-0">
             <span className="px-8 kicker whitespace-nowrap">{item}</span>
             <span className="text-[#C84B31] text-xs select-none">/</span>
           </div>
