@@ -15,6 +15,13 @@ import { SearchModule } from './search/search.module';
 import { VendorsPublicModule } from './vendors/vendors-public.module';
 import { CampaignsModule } from './campaigns/campaigns.module';
 import { OrdersTrackModule } from './orders/orders-track.module';
+import { CartModule } from './cart/cart.module';
+import { PaymentsModule } from './payments/payments.module';
+import { CheckoutModule } from './checkout/checkout.module';
+import { EscrowModule } from './payouts/escrow.module';
+import { PdfModule } from './orders/pdf.module';
+import { CustomerModule } from './customer/customer.module';
+import { VendorPortalModule } from './vendors/vendor-portal.module';
 
 @Module({
   imports: [
@@ -38,6 +45,13 @@ import { OrdersTrackModule } from './orders/orders-track.module';
     VendorsPublicModule,
     CampaignsModule,
     OrdersTrackModule,
+    CartModule,
+    PaymentsModule,
+    CheckoutModule,
+    EscrowModule,
+    PdfModule,
+    CustomerModule,
+    VendorPortalModule,
   ],
   providers: [
     {

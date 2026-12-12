@@ -1,0 +1,79 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Heart, LifeBuoy, MapPin, Package, Shield, User } from 'lucide-react';
+import { StorefrontShell } from '@/components/layout/StorefrontShell';
+import { LogoutButton } from '@/components/layout/LogoutButton';
+
+const NAV = [
+  { href: '/account', label: 'Overview', icon: User },
+  { href: '/account/orders', label: 'My Orders', icon: Package },
+  { href: '/account/wishlist', label: 'Wishlist', icon: Heart },
+  { href: '/account/addresses', label: 'Addresses', icon: MapPin },
+  { href: '/account/profile', label: 'Profile & Security', icon: Shield },
+  { href: '/account/support', label: 'Support', icon: LifeBuoy },
+];
+
+export default function AccountLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <StorefrontShell>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10">
+        {/* Mobile Horizontal Tab Fallback */}
+        <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-minimal border-b border-[#E7E5DF] pb-3 mb-6">
+          {NAV.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-3 py-1.5 text-xs whitespace-nowrap border ${
+                  active ? 'border-[#141416] bg-[#141416] text-white' : 'border-[#E7E5DF] bg-white text-[#52525B]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Persistent Left Account Sidebar */}
+          <aside className="hidden lg:block lg:col-span-3">
+            <div className="sticky top-24 border border-[#E7E5DF] bg-white p-5 space-y-6">
+              <p className="kicker text-[#8C6239]">Customer Account</p>
+              <nav className="space-y-1">
+                {NAV.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
+                        active
+                          ? 'bg-[#141416] text-white font-medium'
+                          : 'text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#141416]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="border-t border-[#E7E5DF] pt-4">
+                <LogoutButton />
+              </div>
+            </div>
+          </aside>
+
+          <div className="lg:col-span-9">{children}</div>
+        </div>
+      </div>
+    </StorefrontShell>
+  );
+}
