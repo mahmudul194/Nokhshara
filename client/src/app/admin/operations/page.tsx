@@ -39,7 +39,9 @@ export default function AdminOperationsPage() {
   const [auditAction, setAuditAction] = useState('');
   const [page, setPage] = useState(1);
   const [vatInput, setVatInput] = useState('');
+  const [commDefaultInput, setCommDefaultInput] = useState('');
   const [codCapInput, setCodCapInput] = useState('');
+  const [codFeeInput, setCodFeeInput] = useState('');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = (tone: 'success' | 'error', text: string) =>
@@ -55,10 +57,20 @@ export default function AdminOperationsPage() {
 
   const gatewaysSetting = data?.settings.find((s) => s.key === 'gateways')?.value || {};
   const commerceSetting = data?.settings.find((s) => s.key === 'commerce')?.value || {};
+  const couriersSetting = (commerceSetting.couriers as Record<string, boolean>) || {
+    pathao: true,
+    steadfast: true,
+    redx: true,
+    paperfly: false,
+  };
+  const codSetting = (gatewaysSetting.cod as Record<string, unknown>) || {};
 
   const toggleGateway = async (gwKey: string) => {
     try {
-      const next = { ...gatewaysSetting, [gwKey]: gatewaysSetting[gwKey] === false };
+      const next =
+        gwKey === 'cod'
+          ? { ...gatewaysSetting, cod: { ...codSetting, enabled: codSetting.enabled === false } }
+          : { ...gatewaysSetting, [gwKey]: gatewaysSetting[gwKey] === false };
       await apiFetch('/admin/settings/gateways', {
         method: 'PATCH',
         body: JSON.stringify({ value: next }),
@@ -70,27 +82,63 @@ export default function AdminOperationsPage() {
     }
   };
 
+  const toggleCourier = async (courierKey: string) => {
+    try {
+      const nextCouriers = { ...couriersSetting, [courierKey]: !couriersSetting[courierKey] };
+      await apiFetch('/admin/settings/commerce', {
+        method: 'PATCH',
+        body: JSON.stringify({ value: { ...commerceSetting, couriers: nextCouriers } }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', `${courierKey.toUpperCase()} courier updated`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Courier update failed');
+    }
+  };
+
+  const toggleCodOtp = async () => {
+    try {
+      await apiFetch('/admin/settings/gateways', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          value: { ...gatewaysSetting, cod: { ...codSetting, requireOtp: !codSetting.requireOtp } },
+        }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', 'COD OTP requirement updated');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'COD OTP update failed');
+    }
+  };
+
   const saveCommerceConfig = async () => {
     try {
       const nextCommerce = {
         ...commerceSetting,
         ...(vatInput ? { vatPct: Number(vatInput) } : {}),
+        ...(commDefaultInput ? { defaultCommissionPct: Number(commDefaultInput) } : {}),
       };
       await apiFetch('/admin/settings/commerce', {
         method: 'PATCH',
         body: JSON.stringify({ value: nextCommerce }),
       });
-      if (codCapInput) {
-        const prevCod = (gatewaysSetting.cod as Record<string, unknown>) || {};
+      if (codCapInput || codFeeInput) {
         await apiFetch('/admin/settings/gateways', {
           method: 'PATCH',
           body: JSON.stringify({
-            value: { ...gatewaysSetting, cod: { ...prevCod, maxOrderCap: Number(codCapInput) } },
+            value: {
+              ...gatewaysSetting,
+              cod: {
+                ...codSetting,
+                ...(codCapInput ? { maxOrderCap: Number(codCapInput) } : {}),
+                ...(codFeeInput ? { fee: Number(codFeeInput) } : {}),
+              },
+            },
           }),
         });
       }
       await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
-      notify('success', 'Platform commerce & COD settings saved');
+      notify('success', 'Platform commerce, courier & COD settings saved');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Save failed');
     }
@@ -236,18 +284,20 @@ export default function AdminOperationsPage() {
         </DataTable>
       </section>
 
-      {/* S3: Gateway Toggles & VAT / COD Limits */}
+      {/* S3: Gateway Toggles, COD Rules, Couriers & VAT */}
       <section className="border border-[#D2CFC5] bg-white p-6 space-y-6">
-        <h2 className="kicker text-[#4A4A48]">03 / Payment Gateways, COD Cap &amp; VAT</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {['stripe', 'sslcommerz', 'bkash', 'nagad', 'paypal'].map((gw) => {
-            const enabled = gatewaysSetting[gw] !== false;
+        <h2 className="kicker text-[#4A4A48]">03 / Payment Gateways, COD, Couriers &amp; VAT</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-4">
+          {['stripe', 'sslcommerz', 'bkash', 'nagad', 'paypal', 'cod'].map((gw) => {
+            const enabled = gw === 'cod' ? codSetting.enabled !== false : gatewaysSetting[gw] !== false;
             return (
               <button
                 key={gw}
                 type="button"
                 onClick={() => toggleGateway(gw)}
-                className={`min-h-[68px] border p-4 text-left ${enabled ? 'border-[#1B5E20] bg-[#F0FDF4]' : 'border-[#D2CFC5] bg-[#F5F4F0]'}`}
+                className={`min-h-[68px] border p-4 text-left cursor-pointer ${
+                  enabled ? 'border-[#1B5E20] bg-[#E8F2E9]' : 'border-[#D2CFC5] bg-[#F5F4F0]'
+                }`}
               >
                 <p className="text-sm font-semibold uppercase">{gw}</p>
                 <p className="text-sm mt-1">{enabled ? 'Active' : 'Disabled'}</p>
@@ -256,14 +306,46 @@ export default function AdminOperationsPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end border-t border-[#D2CFC5] pt-5">
+        <div className="space-y-3 border-t border-[#D2CFC5] pt-5">
+          <p className="kicker text-[#1B3B2B]">Courier Partners</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {['pathao', 'steadfast', 'redx', 'paperfly'].map((c) => {
+              const active = Boolean(couriersSetting[c]);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => toggleCourier(c)}
+                  className={`min-h-[52px] border px-4 flex items-center justify-between text-sm font-medium uppercase cursor-pointer ${
+                    active ? 'border-[#1B3B2B] bg-[#F5F4F0]' : 'border-[#D2CFC5] bg-white text-[#686865]'
+                  }`}
+                >
+                  <span>{c}</span>
+                  <span>{active ? 'Enabled' : 'Off'}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end border-t border-[#D2CFC5] pt-5">
           <div className="space-y-1.5">
-            <label className="kicker text-[#4A4A48]">COD Max Order Cap (BDT)</label>
+            <label className="kicker text-[#4A4A48]">COD Max Cap (BDT)</label>
             <input
               type="number"
-              placeholder={String((gatewaysSetting.cod as Record<string, unknown>)?.maxOrderCap ?? 15000)}
+              placeholder={String(codSetting.maxOrderCap ?? 15000)}
               value={codCapInput}
               onChange={(e) => setCodCapInput(e.target.value)}
+              className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="kicker text-[#4A4A48]">COD Fee (BDT)</label>
+            <input
+              type="number"
+              placeholder={String(codSetting.fee ?? 20)}
+              value={codFeeInput}
+              onChange={(e) => setCodFeeInput(e.target.value)}
               className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
             />
           </div>
@@ -277,7 +359,26 @@ export default function AdminOperationsPage() {
               className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
             />
           </div>
-          <Button onClick={saveCommerceConfig}>Save Tax &amp; COD Rules</Button>
+          <div className="space-y-1.5">
+            <label className="kicker text-[#4A4A48]">Default Commission %</label>
+            <input
+              type="number"
+              placeholder={String(commerceSetting.defaultCommissionPct ?? 10)}
+              value={commDefaultInput}
+              onChange={(e) => setCommDefaultInput(e.target.value)}
+              className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={toggleCodOtp}
+              className="min-h-[44px] border border-[#D2CFC5] px-3 text-xs font-semibold uppercase cursor-pointer"
+            >
+              COD OTP: {codSetting.requireOtp ? 'Required' : 'Optional'}
+            </button>
+            <Button onClick={saveCommerceConfig}>Save Rules</Button>
+          </div>
         </div>
       </section>
 

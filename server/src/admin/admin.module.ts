@@ -232,7 +232,7 @@ export class AdminService {
   }
 
   async getCatalogAndCms() {
-    const [categories, sizeCharts, pendingProducts, campaigns, nominations] = await Promise.all([
+    const [categories, sizeCharts, pendingProducts, campaigns, nominations, attrRow] = await Promise.all([
       this.prisma.category.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
       this.prisma.sizeChart.findMany(),
       this.prisma.product.findMany({
@@ -247,8 +247,18 @@ export class AdminService {
           campaign: { select: { title: true } },
         },
       }),
+      this.prisma.platformSetting.findUnique({ where: { key: 'fashion_attributes' } }),
     ]);
-    return { categories, sizeCharts, pendingProducts, campaigns, nominations };
+    const attributes = (attrRow?.value as Record<string, unknown>) || {
+      fabricTags: ['Organic Linen', 'Hand-Loomed Khadi', 'Mulberry Silk', 'Combed Cotton', 'Merino Wool'],
+      colorSwatches: [
+        { name: 'Alabaster', hex: '#EDEAE2' },
+        { name: 'Obsidian', hex: '#18181B' },
+        { name: 'Botanical Pine', hex: '#1B3B2B' },
+        { name: 'Terracotta', hex: '#C84B31' },
+      ],
+    };
+    return { categories, sizeCharts, pendingProducts, campaigns, nominations, attributes };
   }
 
   async createCategory(
@@ -278,7 +288,7 @@ export class AdminService {
   async updateCategory(
     actorId: string,
     id: string,
-    body: { name?: string; sortOrder?: number; isActive?: boolean },
+    body: { name?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
     ip?: string,
   ) {
     const cat = await this.prisma.category.update({
@@ -287,6 +297,7 @@ export class AdminService {
         ...(body.name !== undefined ? { name: body.name.trim() } : {}),
         ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
         ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
+        ...(body.parentId !== undefined ? { parentId: body.parentId || null } : {}),
       },
     });
     await this.audit.log({
@@ -620,7 +631,7 @@ export class AdminController {
   updateCategory(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body() body: { name?: string; sortOrder?: number; isActive?: boolean },
+    @Body() body: { name?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
     @Req() req: Request,
   ) {
     return this.service.updateCategory(user.sub, id, body, req.ip);
@@ -653,6 +664,16 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.service.upsertCampaign(user.sub, body as never, req.ip);
+  }
+
+  @Patch('campaigns/:id')
+  toggleCampaign(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: Record<string, unknown>,
+    @Req() req: Request,
+  ) {
+    return this.service.upsertCampaign(user.sub, { ...body, id } as never, req.ip);
   }
 
   @Delete('campaigns/:id')

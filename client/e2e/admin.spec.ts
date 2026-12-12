@@ -19,9 +19,12 @@ test.describe('Admin Console & Portal Functional E2E', () => {
     await page.goto('/admin/catalog');
     await expect(page.getByRole('heading', { name: 'Catalog, Banners & Campaigns' })).toBeVisible();
     await expect(page.getByText('01 / Category Tree Manager')).toBeVisible();
+    await expect(page.getByText('Fabric Tags Registry')).toBeVisible();
+    await expect(page.getByText('Color Swatch Registry')).toBeVisible();
 
     await page.goto('/admin/operations');
     await expect(page.getByRole('heading', { name: 'Global Orders, Gateways & Audit' })).toBeVisible();
+    await expect(page.getByText('Courier Partners')).toBeVisible();
     await expect(page.getByText('04 / Immutable Admin Audit Log')).toBeVisible();
   });
 

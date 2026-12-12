@@ -23,6 +23,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
 
   const { data: overview } = useQuery({
@@ -49,7 +50,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-[#F5F4F0] flex flex-col lg:flex-row">
       {/* Desktop Persistent Sidebar (260px, 16px labels, 20px icons) */}
-      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#D2CFC5] bg-[#111111] text-white p-6">
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#2A302C] bg-[#161A18] text-white p-6">
         <div className="space-y-8">
           <div>
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-white">
@@ -69,7 +70,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={`flex min-h-[48px] items-center gap-3.5 px-4 text-base transition-colors ${
                     active
-                      ? 'bg-[#F5F4F0] text-[#111111] font-medium'
+                      ? 'bg-[#1B3B2B] text-[#F5F4F0] font-medium'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -121,18 +122,56 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               />
             </form>
 
-            <Link
-              href="/admin/vendors"
-              aria-label="Pending actions"
-              className="relative flex h-11 w-11 items-center justify-center border border-[#D2CFC5] hover:border-[#111111]"
-            >
-              <Bell className="h-5 w-5 text-[#111111]" />
-              {pendingTotal > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center bg-[#B71C1C] px-1 text-[11px] font-semibold text-white tabular-nums">
-                  {pendingTotal}
-                </span>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((o) => !o)}
+                aria-label="Pending actions"
+                className="relative flex h-11 w-11 items-center justify-center border border-[#D2CFC5] hover:border-[#1B3B2B] cursor-pointer"
+              >
+                <Bell className="h-5 w-5 text-[#111111]" />
+                {pendingTotal > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center bg-[#C84B31] px-1 text-[11px] font-semibold text-white tabular-nums">
+                    {pendingTotal}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div
+                  onMouseLeave={() => setNotifOpen(false)}
+                  className="absolute right-0 mt-2 w-72 border border-[#D2CFC5] bg-white p-4 space-y-3 z-50"
+                >
+                  <p className="kicker text-[#1B3B2B]">Action Required ({pendingTotal})</p>
+                  <div className="divide-y divide-[#D2CFC5] text-[14px]">
+                    <Link
+                      href="/admin/vendors"
+                      onClick={() => setNotifOpen(false)}
+                      className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
+                    >
+                      <span>Pending Vendor KYC</span>
+                      <span className="font-semibold tabular-nums">{overview?.queues?.pendingVendors?.length ?? 0}</span>
+                    </Link>
+                    <Link
+                      href="/admin/catalog"
+                      onClick={() => setNotifOpen(false)}
+                      className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
+                    >
+                      <span>Product Moderation</span>
+                      <span className="font-semibold tabular-nums">{overview?.queues?.pendingProducts?.length ?? 0}</span>
+                    </Link>
+                    <Link
+                      href="/admin/vendors"
+                      onClick={() => setNotifOpen(false)}
+                      className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
+                    >
+                      <span>Pending Payouts</span>
+                      <span className="font-semibold tabular-nums">{overview?.queues?.pendingPayouts?.length ?? 0}</span>
+                    </Link>
+                  </div>
+                </div>
               )}
-            </Link>
+            </div>
 
             <div className="hidden sm:flex items-center gap-3 border-l border-[#D2CFC5] pl-4">
               <div className="text-right">
