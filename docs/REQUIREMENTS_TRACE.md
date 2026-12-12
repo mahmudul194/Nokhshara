@@ -32,39 +32,39 @@ Columns: `ID | Spec Reference | Requirement | Implementing File(s) | Status | No
 
 | ID | Spec Reference | Requirement | Implementing File(s) | Status | Notes |
 |---|---|---|---|---|---|
-| P01 | Sec 03, 04 | Home / Editorial Storefront (`/`) | `client/src/app/page.tsx` | Not started | |
-| P01-S01 | Sec 04 Sec 01 | Top Announcement & Utility Bar (36px): rotating editorial announcement, right-aligned Currency Switcher (BDT/USD/EUR), Language toggle, Track Order link, Become a Vendor link | `client/src/components/layout/UtilityBar.tsx` | Not started | |
-| P01-S02 | Sec 04 Sec 02 | Sticky Header & Mega-Menu (72px, blur): Brand wordmark, Category Mega-Menu (Men, Women, Kids, Footwear, Accessories, Sale with sub-cats + featured look image), Predictive Search (live thumbnails + vendor names), Account dropdown, Wishlist badge, Slide-Over Cart Drawer trigger | `client/src/components/layout/SiteHeader.tsx`, `client/src/components/layout/MegaMenu.tsx`, `client/src/components/layout/PredictiveSearch.tsx` | Not started | |
-| P01-S03 | Sec 04 Sec 03 | Hero Slider + Side Promos (12-Col Bento 8+4): Left 8-col minimal full-bleed campaign carousel (headline, seasonal kicker, Shop Collection CTA); Right 4-col stacked 2 editorial promo tiles | `client/src/components/home/HeroBento.tsx` | Not started | |
-| P01-S04 | Sec 04 Sec 04 | Value & Service Strip (4-Col Horizontal Bar): Express Delivery, 14-Day Free Size Exchange, Verified Brand Authenticity, Encrypted Multi-Gateway Checkout | `client/src/components/home/TrustStrip.tsx` | Not started | |
-| P01-S05 | Sec 04 Sec 05 | Shop by Category Carousel (6-Col Portrait Tiles): 3:4 tiles for Men's Wear, Women's Wear, Ethnic/Festive, Outerwear, Footwear, Accessories with zoom-on-hover and item counts | `client/src/components/home/CategoryCarousel.tsx` | Not started | |
-| P01-S06 | Sec 04 Sec 06 | Deals of the Day / Flash Sale (Countdown + 5-Col Grid): Live HH:MM:SS countdown + View All link; cards with discount pill, color swatches, Wishlist heart, Quick-View eye trigger, Units Remaining bar | `client/src/components/home/FlashSaleSection.tsx` | Not started | |
-| P01-S07 | Sec 04 Sec 07 | Curated Category Showcases (2 Blocks: Men & Women): Left vertical sub-category quick-filter card + right 4-col live filtered product slider | `client/src/components/home/CuratedShowcase.tsx` | Not started | |
-| P01-S08 | Sec 04 Sec 08 | Mid-Page Lookbook Banners (2-Col 50/50 Editorial): Two architectural photography banners linking to `/collections/[slug]` | `client/src/components/home/LookbookBanners.tsx` | Not started | |
-| P01-S09 | Sec 04 Sec 09 | Tabbed Discovery & Partner Stores (Tabs + Brand Strip): Animated tabs (New Arrivals, Best Sellers, Trending Now, Under Budget) + monochrome-to-color hover strip of Verified Partner Vendor Stores linking to `/stores/[slug]` | `client/src/components/home/DiscoveryAndBrands.tsx` | Not started | |
-| P01-S10 | Sec 04 Sec 10 | Newsletter & Editorial Footer (4-Col Structured Grid): Email subscription bar (first-order coupon trigger), 4 link cols (Shop Categories, Customer Care, Vendor Hub, Legal/Policies), payment badges (Visa, Mastercard, Stripe, SSLCommerz, bKash, Nagad, COD), copyright | `client/src/components/layout/SiteFooter.tsx` | Not started | |
-| P02 | Sec 03, 05 | Shop & Collection Catalog (`/shop`, `/collections/[slug]`) | `client/src/app/shop/page.tsx`, `client/src/app/collections/[slug]/page.tsx` | Not started | |
-| P02-S1 | Sec 05 P02 S1 | Breadcrumb & minimalist Collection Header Banner (title, description, item count) | `client/src/components/catalog/CatalogHeader.tsx` | Not started | |
-| P02-S2 | Sec 05 P02 S2 | Left Sticky Faceted Filter Sidebar (Category tree, Gender, Apparel Size Pills XS-XXL, Color Swatch Selector, Dual-thumb Price Slider, Fabric/Material, Vendor/Brand, Discount %, In-Stock toggle; slide-over drawer on mobile) | `client/src/components/catalog/FilterSidebar.tsx` | Not started | |
-| P02-S3 | Sec 05 P02 S3 | Top Active Filter Chips Bar + Grid Density toggle (3-col / 4-col) + Sort Dropdown (Featured, Newest, Best Selling, Price Low-High, Rating) | `client/src/components/catalog/CatalogToolbar.tsx` | Not started | |
-| P02-S4 | Sec 05 P02 S4 | Apparel Product Grid (3:4 cards with hover 2nd-angle swap, Quick Size Add, Quick View modal, Wishlist heart) | `client/src/components/catalog/ProductGrid.tsx`, `client/src/components/storefront/QuickViewModal.tsx` | Not started | |
-| P02-S5 | Sec 05 P02 S5 | Pagination / Load-More control + Collection Editorial Footer copy | `client/src/components/catalog/CatalogPagination.tsx` | Not started | |
-| P03 | Sec 03, 05 | Product Detail Page (`/product/[slug]`) | `client/src/app/product/[slug]/page.tsx` | Not started | |
-| P03-S1 | Sec 05 P03 S1 | Breadcrumb + Clickable Vendor Store Attribution Pill (`Sold by [Brand] • 4.9★`) | `client/src/components/pdp/ProductBreadcrumb.tsx` | Not started | |
-| P03-S2 | Sec 05 P03 S2 | Left Sticky Gallery (vertical thumbnails, click-to-zoom high-res, optional fit video) + Right Buy Box (Title, SKU, Star Rating, Price + % Off, Color Swatches updating gallery, Size Matrix Pills with disabled OOS strike-through + Interactive Size Guide Modal in cm/inches + model height/size ref, Stock urgency notice, Qty stepper, Add to Cart, Buy Now, Add to Wishlist) | `client/src/components/pdp/ProductGallery.tsx`, `client/src/components/pdp/BuyBox.tsx`, `client/src/components/pdp/SizeGuideModal.tsx` | Not started | |
-| P03-S3 | Sec 05 P03 S3 | Collapsible Editorial Accordions (Product Story, Fabric & GSM Specs, Wash/Care Icons, Shipping & 14-Day Size Exchange Guarantee) | `client/src/components/pdp/ProductAccordions.tsx` | Not started | |
-| P03-S4 | Sec 05 P03 S4 | Complete the Look / Frequently Styled With horizontal bundle strip | `client/src/components/pdp/CompleteTheLook.tsx` | Not started | |
-| P03-S5 | Sec 05 P03 S5 | Verified Reviews Section (Overall rating breakdown bars, Fit Feedback Gauge [Runs Small / True to Size / Runs Large], photo reviews filter, Write Review modal for verified buyers) | `client/src/components/pdp/ProductReviews.tsx` | Not started | |
-| P03-S6 | Sec 05 P03 S6 | You May Also Like related apparel carousel | `client/src/components/pdp/RelatedProducts.tsx` | Not started | |
-| P04 | Sec 03, 05 | Vendors Directory (`/vendors`) | `client/src/app/vendors/page.tsx` | Not started | |
-| P04-S1 | Sec 05 P04 S1 | Directory Header + Search by brand name & apparel specialty filter | `client/src/app/vendors/page.tsx` | Not started | |
-| P04-S2 | Sec 05 P04 S2 | Top Rated / Featured Fashion Houses Carousel | `client/src/app/vendors/page.tsx` | Not started | |
-| P04-S3 | Sec 05 P04 S3 | All Verified Vendors Grid (Cover thumbnail, Brand Logo, City/Origin, Rating, Product count, Visit Store button) | `client/src/app/vendors/page.tsx` | Not started | |
-| P05 | Sec 03, 05 | Vendor Storefront (`/stores/[slug]`) | `client/src/app/stores/[slug]/page.tsx` | Not started | |
-| P05-S1 | Sec 05 P05 S1 | Store Hero Banner (Cover photo, Logo, Verified badge, Follower count, Follow Store toggle, Ship-on-time & Rating metrics) | `client/src/components/vendor-store/StoreHero.tsx` | Not started | |
-| P05-S2 | Sec 05 P05 S2 | Store Tabs Bar (All Items, New Drops, Sale, About Brand, Store Reviews) | `client/src/components/vendor-store/StoreTabs.tsx` | Not started | |
-| P05-S3 | Sec 05 P05 S3 | Store-scoped Faceted Filter & Product Grid | `client/src/components/vendor-store/StoreCatalog.tsx` | Not started | |
-| P05-S4 | Sec 05 P05 S4 | Brand Story, Sizing Notes & Return Policy panel | `client/src/components/vendor-store/StoreAbout.tsx` | Not started | |
+| P01 | Sec 03, 04 | Home / Editorial Storefront (`/`) | `client/src/app/page.tsx` | Done | |
+| P01-S01 | Sec 04 Sec 01 | Top Announcement & Utility Bar (36px): rotating editorial announcement, right-aligned Currency Switcher (BDT/USD/EUR), Language toggle, Track Order link, Become a Vendor link | `client/src/components/layout/UtilityBar.tsx` | Done | |
+| P01-S02 | Sec 04 Sec 02 | Sticky Header & Mega-Menu (72px, blur): Brand wordmark, Category Mega-Menu (Men, Women, Kids, Footwear, Accessories, Sale with sub-cats + featured look image), Predictive Search (live thumbnails + vendor names), Account dropdown, Wishlist badge, Slide-Over Cart Drawer trigger | `client/src/components/layout/SiteHeader.tsx`, `client/src/components/layout/PredictiveSearchDrawer.tsx` | Done | |
+| P01-S03 | Sec 04 Sec 03 | Hero Slider + Side Promos (12-Col Bento 8+4): Left 8-col minimal full-bleed campaign carousel (headline, seasonal kicker, Shop Collection CTA); Right 4-col stacked 2 editorial promo tiles | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S04 | Sec 04 Sec 04 | Value & Service Strip (4-Col Horizontal Bar): Express Delivery, 14-Day Free Size Exchange, Verified Brand Authenticity, Encrypted Multi-Gateway Checkout | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S05 | Sec 04 Sec 05 | Shop by Category Carousel (6-Col Portrait Tiles): 3:4 tiles for Men's Wear, Women's Wear, Ethnic/Festive, Outerwear, Footwear, Accessories with zoom-on-hover and item counts | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S06 | Sec 04 Sec 06 | Deals of the Day / Flash Sale (Countdown + 5-Col Grid): Live HH:MM:SS countdown + View All link; cards with discount pill, color swatches, Wishlist heart, Quick-View eye trigger, Units Remaining bar | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S07 | Sec 04 Sec 07 | Curated Category Showcases (2 Blocks: Men & Women): Left vertical sub-category quick-filter card + right 4-col live filtered product slider | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S08 | Sec 04 Sec 08 | Mid-Page Lookbook Banners (2-Col 50/50 Editorial): Two architectural photography banners linking to `/collections/[slug]` | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S09 | Sec 04 Sec 09 | Tabbed Discovery & Partner Stores (Tabs + Brand Strip): Animated tabs (New Arrivals, Best Sellers, Trending Now, Under Budget) + monochrome-to-color hover strip of Verified Partner Vendor Stores linking to `/stores/[slug]` | `client/src/components/home/HomeSections.tsx` | Done | |
+| P01-S10 | Sec 04 Sec 10 | Newsletter & Editorial Footer (4-Col Structured Grid): Email subscription bar (first-order coupon trigger), 4 link cols (Shop Categories, Customer Care, Vendor Hub, Legal/Policies), payment badges (Visa, Mastercard, Stripe, SSLCommerz, bKash, Nagad, COD), copyright | `client/src/components/layout/SiteFooter.tsx` | Done | |
+| P02 | Sec 03, 05 | Shop & Collection Catalog (`/shop`, `/collections/[slug]`) | `client/src/app/shop/page.tsx`, `client/src/app/collections/[slug]/page.tsx` | Done | |
+| P02-S1 | Sec 05 P02 S1 | Breadcrumb & minimalist Collection Header Banner (title, description, item count) | `client/src/components/catalog/CatalogClient.tsx` | Done | |
+| P02-S2 | Sec 05 P02 S2 | Left Sticky Faceted Filter Sidebar (Category tree, Gender, Apparel Size Pills XS-XXL, Color Swatch Selector, Dual-thumb Price Slider, Fabric/Material, Vendor/Brand, Discount %, In-Stock toggle; slide-over drawer on mobile) | `client/src/components/catalog/CatalogClient.tsx` | Done | |
+| P02-S3 | Sec 05 P02 S3 | Top Active Filter Chips Bar + Grid Density toggle (3-col / 4-col) + Sort Dropdown (Featured, Newest, Best Selling, Price Low-High, Rating) | `client/src/components/catalog/CatalogClient.tsx` | Done | |
+| P02-S4 | Sec 05 P02 S4 | Apparel Product Grid (3:4 cards with hover 2nd-angle swap, Quick Size Add, Quick View modal, Wishlist heart) | `client/src/components/catalog/CatalogClient.tsx`, `client/src/components/storefront/QuickViewModal.tsx` | Done | |
+| P02-S5 | Sec 05 P02 S5 | Pagination / Load-More control + Collection Editorial Footer copy | `client/src/components/catalog/CatalogClient.tsx` | Done | |
+| P03 | Sec 03, 05 | Product Detail Page (`/product/[slug]`) | `client/src/app/product/[slug]/page.tsx` | Done | |
+| P03-S1 | Sec 05 P03 S1 | Breadcrumb + Clickable Vendor Store Attribution Pill (`Sold by [Brand] • 4.9★`) | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P03-S2 | Sec 05 P03 S2 | Left Sticky Gallery (vertical thumbnails, click-to-zoom high-res, optional fit video) + Right Buy Box (Title, SKU, Star Rating, Price + % Off, Color Swatches updating gallery, Size Matrix Pills with disabled OOS strike-through + Interactive Size Guide Modal in cm/inches + model height/size ref, Stock urgency notice, Qty stepper, Add to Cart, Buy Now, Add to Wishlist) | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P03-S3 | Sec 05 P03 S3 | Collapsible Editorial Accordions (Product Story, Fabric & GSM Specs, Wash/Care Icons, Shipping & 14-Day Size Exchange Guarantee) | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P03-S4 | Sec 05 P03 S4 | Complete the Look / Frequently Styled With horizontal bundle strip | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P03-S5 | Sec 05 P03 S5 | Verified Reviews Section (Overall rating breakdown bars, Fit Feedback Gauge [Runs Small / True to Size / Runs Large], photo reviews filter, Write Review modal for verified buyers) | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P03-S6 | Sec 05 P03 S6 | You May Also Like related apparel carousel | `client/src/components/pdp/ProductDetailClient.tsx` | Done | |
+| P04 | Sec 03, 05 | Vendors Directory (`/vendors`) | `client/src/app/vendors/page.tsx` | Done | |
+| P04-S1 | Sec 05 P04 S1 | Directory Header + Search by brand name & apparel specialty filter | `client/src/components/vendor-store/VendorsDirectoryClient.tsx` | Done | |
+| P04-S2 | Sec 05 P04 S2 | Top Rated / Featured Fashion Houses Carousel | `client/src/components/vendor-store/VendorsDirectoryClient.tsx` | Done | |
+| P04-S3 | Sec 05 P04 S3 | All Verified Vendors Grid (Cover thumbnail, Brand Logo, City/Origin, Rating, Product count, Visit Store button) | `client/src/components/vendor-store/VendorsDirectoryClient.tsx` | Done | |
+| P05 | Sec 03, 05 | Vendor Storefront (`/stores/[slug]`) | `client/src/app/stores/[slug]/page.tsx` | Done | |
+| P05-S1 | Sec 05 P05 S1 | Store Hero Banner (Cover photo, Logo, Verified badge, Follower count, Follow Store toggle, Ship-on-time & Rating metrics) | `client/src/components/vendor-store/VendorStoreClient.tsx` | Done | |
+| P05-S2 | Sec 05 P05 S2 | Store Tabs Bar (All Items, New Drops, Sale, About Brand, Store Reviews) | `client/src/components/vendor-store/VendorStoreClient.tsx` | Done | |
+| P05-S3 | Sec 05 P05 S3 | Store-scoped Faceted Filter & Product Grid | `client/src/components/vendor-store/VendorStoreClient.tsx` | Done | |
+| P05-S4 | Sec 05 P05 S4 | Brand Story, Sizing Notes & Return Policy panel | `client/src/components/vendor-store/VendorStoreClient.tsx` | Done | |
 | P06 | Sec 03, 05 | Shopping Cart (`/cart` + Slide Drawer) | `client/src/app/cart/page.tsx`, `client/src/components/cart/CartDrawer.tsx` | Not started | |
 | P06-S1 | Sec 05 P06 S1 | Free-Shipping Threshold Progress Bar | `client/src/components/cart/FreeShippingBar.tsx` | Not started | |
 | P06-S2 | Sec 05 P06 S2 | Vendor-Grouped Cart Table (grouped by seller; thumbnail, title, Color/Size variant badge with inline quick-edit, unit price, stock-capped qty stepper, Save for Later, Remove) | `client/src/components/cart/VendorCartGroup.tsx` | Not started | |
@@ -80,10 +80,10 @@ Columns: `ID | Spec Reference | Requirement | Implementing File(s) | Status | No
 | P08-S1 | Sec 05 P08 S1 | Order Confirmed Hero (Order ID, timestamp, email receipt confirmation) | `client/src/app/checkout/success/page.tsx` | Not started | |
 | P08-S2 | Sec 05 P08 S2 | Multi-Vendor Sub-Order Summary Cards + Delivery ETA | `client/src/app/checkout/success/page.tsx` | Not started | |
 | P08-S3 | Sec 05 P08 S3 | Action Strip (Track Order, Download PDF Invoice, Continue Shopping) | `client/src/app/checkout/success/page.tsx` | Not started | |
-| P09 | Sec 03, 05 | Live Order Tracking (`/track-order`) | `client/src/app/track-order/page.tsx` | Not started | |
-| P09-S1 | Sec 05 P09 | Order ID + Email/Phone Lookup Form | `client/src/app/track-order/page.tsx` | Not started | |
-| P09-S2 | Sec 05 P09 | Live 5-Stage Visual Timeline (Placed -> Packed -> Shipped -> Out for Delivery -> Delivered) + Courier link | `client/src/components/orders/OrderTimeline.tsx` | Not started | |
-| P10 | Sec 03, 05 | Editorial Info & Policies (`/about`, `/faq`, `/contact`, `/policies/returns`, `/policies/privacy`, `/policies/terms`) | `client/src/app/about/page.tsx`, `client/src/app/faq/page.tsx`, `client/src/app/contact/page.tsx`, `client/src/app/policies/[slug]/page.tsx` | Not started | |
+| P09 | Sec 03, 05 | Live Order Tracking (`/track-order`) | `client/src/app/track-order/page.tsx` | Done | |
+| P09-S1 | Sec 05 P09 | Order ID + Email/Phone Lookup Form | `client/src/app/track-order/page.tsx` | Done | |
+| P09-S2 | Sec 05 P09 | Live 5-Stage Visual Timeline (Placed -> Packed -> Shipped -> Out for Delivery -> Delivered) + Courier link | `client/src/app/track-order/page.tsx` | Done | |
+| P10 | Sec 03, 05 | Editorial Info & Policies (`/about`, `/faq`, `/contact`, `/policies/returns`, `/policies/privacy`, `/policies/terms`) | `client/src/app/about/page.tsx`, `client/src/app/faq/page.tsx`, `client/src/app/contact/page.tsx`, `client/src/app/policies/[slug]/page.tsx` | Done | |
 
 ---
 
@@ -167,7 +167,7 @@ Columns: `ID | Spec Reference | Requirement | Implementing File(s) | Status | No
 
 | ID | Spec Reference | Requirement | Implementing File(s) | Status | Notes |
 |---|---|---|---|---|---|
-| API-01 | Sec 11.1 | `GET /api/products/search` (typo-tolerant full-text search + facet counts) | `server/src/search/search.controller.ts` | Not started | |
+| API-01 | Sec 11.1 | `GET /api/products/search` (typo-tolerant full-text search + facet counts) | `server/src/search/search.module.ts` | Done | |
 | API-02 | Sec 11.1 | `POST /api/cart/sync` (JWT, merge guest cart + re-verify price & stock) | `server/src/cart/cart.controller.ts` | Not started | |
 | API-03 | Sec 11.1 | `POST /api/checkout/create-session` (JWT/Guest, validate, 15-min lock, initiate gateway) | `server/src/checkout/checkout.controller.ts` | Not started | |
 | API-04 | Sec 11.1 | `POST /api/webhooks/[gateway]` (Signed, idempotent, split sub-orders, email) | `server/src/payments/webhooks.controller.ts` | Not started | |
@@ -177,9 +177,9 @@ Columns: `ID | Spec Reference | Requirement | Implementing File(s) | Status | No
 | API-08 | Sec 11.1 | `POST/PATCH /api/admin/vendors|payouts` (Admin RBAC + audit log) | `server/src/admin/admin.controller.ts` | Not started | |
 | SEC-01 | Sec 13.1 | Helmet, strict CORS (client origin, credentials), CSRF protection, JWT HttpOnly cookies, Refresh rotation + reuse detection | `server/src/main.ts`, `server/src/auth/` | Done | |
 | SEC-02 | Sec 13.1 | Next.js middleware (`jose`) protecting `/account/*`, `/vendor/*`, `/admin/*` + backend `JwtAuthGuard` & `RolesGuard` | `client/src/middleware.ts`, `server/src/auth/guards/` | Done | |
-| SEO-01 | Sec 13.1 | SSR/ISR on Collection, PDP, Vendor Storefront with OpenGraph, canonical URLs, XML sitemap (`/sitemap.xml`), JSON-LD Product Schema | `client/src/app/sitemap.ts`, `client/src/app/product/[slug]/page.tsx` | Not started | |
-| PERF-01 | Sec 13.1 | `next/image` WebP/AVIF, LCP < 2.0s, CLS < 0.05, Lighthouse Perf >= 90 & SEO >= 95 | `client/` | Not started | |
-| RESP-01 | Sec 13.2 | Responsive breakpoints: Desktop (>=1280px), Tablet (768-1279px), Mobile (375-767px) with sticky mobile PDP Add-to-Cart bar | `client/` | Not started | |
+| SEO-01 | Sec 13.1 | SSR/ISR on Collection, PDP, Vendor Storefront with OpenGraph, canonical URLs, XML sitemap (`/sitemap.xml`), JSON-LD Product Schema | `client/src/app/sitemap.ts`, `client/src/app/product/[slug]/page.tsx` | Done | |
+| PERF-01 | Sec 13.1 | `next/image` WebP/AVIF, LCP < 2.0s, CLS < 0.05, Lighthouse Perf >= 90 & SEO >= 95 | `client/` | In progress | Verified in Phase 4 Lighthouse audit |
+| RESP-01 | Sec 13.2 | Responsive breakpoints: Desktop (>=1280px), Tablet (768-1279px), Mobile (375-767px) with sticky mobile PDP Add-to-Cart bar | `client/` | Done | |
 | QA-01 | Sec 15.1 | 34-page completeness: all P01-P34 routed, live DB, zero stubs/dead links | Verified in Final Audit | Not started | |
 | QA-02 | Sec 15.1 | Jest tests: token rotation, reuse detection, role guards, concurrent last-unit purchase, duplicate webhook, cross-vendor denial, commission/escrow math | `server/test/` | Not started | |
 | QA-03 | Sec 15.2 | Playwright E2E: Registration, Login, Search/Filter, Add-to-Cart, Multi-Vendor Checkout, Sub-Order Fulfillment, Return Request, Logout | `client/e2e/` | Not started | |

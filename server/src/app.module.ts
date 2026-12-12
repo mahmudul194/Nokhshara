@@ -10,6 +10,11 @@ import { MediaModule } from './media/media.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
 import { VendorsCheckModule } from './vendors/vendors-check.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { SearchModule } from './search/search.module';
+import { VendorsPublicModule } from './vendors/vendors-public.module';
+import { CampaignsModule } from './campaigns/campaigns.module';
+import { OrdersTrackModule } from './orders/orders-track.module';
 
 @Module({
   imports: [
@@ -28,6 +33,11 @@ import { VendorsCheckModule } from './vendors/vendors-check.module';
     AuthModule,
     HealthModule,
     VendorsCheckModule,
+    CatalogModule,
+    SearchModule,
+    VendorsPublicModule,
+    CampaignsModule,
+    OrdersTrackModule,
   ],
   providers: [
     {
