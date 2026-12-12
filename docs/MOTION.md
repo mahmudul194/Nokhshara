@@ -28,8 +28,14 @@
 - `CountUp`: animated number counter triggered once in view (KPIs & stats).
 - `MagneticButton`: subtle magnetic pull on primary hero/editorial CTAs (desktop non-touch only).
 - `FlyToBagOverlay`: particle flight from Add-to-Bag / Quick-Add click coordinates to `[data-cart-target]`.
+- `ExpandTransitionProvider`, `ExpandLink`, `ExpandTarget` ([ExpandTransition.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/motion/ExpandTransition.tsx)): Shared GPU-composited (`transform: translate3d + scale`, `clip-path`, `opacity` only) card-to-page expand and browser-Back reverse shrink transition. Prefetches routes and decodes images on hover/touch, preserves origin scroll position, and falls back to 150ms cross-fade on `prefers-reduced-motion`.
 
 ## 3. Where Applied
+- **Card-to-Page Expand & Reverse**:
+  - Home Category cards -> `/collections/[slug]` ([HomeSections.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/home/HomeSections.tsx), [CatalogClient.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/catalog/CatalogClient.tsx))
+  - Product cards -> `/product/[slug]` ([ProductCard.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/storefront/ProductCard.tsx), [ProductDetailClient.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/pdp/ProductDetailClient.tsx))
+  - Vendor cards -> `/stores/[slug]` ([HomeSections.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/home/HomeSections.tsx), [VendorsDirectoryClient.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/vendor-store/VendorsDirectoryClient.tsx), [VendorStoreClient.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/vendor-store/VendorStoreClient.tsx))
+  - Lookbook & Promo capsules -> destination collections ([HomeSections.tsx](file:///d:/creatibuz%20studio/Rosher/client/src/components/home/HomeSections.tsx))
 - **Header & Footer**: Scroll-direction hide/show, `layoutId` active indicator, staggered mega-menu with cross-fade image preview, cart bounce & rolling badge count, footer wordmark reveal.
 - **Home & Editorial**: `LineReveal` hero, `ParallaxFrame` hero & lookbook, `ClipReveal` categories & ateliers, `Marquee` ticker with pause on hover.
 - **Shop & Cards**: `m.div layout` grid reorder on filter/sort, `AnimatePresence` filter chips, image cross-fade + zoom + Quick Size Add slide-up, wishlist heart spring, shared `layoutId` image handoff to PDP.

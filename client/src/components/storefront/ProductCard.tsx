@@ -12,6 +12,7 @@ import { useUiStore } from '@/stores/uiStore';
 import { apiFetch } from '@/lib/api';
 import { SOFT_SPRING } from '@/lib/motion';
 import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
+import { ExpandLink } from '@/components/motion/ExpandTransition';
 
 export interface ProductCardData {
   id: string;
@@ -113,8 +114,13 @@ export function ProductCard({
       className="group flex flex-col"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE8E1]">
-        <Link href={`/product/${product.slug}`} className="block h-full w-full">
-          <m.div layoutId={`product-image-${product.slug}`} className="relative h-full w-full">
+        <ExpandLink
+          href={`/product/${product.slug}`}
+          imageSrc={primaryImg}
+          title={product.title}
+          className="block h-full w-full"
+        >
+          <div data-expand-image className="relative h-full w-full">
             <SafeImage
               src={primaryImg}
               alt={product.title}
@@ -125,7 +131,7 @@ export function ProductCard({
                 hovered ? 'scale-[1.04]' : 'scale-100'
               }`}
             />
-          </m.div>
+          </div>
           {secondaryImg !== primaryImg && (
             <SafeImage
               src={secondaryImg}
@@ -137,7 +143,7 @@ export function ProductCard({
               }`}
             />
           )}
-        </Link>
+        </ExpandLink>
 
         <div className="absolute left-3 top-3 flex flex-col gap-1.5 pointer-events-none">
           {discountPct && <Badge variant="terracotta">-{discountPct}%</Badge>}

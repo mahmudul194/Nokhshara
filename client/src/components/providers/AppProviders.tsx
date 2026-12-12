@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
+import { ExpandTransitionProvider } from '@/components/motion/ExpandTransition';
 
 const CustomCursor = dynamic(
   () => import('@/components/ui/CustomCursor').then((m) => m.CustomCursor),
@@ -18,11 +19,6 @@ const BrandedIntro = dynamic(
 
 const FlyToBagOverlay = dynamic(
   () => import('@/components/motion/MotionPrimitives').then((m) => m.FlyToBagOverlay),
-  { ssr: false },
-);
-
-const CardExpandOverlay = dynamic(
-  () => import('@/components/motion/MotionPrimitives').then((m) => m.CardExpandOverlay),
   { ssr: false },
 );
 
@@ -67,11 +63,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
-          <BrandedIntro />
-          {children}
-          <CustomCursor />
-          <FlyToBagOverlay />
-          <CardExpandOverlay />
+          <ExpandTransitionProvider>
+            <BrandedIntro />
+            {children}
+            <CustomCursor />
+            <FlyToBagOverlay />
+          </ExpandTransitionProvider>
         </MotionConfig>
       </LazyMotion>
     </QueryClientProvider>

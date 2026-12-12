@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
@@ -14,8 +13,8 @@ import {
   MagneticButton,
   ParallaxFrame,
   Reveal,
-  dispatchCardExpand,
 } from '@/components/motion/MotionPrimitives';
+import { ExpandLink } from '@/components/motion/ExpandTransition';
 
 const HeroWebGLBackdrop = dynamic(
   () => import('./HeroWebGLBackdrop').then((m) => m.HeroWebGLBackdrop),
@@ -129,18 +128,22 @@ export function HeroBento({
           <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
             {[promo1, promo2].map((p, i) => (
               <ClipReveal key={p.id} immediate className="h-full">
-                <Link
+                <ExpandLink
                   href={p.linkUrl || '/shop'}
+                  imageSrc={p.imageUrl}
+                  title={p.title}
                   data-cursor="EXPLORE"
                   className="relative block aspect-[16/10] lg:aspect-auto lg:h-full min-h-[210px] bg-[#161A18] overflow-hidden group"
                 >
-                  <SafeImage
-                    src={p.imageUrl}
-                    alt={p.title}
-                    fill
-                    sizes="(min-width:1280px) 30vw, 50vw"
-                    className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
+                  <div data-expand-image className="relative h-full w-full">
+                    <SafeImage
+                      src={p.imageUrl}
+                      alt={p.title}
+                      fill
+                      sizes="(min-width:1280px) 30vw, 50vw"
+                      className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/85 via-[#161A18]/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between text-[#F5F4F0]">
                     <div>
@@ -149,7 +152,7 @@ export function HeroBento({
                     </div>
                     <ArrowUpRight className="h-5 w-5 shrink-0" />
                   </div>
-                </Link>
+                </ExpandLink>
               </ClipReveal>
             ))}
           </div>
@@ -160,24 +163,6 @@ export function HeroBento({
 }
 
 export function CategoryCarousel({ categories }: { categories: HomeCategory[] }) {
-  const router = useRouter();
-
-  const handleCardClick = (e: React.MouseEvent<HTMLAnchorElement>, cat: HomeCategory, idx: number) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const href = `/collections/${cat.slug}`;
-    const cardEl = e.currentTarget.querySelector('[data-expand-plate]') || e.currentTarget;
-    const rect = cardEl.getBoundingClientRect();
-    dispatchCardExpand({
-      rect: { top: rect.top, left: rect.left, width: rect.width, height: rect.height },
-      imageUrl: cat.imageUrl || '/images/categories/men.webp',
-      title: cat.name,
-      kicker: `0${idx + 1} / Collection`,
-      href,
-    });
-    setTimeout(() => router.push(href), 240);
-  };
-
   return (
     <section className="section-py border-b border-[#D2CFC5]">
       <div className="container-monolith space-y-10">
@@ -197,37 +182,49 @@ export function CategoryCarousel({ categories }: { categories: HomeCategory[] })
         </Reveal>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {categories.slice(0, 8).map((cat, idx) => (
-            <Reveal key={cat.id} delay={idx * 0.04}>
-              <Link
-                href={`/collections/${cat.slug}`}
-                onClick={(e) => handleCardClick(e, cat, idx)}
-                data-cursor="OPEN"
-                className="group block space-y-3"
+          {categories.slice(0, 8).map((cat, idx, arr) => {
+            const isSeventhOfSeven = arr.length === 7 && idx === 6;
+            return (
+              <Reveal
+                key={cat.id}
+                delay={idx * 0.04}
+                className={isSeventhOfSeven ? 'col-span-2 md:col-span-2' : ''}
               >
-                <div data-expand-plate>
-                  <ClipReveal className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
-                    <SafeImage
-                      src={cat.imageUrl || '/images/categories/men.webp'}
-                      alt={cat.name}
-                      fill
-                      sizes="(min-width:768px) 24vw, 50vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                    />
+                <ExpandLink
+                  href={`/collections/${cat.slug}`}
+                  imageSrc={cat.imageUrl || '/images/categories/men.webp'}
+                  title={cat.name}
+                  data-cursor="VIEW"
+                  className="group block space-y-3 h-full"
+                >
+                  <ClipReveal
+                    className={`relative bg-[#EAE8E1] overflow-hidden ${
+                      isSeventhOfSeven ? 'aspect-[16/10] md:aspect-[2/1] lg:h-[calc(100%-3rem)]' : 'aspect-[3/4]'
+                    }`}
+                  >
+                    <div data-expand-image className="relative h-full w-full">
+                      <SafeImage
+                        src={cat.imageUrl || '/images/categories/men.webp'}
+                        alt={cat.name}
+                        fill
+                        sizes={isSeventhOfSeven ? '(min-width:768px) 48vw, 100vw' : '(min-width:768px) 24vw, 50vw'}
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </div>
                     <span className="absolute left-3 top-3 bg-[#F5F4F0]/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums tracking-[0.14em] text-[#111111]">
                       0{idx + 1}
                     </span>
                   </ClipReveal>
-                </div>
-                <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-2">
-                  <span className="font-display text-2xl text-[#111111] group-hover:text-[#1B3B2B]">
-                    {cat.name}
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 text-[#4A4A48] group-hover:text-[#C84B31]" />
-                </div>
-              </Link>
-            </Reveal>
-          ))}
+                  <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-2">
+                    <span className="font-display text-2xl text-[#111111] group-hover:text-[#1B3B2B]">
+                      {cat.name}
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 text-[#4A4A48] group-hover:text-[#C84B31]" />
+                  </div>
+                </ExpandLink>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -341,15 +338,25 @@ export function LookbookSpread() {
     <section className="section-py border-b border-[#D2CFC5] bg-[#EAE8E1] overflow-hidden">
       <div className="container-monolith grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 relative aspect-[4/5] bg-[#D2CFC5] overflow-hidden">
-          <ParallaxFrame className="relative h-full w-full" intensity={24}>
-            <SafeImage
-              src="/images/lookbook/linen-study.webp"
-              alt="Natural Linen Study"
-              fill
-              sizes="(min-width:1024px) 48vw, 100vw"
-              className="object-cover"
-            />
-          </ParallaxFrame>
+          <ExpandLink
+            href="/collections/shirts"
+            imageSrc="/images/lookbook/linen-study.webp"
+            title="Shirts"
+            data-cursor="EXPLORE"
+            className="block relative h-full w-full"
+          >
+            <div data-expand-image className="relative h-full w-full">
+              <ParallaxFrame className="relative h-full w-full" intensity={24}>
+                <SafeImage
+                  src="/images/lookbook/linen-study.webp"
+                  alt="Natural Linen Study"
+                  fill
+                  sizes="(min-width:1024px) 48vw, 100vw"
+                  className="object-cover"
+                />
+              </ParallaxFrame>
+            </div>
+          </ExpandLink>
         </div>
         <Reveal className="lg:col-span-6 space-y-8 lg:pl-8">
           <p className="kicker text-[#C84B31]">05 / Editorial Monograph</p>
@@ -406,19 +413,23 @@ export function VendorSpotlight({ vendors }: { vendors: HomeVendor[] }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {vendors.slice(0, 3).map((v, idx) => (
             <Reveal key={v.id} delay={idx * 0.05}>
-              <Link
+              <ExpandLink
                 href={`/stores/${v.slug}`}
+                imageSrc={v.bannerUrl || '/images/vendors/serein-cover.webp'}
+                title={v.storeName}
                 data-cursor="EXPLORE"
                 className="group border border-[#D2CFC5] bg-[#FFFFFF] overflow-hidden flex flex-col h-full"
               >
                 <ClipReveal className="relative aspect-[16/10] bg-[#EAE8E1] overflow-hidden">
-                  <SafeImage
-                    src={v.bannerUrl || '/images/vendors/serein-cover.webp'}
-                    alt={v.storeName}
-                    fill
-                    sizes="(min-width:768px) 32vw, 100vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
+                  <div data-expand-image className="relative h-full w-full">
+                    <SafeImage
+                      src={v.bannerUrl || '/images/vendors/serein-cover.webp'}
+                      alt={v.storeName}
+                      fill
+                      sizes="(min-width:768px) 32vw, 100vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
                 </ClipReveal>
                 <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                   <div>
@@ -437,7 +448,7 @@ export function VendorSpotlight({ vendors }: { vendors: HomeVendor[] }) {
                     Visit Studio <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
-              </Link>
+              </ExpandLink>
             </Reveal>
           ))}
         </div>

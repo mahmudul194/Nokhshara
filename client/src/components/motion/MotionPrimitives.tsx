@@ -277,17 +277,14 @@ export function RouteTransition({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion();
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <m.div
-        key={pathname}
-        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-        transition={{ duration: reduced ? DURATION.micro : DURATION.page, ease: EASE_OUT_EXPO }}
-      >
-        {children}
-      </m.div>
-    </AnimatePresence>
+    <m.div
+      key={pathname}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      transition={{ duration: reduced ? DURATION.micro : DURATION.page, ease: EASE_OUT_EXPO }}
+    >
+      {children}
+    </m.div>
   );
 }
 
@@ -334,95 +331,6 @@ export function BrandedIntro() {
 export interface FlyPayload {
   x: number;
   y: number;
-}
-
-export interface CardExpandPayload {
-  rect: { top: number; left: number; width: number; height: number };
-  imageUrl: string;
-  title: string;
-  kicker: string;
-  href: string;
-}
-
-export function dispatchCardExpand(payload: CardExpandPayload) {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<CardExpandPayload>('rosher:expand-card', { detail: payload }));
-}
-
-export function CardExpandOverlay() {
-  const pathname = usePathname();
-  const reduced = usePrefersReducedMotion();
-  const [active, setActive] = useState<CardExpandPayload | null>(null);
-  const [expanded, setExpanded] = useState(false);
-
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<CardExpandPayload>).detail;
-      if (reduced) return;
-      setActive(detail);
-      setExpanded(false);
-      requestAnimationFrame(() => setExpanded(true));
-    };
-    window.addEventListener('rosher:expand-card', handler);
-    return () => window.removeEventListener('rosher:expand-card', handler);
-  }, [reduced]);
-
-  useEffect(() => {
-    if (!active) return;
-    if (pathname === active.href) {
-      const t = setTimeout(() => setActive(null), 260);
-      return () => clearTimeout(t);
-    }
-    const fallback = setTimeout(() => setActive(null), 1200);
-    return () => clearTimeout(fallback);
-  }, [pathname, active]);
-
-  return (
-    <AnimatePresence>
-      {active && (
-        <m.div
-          key={active.href}
-          initial={{
-            top: active.rect.top,
-            left: active.rect.left,
-            width: active.rect.width,
-            height: active.rect.height,
-            opacity: 1,
-          }}
-          animate={
-            expanded
-              ? { top: 0, left: 0, width: '100vw', height: '100vh', opacity: 1 }
-              : {
-                  top: active.rect.top,
-                  left: active.rect.left,
-                  width: active.rect.width,
-                  height: active.rect.height,
-                  opacity: 1,
-                }
-          }
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-          className="pointer-events-none fixed z-[110] overflow-hidden bg-[#161A18]"
-        >
-          <img
-            src={active.imageUrl}
-            alt={active.title}
-            className="h-full w-full object-cover opacity-70"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/90 via-[#161A18]/30 to-transparent" />
-          <m.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.08, ease: EASE_OUT_EXPO }}
-            className="absolute bottom-12 left-8 sm:left-16 text-[#F5F4F0] space-y-2"
-          >
-            <p className="kicker text-[#C84B31]">{active.kicker}</p>
-            <p className="font-display text-5xl sm:text-7xl">{active.title}</p>
-          </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
-  );
 }
 
 export function dispatchFlyToBag(x: number, y: number) {

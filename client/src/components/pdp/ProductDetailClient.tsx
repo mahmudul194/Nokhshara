@@ -8,6 +8,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { Heart, Minus, Plus, Ruler, Star } from 'lucide-react';
 import { DURATION, EASE_OUT_EXPO, SOFT_SPRING, useSharedInView } from '@/lib/motion';
 import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
+import { ExpandTarget } from '@/components/motion/ExpandTransition';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -175,7 +176,7 @@ export function ProductDetailClient({
         {/* Desktop Stacked Plates */}
         <div className="lg:col-span-7 space-y-6">
           <div className="lg:hidden space-y-3">
-            <div className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
+            <ExpandTarget href={`/product/${product.slug}`} className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
               <AnimatePresence mode="wait">
                 <m.div
                   key={images[mobileImageIdx]?.url || images[0].url}
@@ -195,7 +196,7 @@ export function ProductDetailClient({
                   />
                 </m.div>
               </AnimatePresence>
-            </div>
+            </ExpandTarget>
             <div className="grid grid-cols-4 gap-2">
               {images.map((img, i) => (
                 <button
@@ -213,22 +214,37 @@ export function ProductDetailClient({
           </div>
 
           <div className="hidden lg:grid grid-cols-1 gap-6">
-            {images.map((img, i) => (
-              <m.div
-                key={`${img.url}-${i}`}
-                layoutId={i === 0 ? `product-image-${product.slug}` : undefined}
-                className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
-              >
-                <SafeImage
-                  src={img.url}
-                  alt={img.altText || `${product.title} plate ${i + 1}`}
-                  fill
-                  priority={i === 0}
-                  sizes="55vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-              </m.div>
-            ))}
+            {images.map((img, i) =>
+              i === 0 ? (
+                <ExpandTarget
+                  key={`${img.url}-${i}`}
+                  href={`/product/${product.slug}`}
+                  className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
+                >
+                  <SafeImage
+                    src={img.url}
+                    alt={img.altText || `${product.title} plate ${i + 1}`}
+                    fill
+                    priority
+                    sizes="55vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                </ExpandTarget>
+              ) : (
+                <div
+                  key={`${img.url}-${i}`}
+                  className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
+                >
+                  <SafeImage
+                    src={img.url}
+                    alt={img.altText || `${product.title} plate ${i + 1}`}
+                    fill
+                    sizes="55vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                </div>
+              ),
+            )}
           </div>
         </div>
 

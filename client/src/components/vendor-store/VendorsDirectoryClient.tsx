@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
+import { ExpandLink } from '@/components/motion/ExpandTransition';
 
 interface VendorDirectoryItem {
   id: string;
@@ -50,16 +50,18 @@ export function VendorsDirectoryClient({ vendors }: { vendors: VendorDirectoryIt
 
       <div className="divide-y divide-[#D2CFC5] border-b border-[#D2CFC5]">
         {filtered.map((vendor, idx) => (
-          <Link
+          <ExpandLink
             key={vendor.id}
             href={`/stores/${vendor.slug}`}
+            imageSrc={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
+            title={vendor.storeName}
             data-cursor="EXPLORE"
             className="group grid grid-cols-1 lg:grid-cols-12 gap-8 py-10 items-center hover:bg-[#EAE8E1]/40 transition-colors"
           >
             <div className="lg:col-span-1 kicker text-[#C84B31] tabular-nums">
               0{idx + 1}
             </div>
-            <div className="lg:col-span-4 relative aspect-[16/10] bg-[#EAE8E1] overflow-hidden">
+            <div data-expand-image className="lg:col-span-4 relative aspect-[16/10] bg-[#EAE8E1] overflow-hidden">
               <SafeImage
                 src={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
                 alt={vendor.storeName}
@@ -83,7 +85,7 @@ export function VendorsDirectoryClient({ vendors }: { vendors: VendorDirectoryIt
                 Enter Store <ArrowUpRight className="h-4 w-4" />
               </span>
             </div>
-          </Link>
+          </ExpandLink>
         ))}
       </div>
     </div>

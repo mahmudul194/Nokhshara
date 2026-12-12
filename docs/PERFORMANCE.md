@@ -87,5 +87,21 @@ Measured on production build (`NEXT_DIST_DIR=.next-motion npm run build` + `npx 
 | `/login` | Mobile | 100 | 100 | 0.8 s | 0 | 20 ms | 134 kB |
 | `/login` | Desktop | 100 | 100 | 0.5 s | 0 | 0 ms | 134 kB |
 
+## 5. Card-to-Page Expand & Reverse Frame Timing (`.next-expand`)
+
+Measured via `requestAnimationFrame` deltas during forward expand + browser Back reverse on production build (`npx next start -p 3006`):
+
+| Transition | Viewport | Avg Frame Time | Max Frame Time |
+|---|---|---|---|
+| Category -> `/collections/men` + Back | 1440px | 6.3 ms | 18.3 ms |
+| Product -> `/product/raw-linen-relaxed-shirt` + Back | 1440px | 6.3 ms | 60.5 ms |
+| Vendor -> `/stores/serein-studio` + Back | 1440px | 6.1 ms | 12.2 ms |
+| Lookbook -> `/collections/shirts` + Back | 1440px | 6.2 ms | 12.2 ms |
+| Category -> `/collections/men` + Back | 375px | 6.1 ms | 6.5 ms |
+| Product -> `/product/raw-linen-relaxed-shirt` + Back | 375px | 6.1 ms | 18.3 ms |
+| Vendor -> `/stores/serein-studio` + Back | 375px | 6.1 ms | 12.2 ms |
+| Lookbook -> `/collections/shirts` + Back | 375px | 6.1 ms | 12.0 ms |
+
+
 
 

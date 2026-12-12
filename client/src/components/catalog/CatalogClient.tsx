@@ -10,6 +10,7 @@ import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { Price } from '@/components/ui/Price';
+import { ExpandTarget } from '@/components/motion/ExpandTransition';
 import type { ProductSummary } from '@/types/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -26,12 +27,14 @@ export function CatalogClient({
   initialProducts,
   initialCategory = '',
   initialQuery = '',
+  heroImage,
 }: {
   title: string;
   description: string;
   initialProducts: ProductSummary[];
   initialCategory?: string;
   initialQuery?: string;
+  heroImage?: string;
 }) {
   const [selectedGender, setSelectedGender] = useState<string>('');
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
@@ -198,6 +201,23 @@ export function CatalogClient({
 
   return (
     <div className="container-monolith py-12 lg:py-16 space-y-10">
+      {/* Optional Collection Hero Image for Card-to-Page Expand */}
+      {heroImage && initialCategory && (
+        <ExpandTarget
+          href={`/collections/${initialCategory}`}
+          className="relative aspect-[21/8] min-h-[220px] w-full overflow-hidden bg-[#EAE8E1]"
+        >
+          <SafeImage
+            src={heroImage}
+            alt={title}
+            fill
+            priority
+            sizes="(min-width:1280px) 1360px, 100vw"
+            className="object-cover"
+          />
+        </ExpandTarget>
+      )}
+
       {/* Header */}
       <div className="border-b border-[#D2CFC5] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3">
