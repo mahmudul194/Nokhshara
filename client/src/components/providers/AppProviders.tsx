@@ -6,11 +6,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
 
-const CustomCursor = dynamic(
-  () => import('@/components/ui/CustomCursor').then((m) => m.CustomCursor),
-  { ssr: false },
-);
-
 const BrandedIntro = dynamic(
   () => import('@/components/motion/MotionPrimitives').then((m) => m.BrandedIntro),
   { ssr: false },
@@ -69,7 +64,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <MotionConfig reducedMotion="user">
           <BrandedIntro />
           {children}
-          <CustomCursor />
           <FlyToBagOverlay />
           <CurtainOverlay />
         </MotionConfig>
