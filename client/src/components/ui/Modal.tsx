@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
 import { drawerTransition } from '@/lib/motion';
 
@@ -32,7 +32,7 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -40,26 +40,26 @@ export function Modal({
             onClick={onClose}
             className="fixed inset-0 bg-[#141416]/45 backdrop-blur-xs"
           />
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={drawerTransition}
             className={`relative z-10 w-full ${maxWidthClass} max-h-[90vh] flex flex-col bg-white border border-[#E7E5DF]`}
           >
-            <div className="flex items-center justify-between border-b border-[#E7E5DF] px-6 py-4">
-              {title ? <h3 className="text-base font-semibold text-[#141416]">{title}</h3> : <span />}
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] px-6 py-5">
+              {title ? <h3 className="text-lg font-semibold text-[#141416]">{title}</h3> : <span />}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-1.5 text-[#52525B] hover:text-[#141416]"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#52525B] hover:text-[#141416]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             <div className="overflow-y-auto scrollbar-minimal p-6">{children}</div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

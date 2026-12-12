@@ -40,7 +40,7 @@ export default function AboutPage() {
 
         <div className="relative aspect-[21/9] w-full overflow-hidden bg-[#141416]">
           <Image
-            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&auto=format&fit=crop"
+            src="/images/lookbook/editorial-wide.webp"
             alt="Rosher Studio"
             fill
             sizes="100vw"

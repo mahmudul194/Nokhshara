@@ -65,8 +65,9 @@ export function VariantMatrixBuilder({
 
   const [imageUrls, setImageUrls] = useState<string[]>(
     initialProduct?.images?.map((i) => i.url) || [
-      'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=900&auto=format&fit=crop',
+      '/images/products/shirt-1.webp',
+      '/images/products/shirt-2.webp',
+      '/images/products/shirt-3.webp',
     ],
   );
   const [newImgUrl, setNewImgUrl] = useState('');

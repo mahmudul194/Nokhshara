@@ -37,7 +37,7 @@ export default async function HomePage() {
           kicker: 'AUTUMN / WINTER ARCHIVE 04',
           title: 'Considered Tailoring. Built to Endure.',
           subtitle: 'Small-batch architectural garments from independent fashion houses.',
-          imageUrl: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&auto=format&fit=crop',
+          imageUrl: '/images/banners/hero-1.webp',
           ctaLabel: 'Shop Collection',
           ctaHref: '/shop',
         },
@@ -47,7 +47,7 @@ export default async function HomePage() {
           id: 'sp1',
           kicker: 'CAPSULE 01',
           title: 'The Linen Edit',
-          imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop',
+          imageUrl: '/images/banners/promo-linen.webp',
           ctaLabel: 'View Drop',
           ctaHref: '/collections/shirts',
         },
@@ -55,7 +55,7 @@ export default async function HomePage() {
           id: 'sp2',
           kicker: 'CAPSULE 02',
           title: 'Leather Footwear',
-          imageUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&auto=format&fit=crop',
+          imageUrl: '/images/banners/promo-footwear.webp',
           ctaLabel: 'Explore Pairs',
           ctaHref: '/collections/footwear',
         },
@@ -66,7 +66,7 @@ export default async function HomePage() {
           kicker: 'EDITORIAL LOOKBOOK 01',
           title: 'Monochrome Tailoring',
           subtitle: 'Structured wool blazers and pleated trousers.',
-          imageUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1000&auto=format&fit=crop',
+          imageUrl: '/images/lookbook/tailoring.webp',
           ctaHref: '/collections/blazers',
         },
         {
@@ -74,7 +74,7 @@ export default async function HomePage() {
           kicker: 'EDITORIAL LOOKBOOK 02',
           title: 'Artisan Handloom',
           subtitle: 'Contemporary silhouettes in muslin and khadi.',
-          imageUrl: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=1000&auto=format&fit=crop',
+          imageUrl: '/images/lookbook/handloom.webp',
           ctaHref: '/collections/ethnic-festive',
         },
       ],
@@ -99,21 +99,12 @@ export default async function HomePage() {
 
   return (
     <StorefrontShell>
-      {/* Sec 03: Hero Slider + Side Promos */}
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
-
-      {/* Sec 04: Trust Strip + Editorial Marquee */}
       <TrustStrip />
-
-      {/* Sec 05: Shop by Category Carousel */}
       <CategoryCarousel
         categories={homeData.categories?.length ? homeData.categories : FALLBACK_CATEGORIES}
       />
-
-      {/* Sec 06: Flash Sale / Deals of the Day */}
       <FlashSaleSection endsAt={flashEndsAt} products={flashProducts} />
-
-      {/* Sec 07: Curated Category Showcases (Men & Women) */}
       <CuratedShowcase
         kicker="MENSWEAR EDIT"
         title="Tailoring & Linen"
@@ -125,6 +116,7 @@ export default async function HomePage() {
         products={menProducts.length ? menProducts : products}
       />
       <CuratedShowcase
+        reverse
         kicker="WOMENSWEAR EDIT"
         title="Silhouettes & Knitwear"
         subcategories={[
@@ -134,11 +126,7 @@ export default async function HomePage() {
         ]}
         products={womenProducts.length ? womenProducts : products}
       />
-
-      {/* Sec 08: Mid-Page Lookbook Banners */}
       <LookbookBanners banners={homeData.lookbookBanners} />
-
-      {/* Sec 09: Tabbed Discovery & Partner Stores */}
       <DiscoveryAndBrands
         products={products}
         vendors={homeData.vendors?.length ? homeData.vendors : FALLBACK_VENDORS}

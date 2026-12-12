@@ -24,11 +24,11 @@ export function UtilityBar() {
   }, []);
 
   return (
-    <div className="h-9 border-b border-[#E7E5DF] bg-[#141416] text-[#FAF9F6] text-[11px]">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-8">
-        <p className="truncate tracking-[0.06em] uppercase">{ANNOUNCEMENTS[idx]}</p>
+    <div className="h-10 border-b border-[#E7E5DF] bg-[#141416] text-[#FAF9F6] text-[13px]">
+      <div className="container-editorial flex h-full items-center justify-between">
+        <p className="truncate tracking-[0.04em] uppercase">{ANNOUNCEMENTS[idx]}</p>
 
-        <div className="hidden md:flex items-center gap-5 shrink-0">
+        <div className="hidden md:flex items-center gap-6 shrink-0">
           <div className="flex items-center gap-1.5">
             <label htmlFor="currency-select" className="sr-only">
               Currency
@@ -37,7 +37,7 @@ export function UtilityBar() {
               id="currency-select"
               value={currency}
               onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="bg-transparent text-[11px] uppercase tracking-[0.06em] text-[#FAF9F6] focus:outline-none cursor-pointer"
+              className="bg-transparent text-[13px] uppercase tracking-[0.05em] text-[#FAF9F6] focus:outline-none cursor-pointer"
             >
               <option value="BDT" className="text-[#141416]">BDT (৳)</option>
               <option value="USD" className="text-[#141416]">USD ($)</option>
@@ -48,16 +48,16 @@ export function UtilityBar() {
           <button
             type="button"
             onClick={() => setLanguage(language === 'EN' ? 'BN' : 'EN')}
-            className="uppercase tracking-[0.06em] text-[#D6C3A5] hover:text-white transition-colors"
+            className="uppercase tracking-[0.05em] text-[#D6C3A5] hover:text-white transition-colors"
           >
             {language}
           </button>
 
-          <Link href="/track-order" className="uppercase tracking-[0.06em] hover:text-[#D6C3A5] transition-colors">
+          <Link href="/track-order" className="uppercase tracking-[0.05em] hover:text-[#D6C3A5] transition-colors">
             Track Order
           </Link>
 
-          <Link href="/vendor/register" className="uppercase tracking-[0.06em] text-[#D6C3A5] hover:text-white transition-colors">
+          <Link href="/vendor/register" className="uppercase tracking-[0.05em] text-[#D6C3A5] hover:text-white transition-colors">
             Become a Vendor
           </Link>
         </div>

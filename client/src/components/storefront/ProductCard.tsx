@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Eye, Heart } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/ui/Price';
+import { SafeImage } from '@/components/ui/SafeImage';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { ProductSummary } from '@/types/api';
@@ -14,10 +14,12 @@ export function ProductCard({
   product,
   indexLabel,
   showUnitsBar = false,
+  priority = false,
 }: {
   product: ProductSummary;
   indexLabel?: string;
   showUnitsBar?: boolean;
+  priority?: boolean;
 }) {
   const [selectedColor, setSelectedColor] = useState<string>(
     product.variants[0]?.colorName ?? '',
@@ -28,7 +30,7 @@ export function ProductCard({
   const openCart = useUiStore((s) => s.openCart);
   const openQuickView = useUiStore((s) => s.openQuickView);
 
-  const primaryImg = product.images[0]?.url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=900&auto=format&fit=crop';
+  const primaryImg = product.images[0]?.url || '/images/products/shirt-1.webp';
   const secondaryImg = product.images[1]?.url || primaryImg;
 
   const uniqueColors = Array.from(
@@ -50,7 +52,6 @@ export function ProductCard({
     0,
   );
 
-  // Max 2 badges rule
   const badges: Array<{ label: string; tone: 'crimson' | 'bronze' | 'ink' }> = [];
   if (discountPct) {
     badges.push({ label: `-${discountPct}%`, tone: 'crimson' });
@@ -88,26 +89,26 @@ export function ProductCard({
     <article className="group flex flex-col">
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F3EF]">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
-          <Image
+          <SafeImage
             src={primaryImg}
             alt={product.title}
             fill
-            sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
-            className="object-cover transition-all duration-500 group-hover:scale-[1.03] group-hover:opacity-0"
+            priority={priority}
+            sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
+            className="object-cover transition-opacity duration-300 group-hover:opacity-0"
           />
-          <Image
+          <SafeImage
             src={secondaryImg}
             alt={`${product.title} alternate view`}
             fill
-            sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
-            className="object-cover opacity-0 transition-all duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+            sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw"
+            className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           />
         </Link>
 
-        {/* Top-left max 2 badges */}
         <div className="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5">
           {indexLabel && (
-            <span className="text-[10px] font-medium tracking-[0.08em] text-[#141416] bg-white/85 px-1.5 py-0.5 tabular-nums">
+            <span className="text-[13px] font-medium tracking-[0.06em] text-[#141416] bg-white/90 px-2 py-0.5 tabular-nums">
               {indexLabel}
             </span>
           )}
@@ -118,33 +119,29 @@ export function ProductCard({
           ))}
         </div>
 
-        {/* Top-right action icons */}
-        <div className="absolute top-3 right-3 flex flex-col gap-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
+        <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
           <button
             type="button"
             onClick={() => setWishlisted((w) => !w)}
             aria-label="Toggle wishlist"
-            className="flex h-8 w-8 items-center justify-center bg-white/90 text-[#141416] hover:bg-[#141416] hover:text-white transition-colors"
+            className="flex h-11 w-11 items-center justify-center bg-white text-[#141416] hover:bg-[#141416] hover:text-white transition-colors"
           >
-            <Heart className={`h-3.5 w-3.5 ${wishlisted ? 'fill-[#9F1239] text-[#9F1239]' : ''}`} />
+            <Heart className={`h-4 w-4 ${wishlisted ? 'fill-[#9F1239] text-[#9F1239]' : ''}`} />
           </button>
           <button
             type="button"
             onClick={() => openQuickView(product.slug)}
             aria-label="Quick view"
-            className="flex h-8 w-8 items-center justify-center bg-white/90 text-[#141416] hover:bg-[#141416] hover:text-white transition-colors"
+            className="flex h-11 w-11 items-center justify-center bg-white text-[#141416] hover:bg-[#141416] hover:text-white transition-colors"
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Bottom Quick Size Add bar (no layout shift) */}
         {activeVariants.length > 0 && (
-          <div className="absolute inset-x-2 bottom-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 backdrop-blur-xs border border-[#E7E5DF] px-2 py-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] uppercase tracking-[0.06em] text-[#71717A] hidden sm:inline">
-                Quick Add
-              </span>
+          <div className="hidden sm:block absolute inset-x-3 bottom-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 bg-white border border-[#E7E5DF] px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] uppercase tracking-[0.06em] text-[#71717A]">Quick Add</span>
               <div className="flex items-center gap-1 ml-auto">
                 {activeVariants.slice(0, 5).map((v) => {
                   const oos = v.stockQty - v.reservedQty <= 0;
@@ -154,7 +151,7 @@ export function ProductCard({
                       type="button"
                       disabled={oos}
                       onClick={() => handleQuickSizeAdd(v.sizeLabel)}
-                      className={`h-6 min-w-6 px-1.5 text-[11px] font-medium transition-colors ${
+                      className={`h-8 min-w-8 px-2 text-[13px] font-medium transition-colors ${
                         oos
                           ? 'text-[#71717A] line-through opacity-50 cursor-not-allowed'
                           : 'text-[#141416] hover:bg-[#141416] hover:text-white'
@@ -170,17 +167,16 @@ export function ProductCard({
         )}
       </div>
 
-      {/* Metadata below card */}
-      <div className="pt-3 space-y-1.5">
+      <div className="pt-4 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <Link
             href={`/stores/${product.vendor.slug}`}
-            className="text-[11px] uppercase tracking-[0.06em] text-[#71717A] hover:text-[#8C6239] truncate"
+            className="text-[13px] sm:text-sm uppercase tracking-[0.06em] text-[#71717A] hover:text-[#8C6239] truncate"
           >
             {product.vendor.storeName}
           </Link>
           {totalAvailable > 0 && totalAvailable <= 5 && (
-            <span className="text-[10px] font-medium text-[#92400E] tabular-nums">
+            <span className="text-[13px] font-medium text-[#92400E] tabular-nums">
               Only {totalAvailable} left
             </span>
           )}
@@ -188,15 +184,15 @@ export function ProductCard({
 
         <Link
           href={`/product/${product.slug}`}
-          className="block text-sm font-medium text-[#141416] hover:text-[#8C6239] transition-colors truncate"
+          className="block text-base lg:text-lg font-medium text-[#141416] hover:text-[#8C6239] transition-colors truncate"
         >
           {product.title}
         </Link>
 
         <div className="flex items-center justify-between gap-2">
-          <Price amount={salePrice ?? basePrice} compareAt={salePrice ? basePrice : null} className="text-sm" />
+          <Price amount={salePrice ?? basePrice} compareAt={salePrice ? basePrice : null} className="text-base lg:text-lg" />
           {uniqueColors.length > 1 && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {uniqueColors.map((c) => (
                 <button
                   key={c.colorName}
@@ -204,7 +200,7 @@ export function ProductCard({
                   onClick={() => setSelectedColor(c.colorName)}
                   aria-label={`Select color ${c.colorName}`}
                   style={{ backgroundColor: c.colorHex }}
-                  className={`h-3 w-3 rounded-full border ${
+                  className={`h-4 w-4 rounded-full border ${
                     selectedColor === c.colorName
                       ? 'border-[#141416] ring-1 ring-[#141416] ring-offset-1'
                       : 'border-[#E7E5DF]'
@@ -216,14 +212,14 @@ export function ProductCard({
         </div>
 
         {showUnitsBar && (
-          <div className="pt-1 space-y-1">
-            <div className="h-1 w-full bg-[#E7E5DF] overflow-hidden">
+          <div className="pt-1.5 space-y-1">
+            <div className="h-1.5 w-full bg-[#E7E5DF] overflow-hidden">
               <div
                 className="h-full bg-[#8C6239]"
                 style={{ width: `${Math.min(100, Math.max(12, totalAvailable * 3))}%` }}
               />
             </div>
-            <p className="text-[10px] text-[#71717A] tabular-nums">
+            <p className="text-[13px] text-[#71717A] tabular-nums">
               {totalAvailable} units remaining
             </p>
           </div>

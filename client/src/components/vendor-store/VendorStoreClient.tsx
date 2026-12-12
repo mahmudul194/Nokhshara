@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { SafeImage } from '@/components/ui/SafeImage';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
@@ -62,8 +62,8 @@ export function VendorStoreClient({
       {/* S1: Store Hero Banner */}
       <section className="relative bg-[#141416] text-white">
         <div className="relative h-64 sm:h-80 w-full overflow-hidden">
-          <Image
-            src={vendor.bannerUrl || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&auto=format&fit=crop'}
+          <SafeImage
+            src={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
             alt={vendor.storeName}
             fill
             priority

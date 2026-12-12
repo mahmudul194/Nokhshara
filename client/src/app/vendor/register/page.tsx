@@ -120,7 +120,7 @@ export default function VendorRegisterPage() {
           ? 'Our curation team is reviewing your brand profile and KYC documents.'
           : 'Apply for an independent branded storefront with automated split payouts.'
       }
-      imageUrl="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&auto=format&fit=crop"
+      imageUrl="/images/auth/vendor-register.webp"
     >
       {step < 4 && (
         <div className="flex items-center gap-2 border-b border-[#E7E5DF] pb-4">

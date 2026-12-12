@@ -1,13 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
-import { ChartWrapper } from '@/components/ui/ChartWrapper';
 import { DataTable } from '@/components/ui/Table';
 import { Price } from '@/components/ui/Price';
 import { Badge } from '@/components/ui/Badge';
+
+const ChartWrapper = dynamic(
+  () => import('@/components/ui/ChartWrapper').then((m) => m.ChartWrapper),
+  { ssr: false, loading: () => <div className="h-[240px] skeleton-shimmer border border-[#E7E5DF]" /> },
+);
 
 interface VendorOverview {
   kpis: { grossSales: number; netEarnings: number; ordersToFulfill: number; lowStockCount: number };

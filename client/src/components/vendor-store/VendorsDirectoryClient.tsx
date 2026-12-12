@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { SafeImage } from '@/components/ui/SafeImage';
 import { Badge } from '@/components/ui/Badge';
 
 interface VendorCardItem {
@@ -80,11 +80,11 @@ export function VendorsDirectoryClient({ vendors }: { vendors: VendorCardItem[] 
               href={`/stores/${v.slug}`}
               className="group relative aspect-[16/10] overflow-hidden bg-[#141416]"
             >
-              <Image
-                src={v.bannerUrl || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&auto=format&fit=crop'}
+              <SafeImage
+                src={v.bannerUrl || '/images/vendors/serein-cover.webp'}
                 alt={v.storeName}
                 fill
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(min-width:768px) 33vw, 100vw"
                 className="object-cover opacity-75 transition-transform duration-500 group-hover:scale-105"
               />
               <div className="relative z-10 flex h-full flex-col justify-between p-6 text-white bg-gradient-to-t from-[#141416]/85 via-transparent">

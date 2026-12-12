@@ -5,6 +5,7 @@ node_modules/
 
 # Build outputs
 /client/.next/
+/client/.next*/
 /client/out/
 /server/dist/
 /server/build/

@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
 import { DataTable } from '@/components/ui/Table';
+import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
 
 interface AdminOperationsResponse {
   orders: Array<{
@@ -16,6 +18,7 @@ interface AdminOperationsResponse {
     paymentStatus: string;
     subOrders: Array<{ id: string; fulfillmentStatus: string; vendor: { storeName: string } }>;
   }>;
+  ordersPagination: { page: number; totalPages: number };
   returns: Array<{
     id: string;
     requestType: string;
@@ -31,85 +34,212 @@ interface AdminOperationsResponse {
 
 export default function AdminOperationsPage() {
   const queryClient = useQueryClient();
+  const [orderQ, setOrderQ] = useState('');
+  const [orderStatus, setOrderStatus] = useState('all');
+  const [auditAction, setAuditAction] = useState('');
+  const [page, setPage] = useState(1);
+  const [vatInput, setVatInput] = useState('');
+  const [codCapInput, setCodCapInput] = useState('');
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const notify = (tone: 'success' | 'error', text: string) =>
+    setToast({ id: String(Date.now()), tone, text });
+
   const { data } = useQuery({
-    queryKey: ['admin-operations'],
-    queryFn: () => apiFetch<AdminOperationsResponse>('/admin/operations'),
+    queryKey: ['admin-operations', orderQ, orderStatus, auditAction, page],
+    queryFn: () =>
+      apiFetch<AdminOperationsResponse>(
+        `/admin/operations?orderQ=${encodeURIComponent(orderQ)}&orderStatus=${orderStatus}&auditAction=${encodeURIComponent(auditAction)}&page=${page}`,
+      ),
   });
 
   const gatewaysSetting = data?.settings.find((s) => s.key === 'gateways')?.value || {};
+  const commerceSetting = data?.settings.find((s) => s.key === 'commerce')?.value || {};
 
   const toggleGateway = async (gwKey: string) => {
-    const next = { ...gatewaysSetting, [gwKey]: !gatewaysSetting[gwKey] };
-    await apiFetch('/admin/settings/gateways', {
-      method: 'PATCH',
-      body: JSON.stringify({ value: next }),
-    });
-    await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+    try {
+      const next = { ...gatewaysSetting, [gwKey]: gatewaysSetting[gwKey] === false };
+      await apiFetch('/admin/settings/gateways', {
+        method: 'PATCH',
+        body: JSON.stringify({ value: next }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', `${gwKey.toUpperCase()} gateway updated`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Update failed');
+    }
+  };
+
+  const saveCommerceConfig = async () => {
+    try {
+      const nextCommerce = {
+        ...commerceSetting,
+        ...(vatInput ? { vatPct: Number(vatInput) } : {}),
+      };
+      await apiFetch('/admin/settings/commerce', {
+        method: 'PATCH',
+        body: JSON.stringify({ value: nextCommerce }),
+      });
+      if (codCapInput) {
+        const prevCod = (gatewaysSetting.cod as Record<string, unknown>) || {};
+        await apiFetch('/admin/settings/gateways', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            value: { ...gatewaysSetting, cod: { ...prevCod, maxOrderCap: Number(codCapInput) } },
+          }),
+        });
+      }
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', 'Platform commerce & COD settings saved');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Save failed');
+    }
+  };
+
+  const interveneSubOrder = async (subOrderId: string, status: string) => {
+    try {
+      await apiFetch(`/admin/sub-orders/${subOrderId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', `Sub-order status changed to ${status}`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Intervention failed');
+    }
   };
 
   const resolveDispute = async (id: string, resolution: 'refund_buyer' | 'release_escrow') => {
-    await apiFetch(`/admin/disputes/${id}/resolve`, {
-      method: 'PATCH',
-      body: JSON.stringify({ resolution }),
-    });
-    await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+    try {
+      await apiFetch(`/admin/disputes/${id}/resolve`, {
+        method: 'PATCH',
+        body: JSON.stringify({ resolution }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-operations'] });
+      notify('success', `Dispute resolved: ${resolution.replace('_', ' ')}`);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Resolution failed');
+    }
   };
 
   return (
-    <div className="space-y-10">
-      <div className="border-b border-[#E7E5DF] pb-4">
+    <div className="space-y-12">
+      <div className="border-b border-[#E7E5DF] pb-5">
         <p className="kicker text-[#8C6239]">OPERATIONS &amp; SECURITY</p>
-        <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416] mt-1">
           Global Orders, Gateways &amp; Audit
         </h1>
       </div>
 
       {/* S1: Master Order Inspector */}
-      <section className="space-y-3">
-        <h2 className="kicker text-[#52525B]">01 / Cross-Vendor Master Order Inspector</h2>
-        <DataTable headers={['Order', 'Method', 'Payment', 'Total', 'Sub-Orders']}>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="kicker text-[#52525B]">01 / Cross-Vendor Master Order Inspector</h2>
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="text"
+              value={orderQ}
+              onChange={(e) => {
+                setOrderQ(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search order #..."
+              className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-[15px]"
+            />
+            <select
+              value={orderStatus}
+              onChange={(e) => {
+                setOrderStatus(e.target.value);
+                setPage(1);
+              }}
+              className="min-h-[44px] border border-[#E7E5DF] bg-white px-3 text-[15px]"
+            >
+              <option value="all">All Fulfillment</option>
+              <option value="placed">Placed</option>
+              <option value="packing">Packing</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <DataTable headers={['Order', 'Method', 'Payment', 'Total', 'Sub-Order Intervention']}>
           {(data?.orders || []).map((o) => (
             <tr key={o.id}>
-              <td className="px-4 py-3 font-medium">{o.orderNumber}</td>
-              <td className="px-4 py-3 uppercase text-xs">{o.paymentMethod}</td>
-              <td className="px-4 py-3"><Badge tone={o.paymentStatus === 'paid' ? 'sage' : 'amber'}>{o.paymentStatus}</Badge></td>
-              <td className="px-4 py-3"><Price amount={o.grandTotal} /></td>
-              <td className="px-4 py-3 text-xs text-[#52525B]">
-                {o.subOrders.map((s) => `${s.vendor.storeName}: ${s.fulfillmentStatus}`).join(' | ')}
+              <td className="font-medium">{o.orderNumber}</td>
+              <td className="uppercase">{o.paymentMethod}</td>
+              <td><Badge tone={o.paymentStatus === 'paid' ? 'sage' : 'amber'}>{o.paymentStatus}</Badge></td>
+              <td><Price amount={o.grandTotal} /></td>
+              <td>
+                <div className="space-y-2">
+                  {o.subOrders.map((s) => (
+                    <div key={s.id} className="flex items-center gap-2 text-sm">
+                      <span className="text-[#52525B]">{s.vendor.storeName}:</span>
+                      <select
+                        value={s.fulfillmentStatus}
+                        onChange={(e) => interveneSubOrder(s.id, e.target.value)}
+                        className="min-h-[40px] border border-[#E7E5DF] bg-white px-2 text-sm"
+                      >
+                        {['placed', 'confirmed', 'packing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
+                          <option key={st} value={st}>{st}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ))}
+                </div>
               </td>
             </tr>
           ))}
         </DataTable>
+
+        {data && data.ordersPagination.totalPages > 1 && (
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= data.ordersPagination.totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </section>
 
       {/* S2: Return / Refund Dispute Resolution */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <h2 className="kicker text-[#52525B]">02 / Return &amp; Dispute Resolution Panel</h2>
         <DataTable headers={['Buyer', 'Vendor', 'Item', 'Reason', 'Status', 'Resolution']}>
           {(data?.returns || []).map((r) => (
             <tr key={r.id}>
-              <td className="px-4 py-3 text-xs">{r.user.fullName}</td>
-              <td className="px-4 py-3 text-xs">{r.subOrder.vendor.storeName}</td>
-              <td className="px-4 py-3 text-xs font-medium">{r.orderItem.titleSnapshot}</td>
-              <td className="px-4 py-3 text-xs text-[#52525B]">{r.reason}</td>
-              <td className="px-4 py-3"><Badge tone="amber">{r.status}</Badge></td>
-              <td className="px-4 py-3 flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => resolveDispute(r.id, 'refund_buyer')}>
-                  Refund Buyer
-                </Button>
-                <Button size="sm" onClick={() => resolveDispute(r.id, 'release_escrow')}>
-                  Release Escrow
-                </Button>
+              <td>{r.user.fullName}</td>
+              <td>{r.subOrder.vendor.storeName}</td>
+              <td className="font-medium">{r.orderItem.titleSnapshot}</td>
+              <td className="text-[#52525B]">{r.reason}</td>
+              <td><Badge tone="amber">{r.status}</Badge></td>
+              <td>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => resolveDispute(r.id, 'refund_buyer')}>
+                    Refund Buyer
+                  </Button>
+                  <Button size="sm" onClick={() => resolveDispute(r.id, 'release_escrow')}>
+                    Release Escrow
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}
         </DataTable>
       </section>
 
-      {/* S3: Gateway Toggles */}
-      <section className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-        <h2 className="kicker text-[#52525B]">03 / Payment Gateway &amp; Shipping Config</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      {/* S3: Gateway Toggles & VAT / COD Limits */}
+      <section className="border border-[#E7E5DF] bg-white p-6 space-y-6">
+        <h2 className="kicker text-[#52525B]">03 / Payment Gateways, COD Cap &amp; VAT</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           {['stripe', 'sslcommerz', 'bkash', 'nagad', 'paypal'].map((gw) => {
             const enabled = gatewaysSetting[gw] !== false;
             return (
@@ -117,30 +247,65 @@ export default function AdminOperationsPage() {
                 key={gw}
                 type="button"
                 onClick={() => toggleGateway(gw)}
-                className={`border p-4 text-left ${enabled ? 'border-[#166534] bg-[#F0FDF4]' : 'border-[#E7E5DF] bg-[#FAF9F6]'}`}
+                className={`min-h-[68px] border p-4 text-left ${enabled ? 'border-[#166534] bg-[#F0FDF4]' : 'border-[#E7E5DF] bg-[#FAF9F6]'}`}
               >
-                <p className="text-xs font-semibold uppercase">{gw}</p>
-                <p className="text-[11px] mt-1">{enabled ? 'Active' : 'Disabled'}</p>
+                <p className="text-sm font-semibold uppercase">{gw}</p>
+                <p className="text-sm mt-1">{enabled ? 'Active' : 'Disabled'}</p>
               </button>
             );
           })}
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end border-t border-[#E7E5DF] pt-5">
+          <div className="space-y-1.5">
+            <label className="kicker text-[#52525B]">COD Max Order Cap (BDT)</label>
+            <input
+              type="number"
+              placeholder={String((gatewaysSetting.cod as Record<string, unknown>)?.maxOrderCap ?? 15000)}
+              value={codCapInput}
+              onChange={(e) => setCodCapInput(e.target.value)}
+              className="min-h-[48px] w-full border border-[#E7E5DF] px-4 text-base"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="kicker text-[#52525B]">Platform VAT %</label>
+            <input
+              type="number"
+              placeholder={String(commerceSetting.vatPct ?? 0)}
+              value={vatInput}
+              onChange={(e) => setVatInput(e.target.value)}
+              className="min-h-[48px] w-full border border-[#E7E5DF] px-4 text-base"
+            />
+          </div>
+          <Button onClick={saveCommerceConfig}>Save Tax &amp; COD Rules</Button>
+        </div>
       </section>
 
       {/* S4: Immutable Admin Audit Log */}
-      <section className="space-y-3">
-        <h2 className="kicker text-[#52525B]">04 / Immutable Admin Audit Log</h2>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="kicker text-[#52525B]">04 / Immutable Admin Audit Log</h2>
+          <input
+            type="text"
+            value={auditAction}
+            onChange={(e) => setAuditAction(e.target.value)}
+            placeholder="Filter by action..."
+            className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-[15px]"
+          />
+        </div>
         <DataTable headers={['Timestamp', 'Actor', 'Action', 'Entity']}>
           {(data?.auditLogs || []).map((log) => (
             <tr key={log.id}>
-              <td className="px-4 py-2.5 text-xs text-[#71717A]">{new Date(log.createdAt).toLocaleString()}</td>
-              <td className="px-4 py-2.5 text-xs">{log.actor.email}</td>
-              <td className="px-4 py-2.5 text-xs font-medium">{log.action}</td>
-              <td className="px-4 py-2.5 text-xs text-[#52525B]">{log.entityType}</td>
+              <td className="text-[#71717A]">{new Date(log.createdAt).toLocaleString()}</td>
+              <td>{log.actor.email}</td>
+              <td className="font-medium">{log.action}</td>
+              <td className="text-[#52525B]">{log.entityType}</td>
             </tr>
           ))}
         </DataTable>
       </section>
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { LayoutGrid, SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
+import { SafeImage } from '@/components/ui/SafeImage';
+import { Price } from '@/components/ui/Price';
 import type { ProductSummary } from '@/types/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -38,7 +40,7 @@ export function CatalogClient({
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [discountOnly, setDiscountOnly] = useState<boolean>(false);
   const [sort, setSort] = useState<string>('featured');
-  const [density, setDensity] = useState<3 | 4>(4);
+  const [density, setDensity] = useState<3 | 4>(3);
   const [visibleCount, setVisibleCount] = useState<number>(12);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -49,9 +51,6 @@ export function CatalogClient({
 
   const filtered = useMemo(() => {
     const list = initialProducts.filter((p) => {
-      if (initialCategory && p.category.slug !== initialCategory && p.gender.toLowerCase() !== initialCategory) {
-        // allow parent or matching category
-      }
       if (initialQuery) {
         const q = initialQuery.toLowerCase();
         const hit =
@@ -97,7 +96,6 @@ export function CatalogClient({
     });
   }, [
     initialProducts,
-    initialCategory,
     initialQuery,
     selectedGender,
     selectedVendor,
@@ -133,16 +131,16 @@ export function CatalogClient({
   };
 
   const FilterPanel = (
-    <div className="space-y-6 text-sm">
-      <div className="space-y-2.5">
+    <div className="space-y-7 text-base">
+      <div className="space-y-3">
         <p className="kicker text-[#52525B]">Gender</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {GENDERS.map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => setSelectedGender(selectedGender === g ? '' : g)}
-              className={`px-3 py-1.5 text-xs border ${
+              className={`min-h-[44px] px-4 text-sm border ${
                 selectedGender === g
                   ? 'border-[#141416] bg-[#141416] text-white'
                   : 'border-[#E7E5DF] bg-white text-[#141416]'
@@ -154,9 +152,9 @@ export function CatalogClient({
         </div>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6">
         <p className="kicker text-[#52525B]">Size</p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
           {SIZES.map((s) => {
             const active = selectedSizes.includes(s);
             return (
@@ -164,7 +162,7 @@ export function CatalogClient({
                 key={s}
                 type="button"
                 onClick={() => toggleArr(selectedSizes, s, setSelectedSizes)}
-                className={`h-9 text-xs font-medium border ${
+                className={`min-h-[44px] text-sm font-medium border ${
                   active
                     ? 'border-[#141416] bg-[#141416] text-white'
                     : 'border-[#E7E5DF] bg-white text-[#141416]'
@@ -177,7 +175,7 @@ export function CatalogClient({
         </div>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6">
         <p className="kicker text-[#52525B]">Color</p>
         <div className="flex flex-wrap gap-2.5">
           {COLORS.map((c) => {
@@ -187,11 +185,11 @@ export function CatalogClient({
                 key={c.name}
                 type="button"
                 onClick={() => toggleArr(selectedColors, c.name, setSelectedColors)}
-                className={`flex items-center gap-2 border px-2.5 py-1.5 text-xs ${
+                className={`flex min-h-[44px] items-center gap-2 border px-3 text-sm ${
                   active ? 'border-[#141416] bg-white font-medium' : 'border-[#E7E5DF] bg-white'
                 }`}
               >
-                <span className="h-3 w-3 rounded-full border border-[#E7E5DF]" style={{ backgroundColor: c.hex }} />
+                <span className="h-3.5 w-3.5 rounded-full border border-[#E7E5DF]" style={{ backgroundColor: c.hex }} />
                 <span>{c.name}</span>
               </button>
             );
@@ -199,10 +197,10 @@ export function CatalogClient({
         </div>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6">
         <div className="flex items-center justify-between">
           <p className="kicker text-[#52525B]">Max Price</p>
-          <span className="text-xs font-medium tabular-nums">৳{maxPrice.toLocaleString()}</span>
+          <span className="text-sm font-medium tabular-nums">৳{maxPrice.toLocaleString()}</span>
         </div>
         <input
           type="range"
@@ -215,23 +213,23 @@ export function CatalogClient({
         />
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6">
         <p className="kicker text-[#52525B]">Fabric / Material</p>
         <input
           type="text"
           value={fabricQuery}
           onChange={(e) => setFabricQuery(e.target.value)}
           placeholder="Linen, Silk, Merino..."
-          className="h-9 w-full border border-[#E7E5DF] bg-white px-3 text-xs focus:border-[#141416] focus:outline-none"
+          className="min-h-[48px] w-full border border-[#E7E5DF] bg-white px-4 text-base focus:border-[#141416] focus:outline-none"
         />
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6">
         <p className="kicker text-[#52525B]">Partner Brand</p>
         <select
           value={selectedVendor}
           onChange={(e) => setSelectedVendor(e.target.value)}
-          className="h-9 w-full border border-[#E7E5DF] bg-white px-2.5 text-xs"
+          className="min-h-[48px] w-full border border-[#E7E5DF] bg-white px-3 text-base"
         >
           <option value="">All Brands</option>
           {vendors.map((v) => (
@@ -242,22 +240,22 @@ export function CatalogClient({
         </select>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#E7E5DF] pt-5 text-xs">
-        <label className="flex items-center gap-2 cursor-pointer">
+      <div className="space-y-3 border-t border-[#E7E5DF] pt-6 text-[15px]">
+        <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => setInStockOnly(e.target.checked)}
-            className="accent-[#141416]"
+            className="h-4 w-4 accent-[#141416]"
           />
           <span>In-Stock Only</span>
         </label>
-        <label className="flex items-center gap-2 cursor-pointer">
+        <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
           <input
             type="checkbox"
             checked={discountOnly}
             onChange={(e) => setDiscountOnly(e.target.checked)}
-            className="accent-[#141416]"
+            className="h-4 w-4 accent-[#141416]"
           />
           <span>Flash &amp; Sale Items</span>
         </label>
@@ -266,44 +264,43 @@ export function CatalogClient({
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10 space-y-8">
-      {/* S1: Breadcrumb & Header Banner */}
-      <div className="border-b border-[#E7E5DF] pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs text-[#71717A]">
+    <div className="container-editorial py-12 lg:py-16 space-y-10">
+      {/* S1: Collection Header */}
+      <div className="border-b border-[#E7E5DF] pb-8 space-y-3">
+        <div className="flex items-center gap-2 text-sm text-[#71717A]">
           <Link href="/" className="hover:text-[#141416]">Home</Link>
           <span>/</span>
           <span className="text-[#141416]">{title}</span>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416]">{title}</h1>
-            <p className="text-sm text-[#52525B] mt-1 max-w-2xl">{description}</p>
+            <h1 className="font-display text-page-title font-semibold text-[#141416]">{title}</h1>
+            <p className="text-editorial text-[#52525B] mt-2 max-w-2xl">{description}</p>
           </div>
-          <p className="text-xs uppercase tracking-[0.08em] text-[#71717A] tabular-nums">
+          <p className="text-sm uppercase tracking-[0.08em] text-[#71717A] tabular-nums">
             {filtered.length} Pieces
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* S2: Sticky Left Filter Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* S2: Sticky Left Filter Rail */}
         <aside className="hidden lg:block lg:col-span-3">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-minimal pr-2">
+          <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto scrollbar-minimal pr-3">
             {FilterPanel}
           </div>
         </aside>
 
-        {/* Main Content */}
-        <div className="lg:col-span-9 space-y-6">
-          {/* S3: Active Filter Chips + Density + Sort */}
+        {/* Main Dense Editorial Grid */}
+        <div className="lg:col-span-9 space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E5DF] pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 border border-[#E7E5DF] bg-white px-3 py-1.5 text-xs font-medium"
+                className="lg:hidden inline-flex min-h-[44px] items-center gap-2 border border-[#E7E5DF] bg-white px-4 text-sm font-medium"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <SlidersHorizontal className="h-4 w-4" />
                 <span>Filters</span>
               </button>
               {activeChips.map((chip) => (
@@ -311,10 +308,10 @@ export function CatalogClient({
                   key={chip.label}
                   type="button"
                   onClick={chip.clear}
-                  className="inline-flex items-center gap-1.5 border border-[#E7E5DF] bg-white px-2.5 py-1 text-xs text-[#141416]"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#E7E5DF] bg-white px-3.5 text-sm text-[#141416]"
                 >
                   <span>{chip.label}</span>
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               ))}
             </div>
@@ -324,16 +321,16 @@ export function CatalogClient({
                 <button
                   type="button"
                   onClick={() => setDensity(3)}
-                  className={`px-2.5 py-1.5 text-xs ${density === 3 ? 'bg-[#141416] text-white' : 'text-[#52525B]'}`}
+                  className={`min-h-[44px] px-3.5 text-sm ${density === 3 ? 'bg-[#141416] text-white' : 'text-[#52525B]'}`}
                 >
                   3-Col
                 </button>
                 <button
                   type="button"
                   onClick={() => setDensity(4)}
-                  className={`px-2.5 py-1.5 text-xs flex items-center gap-1 ${density === 4 ? 'bg-[#141416] text-white' : 'text-[#52525B]'}`}
+                  className={`min-h-[44px] px-3.5 text-sm flex items-center gap-1.5 ${density === 4 ? 'bg-[#141416] text-white' : 'text-[#52525B]'}`}
                 >
-                  <LayoutGrid className="h-3 w-3" />
+                  <LayoutGrid className="h-4 w-4" />
                   <span>4-Col</span>
                 </button>
               </div>
@@ -341,7 +338,7 @@ export function CatalogClient({
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="h-8 border border-[#E7E5DF] bg-white px-3 text-xs text-[#141416]"
+                className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-sm text-[#141416]"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="newest">Newest</option>
@@ -353,10 +350,9 @@ export function CatalogClient({
             </div>
           </div>
 
-          {/* S4: Apparel Product Grid */}
           {filtered.length === 0 ? (
-            <div className="border border-[#E7E5DF] bg-white p-12 text-center space-y-3">
-              <p className="text-sm text-[#52525B]">No garments match your current filter selection.</p>
+            <div className="border border-[#E7E5DF] bg-white p-14 text-center space-y-4">
+              <p className="text-base text-[#52525B]">No garments match your current filter selection.</p>
               <Button
                 variant="outline"
                 onClick={() => {
@@ -375,26 +371,60 @@ export function CatalogClient({
             </div>
           ) : (
             <div
-              className={`grid grid-cols-2 gap-4 sm:gap-6 ${
+              className={`grid grid-cols-2 gap-6 lg:gap-8 ${
                 density === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
               }`}
             >
-              {filtered.slice(0, visibleCount).map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
+              {filtered.slice(0, visibleCount).map((p, idx) => {
+                // Every 5th product renders as a wide editorial feature tile on desktop
+                const isFeatureTile = (idx + 1) % 5 === 0 && density === 3;
+                if (isFeatureTile) {
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/product/${p.slug}`}
+                      className="col-span-2 group grid grid-cols-1 sm:grid-cols-2 border border-[#E7E5DF] bg-white overflow-hidden"
+                    >
+                      <div className="relative aspect-[3/4] bg-[#F4F3EF]">
+                        <SafeImage
+                          src={p.images[0]?.url || '/images/products/shirt-1.webp'}
+                          alt={p.title}
+                          fill
+                          sizes="(min-width:1024px) 33vw, 50vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-6 sm:p-8 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <p className="kicker text-[#8C6239]">FEATURED PIECE &bull; {p.vendor.storeName}</p>
+                          <h3 className="font-display text-2xl font-semibold text-[#141416]">{p.title}</h3>
+                          <p className="text-base text-[#52525B]">{p.fabricSpec}</p>
+                        </div>
+                        <div className="pt-6 flex items-center justify-between border-t border-[#E7E5DF]">
+                          <Price amount={p.basePrice} className="text-lg font-semibold" />
+                          <span className="text-sm uppercase tracking-[0.06em] underline underline-offset-4">
+                            View Garment
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                }
+
+                return <ProductCard key={p.id} product={p} priority={idx < 2} />;
+              })}
             </div>
           )}
 
-          {/* S5: Load More & Editorial Copy */}
           {visibleCount < filtered.length && (
-            <div className="flex justify-center pt-4">
-              <Button variant="outline" onClick={() => setVisibleCount((c) => c + 12)}>
+            <div className="flex justify-center pt-6">
+              <Button variant="outline" size="lg" onClick={() => setVisibleCount((c) => c + 12)}>
                 Load More Pieces ({filtered.length - visibleCount} remaining)
               </Button>
             </div>
           )}
 
-          <div className="border-t border-[#E7E5DF] pt-8 text-xs text-[#71717A] leading-relaxed max-w-3xl">
+          <div className="border-t border-[#E7E5DF] pt-8 text-base text-[#52525B] leading-relaxed max-w-3xl">
             Every piece in the Rosher catalog is produced in small batches by vetted independent fashion houses. All garments are eligible for our 14-day complimentary size exchange.
           </div>
         </div>

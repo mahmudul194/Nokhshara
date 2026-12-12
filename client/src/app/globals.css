@@ -18,6 +18,7 @@
 
 @layer base {
   html {
+    font-size: 16px;
     background-color: var(--alabaster);
     color: var(--ink);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
@@ -25,9 +26,73 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-jakarta), var(--font-inter), sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Defined V2 Display & Container Scale */
+.text-hero {
+  font-size: clamp(3rem, 8vw, 9rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.text-page-title {
+  font-size: clamp(2.25rem, 5vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.text-section-title {
+  font-size: clamp(2rem, 4.5vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.text-editorial {
+  font-size: 1.0625rem;
+  line-height: 1.68;
+}
+
+.container-editorial {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (min-width: 1024px) {
+  .container-editorial {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-editorial {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}
+
+.section-py {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+@media (min-width: 1024px) {
+  .section-py {
+    padding-top: 112px;
+    padding-bottom: 112px;
   }
 }
 
@@ -36,11 +101,11 @@
 }
 
 .kicker {
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Custom 4px minimal scrollbars */
@@ -62,6 +127,22 @@
   background: rgba(20, 20, 22, 0.4);
 }
 
+/* CSS-only once reveal (no heavy JS scroll listeners) */
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal {
+  animation: revealUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Shimmer placeholder */
 @keyframes shimmer {
   0% {
@@ -79,7 +160,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .animate-reveal {
     animation: none;
   }
 }

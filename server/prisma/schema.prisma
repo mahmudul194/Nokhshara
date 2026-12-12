@@ -336,6 +336,10 @@ model Product {
   @@index([status])
   @@index([gender])
   @@index([createdAt])
+  @@index([status, salesCount])
+  @@index([status, basePrice])
+  @@index([status, ratingAvg])
+  @@index([status, gender])
   @@map("products")
 }
 
@@ -362,6 +366,8 @@ model ProductVariant {
 
   @@index([productId])
   @@index([colorName, sizeLabel])
+  @@index([price])
+  @@index([stockQty])
   @@map("product_variants")
 }
 
@@ -508,6 +514,8 @@ model VendorSubOrder {
 
   @@index([orderId])
   @@index([vendorId])
+  @@index([vendorId, fulfillmentStatus])
+  @@index([createdAt])
   @@index([escrowStatus, escrowReleaseAt])
   @@map("vendor_sub_orders")
 }

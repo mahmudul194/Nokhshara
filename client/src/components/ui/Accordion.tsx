@@ -1,9 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { EDITORIAL_EASE } from '@/lib/motion';
 
 export interface AccordionItem {
   id: string;
@@ -30,26 +28,18 @@ export function Accordion({
               type="button"
               onClick={() => setOpenId(isOpen ? null : item.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between py-4 text-left text-sm font-medium text-[#141416] hover:text-[#8C6239] transition-colors"
+              className="flex min-h-[56px] w-full items-center justify-between py-4 text-left text-base font-medium text-[#141416] hover:text-[#8C6239] transition-colors"
             >
               <span>{item.title}</span>
-              <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown className="h-4 w-4 text-[#52525B]" />
-              </motion.span>
+              <ChevronDown
+                className={`h-5 w-5 text-[#52525B] transition-transform duration-200 ${
+                  isOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                  className="overflow-hidden"
-                >
-                  <div className="pb-4 text-sm text-[#52525B] leading-relaxed">{item.content}</div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {isOpen && (
+              <div className="pb-5 text-base text-[#52525B] leading-relaxed">{item.content}</div>
+            )}
           </div>
         );
       })}

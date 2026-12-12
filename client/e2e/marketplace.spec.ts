@@ -8,10 +8,10 @@ test.describe('Rosher Marketplace E2E Smoke Suite', () => {
     await expect(page.getByText('Deals of the Day')).toBeVisible();
 
     await page.goto('/shop');
-    await expect(page.getByText('Full Archive')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Full Archive' })).toBeVisible();
 
     await page.goto('/product/raw-linen-relaxed-shirt');
-    await expect(page.getByText('Raw Linen Relaxed Shirt')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Raw Linen Relaxed Shirt' })).toBeVisible();
     await page.getByRole('button', { name: /Size Guide/i }).click();
     await expect(page.getByText('Garment Size Guide')).toBeVisible();
     await page.keyboard.press('Escape');

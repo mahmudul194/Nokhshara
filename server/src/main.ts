@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import compression from 'compression';
 import helmet from 'helmet';
 import { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
@@ -28,6 +29,7 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
   });
 
+  app.use(compression());
   app.use(cookieParser());
 
   // CSRF origin check for cookie-authenticated state-changing requests (excluding payment webhooks)

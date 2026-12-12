@@ -67,9 +67,9 @@ export default function AccountOverviewPage() {
           { label: 'Saved Wishlist', value: data?.kpis.wishlistCount ?? 0 },
           { label: 'Store Credit', value: `৳${data?.kpis.storeCredit ?? 0}` },
         ].map((kpi) => (
-          <div key={kpi.label} className="border border-[#E7E5DF] bg-white p-5 space-y-1">
+          <div key={kpi.label} className="border border-[#E7E5DF] bg-white p-6 space-y-2">
             <p className="kicker text-[#71717A]">{kpi.label}</p>
-            <p className="font-display text-2xl font-semibold text-[#141416] tabular-nums">{kpi.value}</p>
+            <p className="font-display text-3xl font-semibold text-[#141416] tabular-nums">{kpi.value}</p>
           </div>
         ))}
       </div>

@@ -26,7 +26,7 @@ export class MediaService {
       this.logger.warn(`Supabase storage not configured; returning sandbox media URL for ${path}`);
       return {
         path,
-        url: `https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop`,
+        url: '/images/products/shirt-1.webp',
       };
     }
 

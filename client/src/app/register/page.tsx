@@ -63,7 +63,7 @@ export default function RegisterPage() {
       kicker="CREATE ACCOUNT"
       title="Join Rosher"
       subtitle="Save sizes, track multi-vendor orders, and request 14-day size exchanges."
-      imageUrl="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1200&auto=format&fit=crop"
+      imageUrl="/images/auth/register.webp"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (

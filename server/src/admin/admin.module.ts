@@ -9,15 +9,17 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import {
   CampaignType,
   EscrowStatus,
   FulfillmentStatus,
   PayoutStatus,
+  Prisma,
   ProductStatus,
   ReturnStatus,
   TicketStatus,
@@ -42,32 +44,53 @@ export class AdminService {
   ) {}
 
   async getOverview() {
-    const [subOrders, activeVendors, activeSkus, openDisputes, pendingVendors, pendingProducts, pendingPayouts, topVendors] =
-      await Promise.all([
-        this.prisma.vendorSubOrder.findMany({
-          orderBy: { createdAt: 'desc' },
-          select: { subTotal: true, commissionAmount: true, createdAt: true },
-        }),
-        this.prisma.vendor.count({ where: { status: VendorStatus.approved } }),
-        this.prisma.productVariant.count({ where: { product: { status: ProductStatus.published } } }),
-        this.prisma.supportTicket.count({ where: { status: { in: [TicketStatus.open, TicketStatus.in_progress] } } }),
-        this.prisma.vendor.findMany({ where: { status: VendorStatus.pending }, take: 5 }),
-        this.prisma.product.findMany({ where: { status: ProductStatus.pending }, include: { vendor: { select: { storeName: true } } }, take: 5 }),
-        this.prisma.vendorPayout.findMany({ where: { status: PayoutStatus.requested }, include: { vendor: { select: { storeName: true } } }, take: 5 }),
-        this.prisma.vendor.findMany({
-          where: { status: VendorStatus.approved },
-          take: 5,
-          orderBy: { ratingAvg: 'desc' },
-          include: { subOrders: { select: { subTotal: true } } },
-        }),
-      ]);
+    const [
+      subOrders,
+      activeVendors,
+      activeSkus,
+      openDisputes,
+      pendingVendors,
+      pendingProducts,
+      pendingPayouts,
+      topVendors,
+    ] = await Promise.all([
+      this.prisma.vendorSubOrder.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: { subTotal: true, commissionAmount: true, createdAt: true },
+      }),
+      this.prisma.vendor.count({ where: { status: VendorStatus.approved } }),
+      this.prisma.productVariant.count({ where: { product: { status: ProductStatus.published } } }),
+      this.prisma.supportTicket.count({
+        where: { status: { in: [TicketStatus.open, TicketStatus.in_progress] } },
+      }),
+      this.prisma.vendor.findMany({ where: { status: VendorStatus.pending }, take: 5 }),
+      this.prisma.product.findMany({
+        where: { status: ProductStatus.pending },
+        include: { vendor: { select: { storeName: true } } },
+        take: 5,
+      }),
+      this.prisma.vendorPayout.findMany({
+        where: { status: PayoutStatus.requested },
+        include: { vendor: { select: { storeName: true } } },
+        take: 5,
+      }),
+      this.prisma.vendor.findMany({
+        where: { status: VendorStatus.approved },
+        take: 5,
+        orderBy: { ratingAvg: 'desc' },
+        include: { subOrders: { select: { subTotal: true } } },
+      }),
+    ]);
 
     const totalGmv = subOrders.reduce((s, o) => s + Number(o.subTotal), 0);
     const commissionRevenue = subOrders.reduce((s, o) => s + Number(o.commissionAmount), 0);
 
     const chartMap = new Map<string, { gmv: number; comm: number }>();
     for (const o of subOrders) {
-      const day = new Date(o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const day = new Date(o.createdAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
       const prev = chartMap.get(day) || { gmv: 0, comm: 0 };
       chartMap.set(day, {
         gmv: prev.gmv + Number(o.subTotal),
@@ -93,20 +116,39 @@ export class AdminService {
     };
   }
 
-  async getVendorsControl() {
-    const [applicationsRaw, activeVendors, payouts] = await Promise.all([
+  async getVendorsControl(q?: string, status?: string, page = 1, limit = 10) {
+    const skip = (Math.max(1, page) - 1) * limit;
+    const vendorWhere: Prisma.VendorWhereInput = {
+      ...(status && status !== 'all'
+        ? { status: status as VendorStatus }
+        : { status: { in: [VendorStatus.approved, VendorStatus.suspended, VendorStatus.rejected] } }),
+      ...(q
+        ? {
+            OR: [
+              { storeName: { contains: q, mode: 'insensitive' } },
+              { city: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const [applicationsRaw, activeVendors, totalVendors, payouts] = await Promise.all([
       this.prisma.vendor.findMany({
         where: { status: VendorStatus.pending },
         orderBy: { createdAt: 'desc' },
         include: { owner: { select: { email: true, fullName: true, phone: true } } },
       }),
       this.prisma.vendor.findMany({
-        where: { status: { in: [VendorStatus.approved, VendorStatus.suspended] } },
+        where: vendorWhere,
+        skip,
+        take: limit,
         orderBy: { createdAt: 'desc' },
         include: { _count: { select: { products: true, subOrders: true } } },
       }),
+      this.prisma.vendor.count({ where: vendorWhere }),
       this.prisma.vendorPayout.findMany({
         orderBy: { createdAt: 'desc' },
+        take: 25,
         include: { vendor: { select: { storeName: true, slug: true } } },
       }),
     ]);
@@ -121,20 +163,31 @@ export class AdminService {
       }),
     );
 
-    return { applications, activeVendors, payouts };
+    return {
+      applications,
+      activeVendors,
+      pagination: { page, limit, total: totalVendors, totalPages: Math.max(1, Math.ceil(totalVendors / limit)) },
+      payouts,
+    };
   }
 
-  async updateVendorStatus(actorId: string, vendorId: string, status: VendorStatus, ip?: string) {
+  async updateVendorStatus(
+    actorId: string,
+    vendorId: string,
+    status: VendorStatus,
+    note?: string,
+    ip?: string,
+  ) {
     const vendor = await this.prisma.vendor.update({
       where: { id: vendorId },
       data: { status },
     });
     await this.audit.log({
       actorId,
-      action: `VENDOR_STATUS_${status.toUpperCase()}`,
+      action: note ? `VENDOR_INFO_REQUESTED` : `VENDOR_STATUS_${status.toUpperCase()}`,
       entityType: 'vendor',
       entityId: vendorId,
-      metadata: { storeName: vendor.storeName, status },
+      metadata: { storeName: vendor.storeName, status, note },
       ipAddress: ip,
     });
     return vendor;
@@ -198,12 +251,17 @@ export class AdminService {
     return { categories, sizeCharts, pendingProducts, campaigns, nominations };
   }
 
-  async createCategory(actorId: string, body: { name: string; slug: string; parentId?: string }, ip?: string) {
+  async createCategory(
+    actorId: string,
+    body: { name: string; slug: string; parentId?: string; sortOrder?: number },
+    ip?: string,
+  ) {
     const cat = await this.prisma.category.create({
       data: {
         name: body.name.trim(),
         slug: body.slug.trim().toLowerCase(),
         parentId: body.parentId || null,
+        sortOrder: body.sortOrder ?? 0,
       },
     });
     await this.audit.log({
@@ -217,7 +275,66 @@ export class AdminService {
     return cat;
   }
 
-  async moderateProduct(actorId: string, productId: string, status: ProductStatus, ip?: string) {
+  async updateCategory(
+    actorId: string,
+    id: string,
+    body: { name?: string; sortOrder?: number; isActive?: boolean },
+    ip?: string,
+  ) {
+    const cat = await this.prisma.category.update({
+      where: { id },
+      data: {
+        ...(body.name !== undefined ? { name: body.name.trim() } : {}),
+        ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
+        ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'CATEGORY_UPDATED',
+      entityType: 'category',
+      entityId: id,
+      metadata: body,
+      ipAddress: ip,
+    });
+    return cat;
+  }
+
+  async createSizeChart(
+    actorId: string,
+    body: { name: string; categoryHint?: string; modelRef?: string },
+    ip?: string,
+  ) {
+    const chart = await this.prisma.sizeChart.create({
+      data: {
+        name: body.name.trim(),
+        categoryHint: body.categoryHint,
+        modelRef: body.modelRef || 'Model is 5\'10" wearing Size M',
+        measurements: [
+          { size: 'S', chestCm: 100, waistCm: 88, shoulderCm: 45, sleeveCm: 62, lengthCm: 71 },
+          { size: 'M', chestCm: 106, waistCm: 94, shoulderCm: 47, sleeveCm: 64, lengthCm: 73 },
+          { size: 'L', chestCm: 112, waistCm: 100, shoulderCm: 49, sleeveCm: 65, lengthCm: 75 },
+        ],
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'SIZE_CHART_CREATED',
+      entityType: 'size_chart',
+      entityId: chart.id,
+      metadata: body,
+      ipAddress: ip,
+    });
+    return chart;
+  }
+
+  async moderateProduct(
+    actorId: string,
+    productId: string,
+    status: ProductStatus,
+    reason?: string,
+    ip?: string,
+  ) {
     const prod = await this.prisma.product.update({
       where: { id: productId },
       data: { status },
@@ -227,6 +344,7 @@ export class AdminService {
       action: `PRODUCT_MODERATED_${status.toUpperCase()}`,
       entityType: 'product',
       entityId: productId,
+      metadata: { reason },
       ipAddress: ip,
     });
     return prod;
@@ -243,6 +361,7 @@ export class AdminService {
       imageUrl?: string;
       ctaLabel?: string;
       ctaHref?: string;
+      startsAt?: string;
       endsAt?: string;
       isActive?: boolean;
     },
@@ -256,6 +375,7 @@ export class AdminService {
       imageUrl: body.imageUrl,
       ctaLabel: body.ctaLabel,
       ctaHref: body.ctaHref,
+      startsAt: body.startsAt ? new Date(body.startsAt) : null,
       endsAt: body.endsAt ? new Date(body.endsAt) : null,
       isActive: body.isActive ?? true,
     };
@@ -275,6 +395,18 @@ export class AdminService {
     return campaign;
   }
 
+  async deleteCampaign(actorId: string, id: string, ip?: string) {
+    await this.prisma.campaign.delete({ where: { id } });
+    await this.audit.log({
+      actorId,
+      action: 'CAMPAIGN_DELETED',
+      entityType: 'campaign',
+      entityId: id,
+      ipAddress: ip,
+    });
+    return { deleted: true };
+  }
+
   async approveFlashNomination(actorId: string, id: string, isApproved: boolean, ip?: string) {
     const item = await this.prisma.flashSaleItem.update({
       where: { id },
@@ -291,10 +423,24 @@ export class AdminService {
     return item;
   }
 
-  async getOperations() {
-    const [orders, returns, settings, auditLogs] = await Promise.all([
+  async getOperations(orderQ?: string, orderStatus?: string, auditAction?: string, page = 1, limit = 10) {
+    const skip = (Math.max(1, page) - 1) * limit;
+    const orderWhere: Prisma.OrderWhereInput = {
+      ...(orderQ ? { orderNumber: { contains: orderQ, mode: 'insensitive' } } : {}),
+      ...(orderStatus && orderStatus !== 'all'
+        ? { subOrders: { some: { fulfillmentStatus: orderStatus as FulfillmentStatus } } }
+        : {}),
+    };
+
+    const auditWhere: Prisma.AuditLogWhereInput = {
+      ...(auditAction ? { action: { contains: auditAction, mode: 'insensitive' } } : {}),
+    };
+
+    const [orders, totalOrders, returns, settings, auditLogs] = await Promise.all([
       this.prisma.order.findMany({
-        take: 30,
+        where: orderWhere,
+        skip,
+        take: limit,
         orderBy: { createdAt: 'desc' },
         include: {
           subOrders: {
@@ -302,6 +448,7 @@ export class AdminService {
           },
         },
       }),
+      this.prisma.order.count({ where: orderWhere }),
       this.prisma.returnExchange.findMany({
         orderBy: { createdAt: 'desc' },
         include: {
@@ -312,13 +459,25 @@ export class AdminService {
       }),
       this.prisma.platformSetting.findMany(),
       this.prisma.auditLog.findMany({
-        take: 50,
+        where: auditWhere,
+        take: 40,
         orderBy: { createdAt: 'desc' },
         include: { actor: { select: { fullName: true, email: true } } },
       }),
     ]);
 
-    return { orders, returns, settings, auditLogs };
+    return {
+      orders,
+      ordersPagination: {
+        page,
+        limit,
+        total: totalOrders,
+        totalPages: Math.max(1, Math.ceil(totalOrders / limit)),
+      },
+      returns,
+      settings,
+      auditLogs,
+    };
   }
 
   async interveneSubOrder(actorId: string, subOrderId: string, status: FulfillmentStatus, ip?: string) {
@@ -402,8 +561,13 @@ export class AdminController {
   }
 
   @Get('vendors')
-  vendors() {
-    return this.service.getVendorsControl();
+  vendors(
+    @Query('q') q?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.getVendorsControl(q, status, Number(page || 1), Number(limit || 10));
   }
 
   @Patch('vendors/:id/status')
@@ -411,9 +575,10 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body('status') status: VendorStatus,
-    @Req() req: Request,
+    @Body('note') note?: string,
+    @Req() req?: Request,
   ) {
-    return this.service.updateVendorStatus(user.sub, id, status, req.ip);
+    return this.service.updateVendorStatus(user.sub, id, status, note, req?.ip);
   }
 
   @Patch('vendors/:id/commission')
@@ -445,10 +610,29 @@ export class AdminController {
   @Post('categories')
   createCategory(
     @CurrentUser() user: AuthUser,
-    @Body() body: { name: string; slug: string; parentId?: string },
+    @Body() body: { name: string; slug: string; parentId?: string; sortOrder?: number },
     @Req() req: Request,
   ) {
     return this.service.createCategory(user.sub, body, req.ip);
+  }
+
+  @Patch('categories/:id')
+  updateCategory(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: { name?: string; sortOrder?: number; isActive?: boolean },
+    @Req() req: Request,
+  ) {
+    return this.service.updateCategory(user.sub, id, body, req.ip);
+  }
+
+  @Post('size-charts')
+  createSizeChart(
+    @CurrentUser() user: AuthUser,
+    @Body() body: { name: string; categoryHint?: string; modelRef?: string },
+    @Req() req: Request,
+  ) {
+    return this.service.createSizeChart(user.sub, body, req.ip);
   }
 
   @Patch('products/:id/moderate')
@@ -456,9 +640,10 @@ export class AdminController {
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body('status') status: ProductStatus,
-    @Req() req: Request,
+    @Body('reason') reason?: string,
+    @Req() req?: Request,
   ) {
-    return this.service.moderateProduct(user.sub, id, status, req.ip);
+    return this.service.moderateProduct(user.sub, id, status, reason, req?.ip);
   }
 
   @Post('campaigns')
@@ -468,6 +653,11 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.service.upsertCampaign(user.sub, body as never, req.ip);
+  }
+
+  @Delete('campaigns/:id')
+  deleteCampaign(@CurrentUser() user: AuthUser, @Param('id') id: string, @Req() req: Request) {
+    return this.service.deleteCampaign(user.sub, id, req.ip);
   }
 
   @Patch('flash-nominations/:id')
@@ -481,8 +671,13 @@ export class AdminController {
   }
 
   @Get('operations')
-  operations() {
-    return this.service.getOperations();
+  operations(
+    @Query('orderQ') orderQ?: string,
+    @Query('orderStatus') orderStatus?: string,
+    @Query('auditAction') auditAction?: string,
+    @Query('page') page?: string,
+  ) {
+    return this.service.getOperations(orderQ, orderStatus, auditAction, Number(page || 1), 10);
   }
 
   @Patch('sub-orders/:id/status')

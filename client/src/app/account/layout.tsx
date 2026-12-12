@@ -43,9 +43,9 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Persistent Left Account Sidebar */}
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 border border-[#E7E5DF] bg-white p-5 space-y-6">
+            <div className="sticky top-28 border border-[#E7E5DF] bg-white p-6 space-y-6">
               <p className="kicker text-[#8C6239]">Customer Account</p>
-              <nav className="space-y-1">
+              <nav className="space-y-1.5">
                 {NAV.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.href;
@@ -53,20 +53,20 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
+                      className={`flex min-h-[48px] items-center gap-3.5 px-4 text-base transition-colors ${
                         active
                           ? 'bg-[#141416] text-white font-medium'
                           : 'text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#141416]'
                       }`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-5 w-5 shrink-0" />
                       <span>{item.label}</span>
                     </Link>
                   );
                 })}
               </nav>
               <div className="border-t border-[#E7E5DF] pt-4">
-                <LogoutButton />
+                <LogoutButton className="text-base" />
               </div>
             </div>
           </aside>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
 import { drawerTransition } from '@/lib/motion';
 
@@ -20,7 +20,7 @@ export function Drawer({
   title,
   side = 'right',
   children,
-  widthClass = 'max-w-md',
+  widthClass = 'max-w-lg',
 }: DrawerProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -36,7 +36,7 @@ export function Drawer({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex">
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -44,7 +44,7 @@ export function Drawer({
             onClick={onClose}
             className="fixed inset-0 bg-[#141416]/40 backdrop-blur-xs"
           />
-          <motion.aside
+          <m.aside
             initial={{ x: initialX }}
             animate={{ x: 0 }}
             exit={{ x: initialX }}
@@ -53,19 +53,19 @@ export function Drawer({
               side === 'right' ? 'ml-auto border-l' : 'mr-auto border-r'
             }`}
           >
-            <div className="flex items-center justify-between border-b border-[#E7E5DF] px-6 py-4">
-              {title ? <h2 className="text-base font-semibold text-[#141416]">{title}</h2> : <span />}
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] px-6 py-5">
+              {title ? <h2 className="text-lg font-semibold text-[#141416]">{title}</h2> : <span />}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="p-1.5 text-[#52525B] hover:text-[#141416] transition-colors"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#52525B] hover:text-[#141416] transition-colors"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto scrollbar-minimal p-6">{children}</div>
-          </motion.aside>
+          </m.aside>
         </div>
       )}
     </AnimatePresence>
