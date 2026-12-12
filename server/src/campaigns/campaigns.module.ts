@@ -9,12 +9,19 @@ class SubscribeNewsletterDto {
   email!: string;
 }
 
+const PRODUCT_CARD_INCLUDE = {
+  vendor: { select: { id: true, storeName: true, slug: true, ratingAvg: true } },
+  category: { select: { id: true, name: true, slug: true } },
+  images: { orderBy: { sortOrder: 'asc' as const } },
+  variants: true,
+};
+
 @Injectable()
 export class CampaignsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getHomeData() {
-    const [campaigns, categories, vendors, flashSale] = await Promise.all([
+    const [campaigns, categories, vendors, flashSale, newArrivals, bestSellers] = await Promise.all([
       this.prisma.campaign.findMany({
         where: { isActive: true, type: { not: CampaignType.flash_sale } },
         orderBy: { sortOrder: 'asc' },
@@ -31,7 +38,22 @@ export class CampaignsService {
         where: { status: VendorStatus.approved },
         take: 8,
         orderBy: { ratingAvg: 'desc' },
-        select: { id: true, storeName: true, slug: true, logoUrl: true, city: true, ratingAvg: true },
+        select: {
+          id: true,
+          storeName: true,
+          slug: true,
+          logoUrl: true,
+          bannerUrl: true,
+          city: true,
+          niche: true,
+          ratingAvg: true,
+          _count: {
+            select: {
+              products: { where: { status: ProductStatus.published } },
+              followers: true,
+            },
+          },
+        },
       }),
       this.prisma.campaign.findFirst({
         where: { type: CampaignType.flash_sale, isActive: true },
@@ -39,21 +61,44 @@ export class CampaignsService {
         include: {
           flashSaleItems: {
             where: { isApproved: true },
-            take: 5,
+            take: 8,
             include: {
               product: {
-                include: {
-                  vendor: { select: { id: true, storeName: true, slug: true } },
-                  category: { select: { id: true, name: true, slug: true } },
-                  images: { orderBy: { sortOrder: 'asc' } },
-                  variants: true,
-                },
+                include: PRODUCT_CARD_INCLUDE,
               },
             },
           },
         },
       }),
+      this.prisma.product.findMany({
+        where: { status: ProductStatus.published },
+        orderBy: [{ createdAt: 'desc' }],
+        take: 8,
+        include: PRODUCT_CARD_INCLUDE,
+      }),
+      this.prisma.product.findMany({
+        where: { status: ProductStatus.published },
+        orderBy: [{ salesCount: 'desc' }, { createdAt: 'desc' }],
+        take: 8,
+        include: PRODUCT_CARD_INCLUDE,
+      }),
     ]);
+
+    let flashDeals = (flashSale?.flashSaleItems || [])
+      .map((item) => item.product)
+      .filter((p) => p.status === ProductStatus.published);
+
+    if (flashDeals.length === 0) {
+      flashDeals = await this.prisma.product.findMany({
+        where: {
+          status: ProductStatus.published,
+          variants: { some: { salePrice: { not: null } } },
+        },
+        orderBy: { salesCount: 'desc' },
+        take: 4,
+        include: PRODUCT_CARD_INCLUDE,
+      });
+    }
 
     return {
       announcements: campaigns.filter((c) => c.type === CampaignType.announcement),
@@ -62,7 +107,12 @@ export class CampaignsService {
       lookbookBanners: campaigns.filter((c) => c.type === CampaignType.lookbook_banner),
       categories,
       vendors,
+      featuredVendors: vendors,
       flashSale,
+      flashSales: flashSale ? [flashSale] : [],
+      flashDeals,
+      newArrivals,
+      bestSellers,
     };
   }
 
