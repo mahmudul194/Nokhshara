@@ -124,6 +124,7 @@ export function SiteHeader() {
         : '/account';
 
   return (
+    <>
     <m.header
       initial={false}
       animate={{ y: hidden ? '-100%' : '0%' }}
@@ -381,8 +382,9 @@ export function SiteHeader() {
           </m.div>
         )}
       </AnimatePresence>
+    </m.header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer (outside m.header so transform/backdrop-blur never clips fixed inset-0) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
@@ -466,6 +468,6 @@ export function SiteHeader() {
           </div>
         )}
       </AnimatePresence>
-    </m.header>
+    </>
   );
 }
