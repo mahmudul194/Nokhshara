@@ -57,6 +57,7 @@ export default async function HomePage() {
         kicker="04 / Latest Release"
         title="New Arrivals"
         href="/shop?sort=newest"
+        variant="new"
         products={homeData.newArrivals?.length ? homeData.newArrivals : FALLBACK_PRODUCTS}
       />
       <LookbookSpread />
@@ -64,6 +65,7 @@ export default async function HomePage() {
         kicker="06 / Client Favorites"
         title="Best Sellers"
         href="/shop?sort=best_selling"
+        variant="best"
         products={homeData.bestSellers?.length ? homeData.bestSellers : FALLBACK_PRODUCTS}
       />
       <VendorSpotlight

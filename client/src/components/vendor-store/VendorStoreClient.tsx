@@ -6,7 +6,7 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { ProductCard } from '@/components/storefront/ProductCard';
-import { ExpandTarget } from '@/components/motion/ExpandTransition';
+import { ClipSide, CounterRoll, FadeRise, StepStagger } from '@/components/motion/MotionPrimitives';
 import { apiFetch } from '@/lib/api';
 import type { ProductSummary } from '@/types/api';
 
@@ -55,10 +55,7 @@ export function VendorStoreClient({
     <div className="container-monolith py-12 lg:py-16 space-y-14">
       {/* 50/50 Monograph Masthead */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 border border-[#D2CFC5] bg-[#FFFFFF]">
-        <ExpandTarget
-          href={`/stores/${vendor.slug}`}
-          className="lg:col-span-6 relative min-h-[320px] lg:min-h-[440px] bg-[#EAE8E1] overflow-hidden"
-        >
+        <ClipSide className="lg:col-span-6 relative min-h-[320px] lg:min-h-[440px] bg-[#EAE8E1] overflow-hidden">
           <SafeImage
             src={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
             alt={vendor.storeName}
@@ -67,8 +64,8 @@ export function VendorStoreClient({
             sizes="(min-width:1024px) 48vw, 100vw"
             className="object-cover"
           />
-        </ExpandTarget>
-        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-8">
+        </ClipSide>
+        <FadeRise className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-8">
           <div className="space-y-4">
             <div className="flex items-center gap-2 kicker text-[#1B3B2B]">
               <CheckCircle2 className="h-4 w-4 text-[#C84B31]" />
@@ -82,11 +79,11 @@ export function VendorStoreClient({
             <div className="flex gap-8 text-[15px] tabular-nums">
               <div>
                 <p className="kicker text-[#4A4A48]">Pieces</p>
-                <p className="font-semibold text-xl">{vendor._count.products}</p>
+                <p className="font-semibold text-xl"><CounterRoll value={vendor._count.products} /></p>
               </div>
               <div>
                 <p className="kicker text-[#4A4A48]">Followers</p>
-                <p className="font-semibold text-xl">{followers}</p>
+                <p className="font-semibold text-xl"><CounterRoll value={followers} /></p>
               </div>
               <div>
                 <p className="kicker text-[#4A4A48]">Rating</p>
@@ -97,7 +94,7 @@ export function VendorStoreClient({
               {following ? 'Following Studio' : 'Follow Studio'}
             </Button>
           </div>
-        </div>
+        </FadeRise>
       </section>
 
       <Tabs
@@ -111,8 +108,10 @@ export function VendorStoreClient({
 
       {tab === 'catalog' ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, idx) => (
+            <StepStagger key={p.id} index={idx} columns={4}>
+              <ProductCard product={p} />
+            </StepStagger>
           ))}
         </div>
       ) : (

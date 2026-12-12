@@ -11,6 +11,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { LogoutButton } from './LogoutButton';
 import { DURATION, EASE_OUT_EXPO, SOFT_SPRING, STAGGER } from '@/lib/motion';
+import { CurtainLink } from '@/components/motion/CurtainTransition';
 
 const NAV_CATEGORIES = [
   {
@@ -153,9 +154,10 @@ export function SiteHeader() {
           {NAV_CATEGORIES.map((cat) => {
             const active = hoveredCat === cat.label || pathname.startsWith(cat.href.split('?')[0]);
             return (
-              <Link
+              <CurtainLink
                 key={cat.label}
                 href={cat.href}
+                label={cat.label}
                 onMouseEnter={() => setHoveredCat(cat.label)}
                 className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
                   cat.label === 'Sale'
@@ -174,11 +176,12 @@ export function SiteHeader() {
                     className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]"
                   />
                 )}
-              </Link>
+              </CurtainLink>
             );
           })}
-          <Link
+          <CurtainLink
             href="/vendors"
+            label="Ateliers"
             onMouseEnter={() => setHoveredCat(null)}
             className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
               pathname.startsWith('/vendors') ? 'text-[#1B3B2B]' : 'text-[#4A4A48] hover:text-[#1B3B2B]'
@@ -193,7 +196,7 @@ export function SiteHeader() {
                 className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]"
               />
             )}
-          </Link>
+          </CurtainLink>
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">

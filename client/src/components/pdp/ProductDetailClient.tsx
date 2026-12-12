@@ -7,8 +7,7 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, m } from 'framer-motion';
 import { Heart, Minus, Plus, Ruler, Star } from 'lucide-react';
 import { DURATION, EASE_OUT_EXPO, SOFT_SPRING, useSharedInView } from '@/lib/motion';
-import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
-import { ExpandTarget } from '@/components/motion/ExpandTransition';
+import { ClipUp, FadeRise, SlideFromRight, StepStagger, dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -176,7 +175,7 @@ export function ProductDetailClient({
         {/* Desktop Stacked Plates */}
         <div className="lg:col-span-7 space-y-6">
           <div className="lg:hidden space-y-3">
-            <ExpandTarget href={`/product/${product.slug}`} className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
+            <ClipUp immediate className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
               <AnimatePresence mode="wait">
                 <m.div
                   key={images[mobileImageIdx]?.url || images[0].url}
@@ -196,7 +195,7 @@ export function ProductDetailClient({
                   />
                 </m.div>
               </AnimatePresence>
-            </ExpandTarget>
+            </ClipUp>
             <div className="grid grid-cols-4 gap-2">
               {images.map((img, i) => (
                 <button
@@ -216,9 +215,9 @@ export function ProductDetailClient({
           <div className="hidden lg:grid grid-cols-1 gap-6">
             {images.map((img, i) =>
               i === 0 ? (
-                <ExpandTarget
+                <ClipUp
                   key={`${img.url}-${i}`}
-                  href={`/product/${product.slug}`}
+                  immediate
                   className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
                 >
                   <SafeImage
@@ -229,9 +228,9 @@ export function ProductDetailClient({
                     sizes="55vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                </ExpandTarget>
+                </ClipUp>
               ) : (
-                <div
+                <FadeRise
                   key={`${img.url}-${i}`}
                   className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
                 >
@@ -242,14 +241,14 @@ export function ProductDetailClient({
                     sizes="55vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                </div>
+                </FadeRise>
               ),
             )}
           </div>
         </div>
 
         {/* Sticky Purchase Dossier */}
-        <div className="lg:col-span-5 lg:sticky lg:top-28 border border-[#D2CFC5] bg-[#FFFFFF] p-7 sm:p-9 space-y-7">
+        <SlideFromRight className="lg:col-span-5 lg:sticky lg:top-28 border border-[#D2CFC5] bg-[#FFFFFF] p-7 sm:p-9 space-y-7">
           <div className="space-y-3 border-b border-[#D2CFC5] pb-6">
             <div className="flex items-center justify-between gap-4">
               <span className="kicker text-[#C84B31]">SKU: {activeVariant?.sku || 'ARCHIVE'}</span>
@@ -414,7 +413,7 @@ export function ProductDetailClient({
               },
             ]}
           />
-        </div>
+        </SlideFromRight>
       </div>
 
       {/* Complete the Look */}
@@ -425,8 +424,10 @@ export function ProductDetailClient({
             <h2 className="text-section-title mt-2">Complete the Look</h2>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {completeTheLook.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {completeTheLook.slice(0, 4).map((p, idx) => (
+              <StepStagger key={p.id} index={idx} columns={4}>
+                <ProductCard product={p} />
+              </StepStagger>
             ))}
           </div>
         </section>

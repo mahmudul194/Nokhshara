@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { m } from 'framer-motion';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
+import { DrawLine, ScaleSettle } from '@/components/motion/MotionPrimitives';
 
 export function AuthSplitLayout({
   kicker,
@@ -22,14 +23,16 @@ export function AuthSplitLayout({
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F5F4F0] text-[#111111]">
       <div className="relative hidden lg:block lg:col-span-6 bg-[#161A18] overflow-hidden">
-        <SafeImage
-          src={imageUrl}
-          alt="Nokshara editorial portrait"
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover opacity-80"
-        />
+        <ScaleSettle className="relative h-full w-full">
+          <SafeImage
+            src={imageUrl}
+            alt="Nokshara editorial portrait"
+            fill
+            priority
+            sizes="50vw"
+            className="object-cover opacity-80"
+          />
+        </ScaleSettle>
         <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/90 via-[#161A18]/20 to-[#161A18]/30" />
 
         <div className="absolute top-10 left-10 flex items-center gap-4">
@@ -59,10 +62,11 @@ export function AuthSplitLayout({
             </Link>
           </div>
 
-          <div className="space-y-2 border-b border-[#D2CFC5] pb-6">
+          <div className="space-y-2 pb-6">
             <p className="kicker text-[#C84B31]">{kicker}</p>
             <h1 className="text-page-title text-[#111111]">{title}</h1>
             <p className="text-[16px] text-[#4A4A48]">{subtitle}</p>
+            <DrawLine className="pt-4" />
           </div>
 
           {children}

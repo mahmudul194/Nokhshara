@@ -44,8 +44,8 @@ export const drawerTransition: Transition = {
   ease: EASE_OUT_EXPO,
 };
 
-export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 28 },
+export const fadeRise: Variants = {
+  hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
     y: 0,
@@ -53,14 +53,72 @@ export const fadeUp: Variants = {
   },
 };
 
-export const maskReveal: Variants = {
-  hidden: { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' },
+export const fadeUp = fadeRise;
+
+export const clipUp: Variants = {
+  hidden: { opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' },
   visible: {
     opacity: 1,
     clipPath: 'inset(0% 0% 0% 0%)',
     transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
   },
 };
+
+export const clipSide: Variants = {
+  hidden: { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' },
+  visible: {
+    opacity: 1,
+    clipPath: 'inset(0% 0% 0% 0%)',
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const scaleSettle: Variants = {
+  hidden: { opacity: 0, scale: 1.15 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const slideFromLeft: Variants = {
+  hidden: { opacity: 0, x: -36 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const slideFromRight: Variants = {
+  hidden: { opacity: 0, x: 36 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const rotateIn: Variants = {
+  hidden: { opacity: 0, rotate: -3.5, y: 18 },
+  visible: {
+    opacity: 1,
+    rotate: 0,
+    y: 0,
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const drawLine: Variants = {
+  hidden: { scaleX: 0 },
+  visible: {
+    scaleX: 1,
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const maskReveal = clipUp;
 
 export const lineReveal: Variants = {
   hidden: { opacity: 0, y: '100%' },
@@ -136,7 +194,7 @@ function getSharedObserver(): IntersectionObserver | null {
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '80px 0px 80px 0px', threshold: 0.05 },
     );
   }
   return sharedObserver;

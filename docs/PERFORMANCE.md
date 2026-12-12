@@ -102,6 +102,24 @@ Measured via `requestAnimationFrame` deltas during forward expand + browser Back
 | Vendor -> `/stores/serein-studio` + Back | 375px | 6.1 ms | 12.2 ms |
 | Lookbook -> `/collections/shirts` + Back | 375px | 6.1 ms | 12.0 ms |
 
+## 6. Curtain Route Transition & 11-Type Motion Catalog (`.next-curtain`)
+
+Measured on production build (`NEXT_DIST_DIR=.next-curtain npm run build` + `npx next start -p 3006`, headless Microsoft Edge):
+
+| Route | Preset | Performance | SEO | LCP | CLS | TBT | First Load JS |
+|---|---|---|---|---|---|---|---|
+| `/` (Home) | Mobile | 97 | 100 | 2.5 s | 0 | 60 ms | 150 kB |
+| `/` (Home) | Desktop | 100 | 100 | 0.6 s | 0.001 | 0 ms | 150 kB |
+| `/shop` | Mobile | 82 | 100 | 4.4 s | 0 | 190 ms | 150 kB |
+| `/shop` | Desktop | 98 | 100 | 1.0 s | 0.002 | 0 ms | 150 kB |
+| `/product/[slug]` | Mobile | 96 | 91 | 2.7 s | 0 | 40 ms | 152 kB |
+| `/product/[slug]` | Desktop | 100 | 91 | 0.6 s | 0.001 | 0 ms | 152 kB |
+| `/cart` | Mobile | 92 | 100 | 3.3 s | 0 | 20 ms | 147 kB |
+| `/cart` | Desktop | 100 | 100 | 0.7 s | 0.001 | 0 ms | 147 kB |
+| `/login` | Mobile | 94 | 100 | 3.1 s | 0 | 60 ms | 139 kB |
+| `/login` | Desktop | 100 | 100 | 0.5 s | 0 | 0 ms | 139 kB |
+
+
 
 
 

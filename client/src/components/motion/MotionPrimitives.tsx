@@ -5,16 +5,46 @@ import { AnimatePresence, m } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import {
   DURATION,
+  EASE_IN_OUT,
   EASE_OUT_EXPO,
   STAGGER,
-  fadeUp,
+  clipSide,
+  clipUp,
+  drawLine,
+  fadeRise,
   lineReveal,
+  rotateIn,
+  scaleSettle,
+  slideFromLeft,
+  slideFromRight,
   useIsTouchDevice,
   usePrefersReducedMotion,
   useSharedInView,
 } from '@/lib/motion';
 
-export function Reveal({
+function ReducedWrapper({
+  inView,
+  elRef,
+  className,
+  children,
+}: {
+  inView: boolean;
+  elRef: React.RefObject<HTMLDivElement | null>;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      ref={elRef}
+      style={{ opacity: inView ? 1 : 0, transition: 'opacity 150ms ease-out' }}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function FadeRise({
   children,
   className = '',
   delay = 0,
@@ -25,23 +55,12 @@ export function Reveal({
 }) {
   const { ref, inView } = useSharedInView<HTMLDivElement>();
   const reduced = usePrefersReducedMotion();
-
-  if (reduced) {
-    return (
-      <div
-        ref={ref}
-        style={{ opacity: inView ? 1 : 0, transition: 'opacity 150ms ease-out' }}
-        className={className}
-      >
-        {children}
-      </div>
-    );
-  }
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
 
   return (
     <m.div
       ref={ref}
-      variants={fadeUp}
+      variants={fadeRise}
       initial="hidden"
       animate={inView ? 'visible' : 'hidden'}
       transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
@@ -51,6 +70,8 @@ export function Reveal({
     </m.div>
   );
 }
+
+export const Reveal = FadeRise;
 
 export function LineReveal({
   text,
@@ -63,10 +84,7 @@ export function LineReveal({
 }) {
   const reduced = usePrefersReducedMotion();
   const words = text.trim().split(/\s+/);
-
-  if (reduced) {
-    return <span className={className}>{text}</span>;
-  }
+  if (reduced) return <span className={className}>{text}</span>;
 
   return (
     <span className={`inline-flex flex-wrap gap-x-[0.26em] ${className}`}>
@@ -94,46 +112,262 @@ export function LineReveal({
   );
 }
 
-export function ClipReveal({
+export function ClipUp({
   children,
   className = '',
   immediate = false,
+  delay = 0,
 }: {
   children: ReactNode;
   className?: string;
   immediate?: boolean;
+  delay?: number;
 }) {
   const { ref, inView } = useSharedInView<HTMLDivElement>();
   const reduced = usePrefersReducedMotion();
   const active = immediate || inView;
+  if (reduced) return <ReducedWrapper elRef={ref} inView={active} className={className}>{children}</ReducedWrapper>;
 
-  if (reduced) {
-    return (
-      <div
-        ref={ref}
-        style={{ opacity: active ? 1 : 0, transition: 'opacity 150ms ease-out' }}
-        className={className}
+  return (
+    <div ref={ref} className={className}>
+      <m.div
+        variants={clipUp}
+        initial="hidden"
+        animate={active ? 'visible' : 'hidden'}
+        transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+        style={{ willChange: active ? 'auto' : 'clip-path, opacity' }}
+        className="h-full w-full"
       >
         {children}
-      </div>
-    );
-  }
+      </m.div>
+    </div>
+  );
+}
+
+export const ClipReveal = ClipUp;
+
+export function ClipSide({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <div ref={ref} className={className}>
+      <m.div
+        variants={clipSide}
+        initial="hidden"
+        animate={inView ? 'visible' : 'hidden'}
+        transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+        style={{ willChange: inView ? 'auto' : 'clip-path, opacity' }}
+        className="h-full w-full"
+      >
+        {children}
+      </m.div>
+    </div>
+  );
+}
+
+export function ScaleSettle({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
 
   return (
     <m.div
       ref={ref}
-      initial={{ opacity: 0, clipPath: 'inset(8% 0% 0% 0%)', scale: 1.06 }}
-      animate={
-        active
-          ? { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }
-          : { opacity: 0, clipPath: 'inset(8% 0% 0% 0%)', scale: 1.06 }
-      }
-      transition={{ duration: DURATION.section, ease: EASE_OUT_EXPO }}
-      style={{ willChange: active ? 'auto' : 'transform, opacity, clip-path' }}
+      variants={scaleSettle}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+      style={{ willChange: inView ? 'auto' : 'transform, opacity' }}
       className={className}
     >
       {children}
     </m.div>
+  );
+}
+
+export function SlideFromLeft({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <m.div
+      ref={ref}
+      variants={slideFromLeft}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export function SlideFromRight({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <m.div
+      ref={ref}
+      variants={slideFromRight}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export function StepStagger({
+  index,
+  columns = 4,
+  children,
+  className = '',
+}: {
+  index: number;
+  columns?: number;
+  children: ReactNode;
+  className?: string;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  const row = Math.floor(index / columns);
+  const col = index % columns;
+  const diagonalDelay = Math.min(0.32, (row + col) * 0.045);
+
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <m.div
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+      transition={{ duration: DURATION.section, delay: diagonalDelay, ease: EASE_OUT_EXPO }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export function RotateIn({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <m.div
+      ref={ref}
+      variants={rotateIn}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      transition={{ duration: DURATION.section, delay, ease: EASE_OUT_EXPO }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export function DrawLine({ className = '' }: { className?: string }) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+
+  if (reduced) {
+    return <div ref={ref} className={`h-px w-full bg-[#D2CFC5] ${className}`} />;
+  }
+
+  return (
+    <div ref={ref} className={`overflow-hidden ${className}`}>
+      <m.div
+        variants={drawLine}
+        initial="hidden"
+        animate={inView ? 'visible' : 'hidden'}
+        style={{ transformOrigin: 'left' }}
+        className="h-px w-full bg-[#D2CFC5]"
+      />
+    </div>
+  );
+}
+
+export function MaskWipe({
+  children,
+  wipeColor = '#1B3B2B',
+  className = '',
+}: {
+  children: ReactNode;
+  wipeColor?: string;
+  className?: string;
+}) {
+  const { ref, inView } = useSharedInView<HTMLDivElement>();
+  const reduced = usePrefersReducedMotion();
+  if (reduced) return <ReducedWrapper elRef={ref} inView={inView} className={className}>{children}</ReducedWrapper>;
+
+  return (
+    <div ref={ref} className={`relative overflow-hidden ${className}`}>
+      <m.div
+        initial={{ opacity: 0 }}
+        animate={inView ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.25, delay: 0.18 }}
+      >
+        {children}
+      </m.div>
+      <m.div
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        animate={inView ? { scaleX: [0, 1, 0] } : { scaleX: 0 }}
+        transition={{ duration: 0.65, times: [0, 0.45, 1], ease: EASE_IN_OUT }}
+        style={{ backgroundColor: wipeColor, transformOrigin: 'left' }}
+        className="pointer-events-none absolute inset-0 z-10"
+      />
+    </div>
   );
 }
 
@@ -189,6 +423,8 @@ export function CountUp({
     </span>
   );
 }
+
+export const CounterRoll = CountUp;
 
 export function ParallaxFrame({
   children,
@@ -279,9 +515,9 @@ export function RouteTransition({ children }: { children: ReactNode }) {
   return (
     <m.div
       key={pathname}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      transition={{ duration: reduced ? DURATION.micro : DURATION.page, ease: EASE_OUT_EXPO }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduced ? DURATION.micro : 0.28, ease: EASE_OUT_EXPO }}
     >
       {children}
     </m.div>
@@ -294,10 +530,10 @@ export function BrandedIntro() {
 
   useEffect(() => {
     if (reduced || typeof sessionStorage === 'undefined') return;
-    if (sessionStorage.getItem('rosher_intro_seen')) return;
+    if (sessionStorage.getItem('nokshara_intro_seen')) return;
     setVisible(true);
     const t = setTimeout(() => {
-      sessionStorage.setItem('rosher_intro_seen', '1');
+      sessionStorage.setItem('nokshara_intro_seen', '1');
       setVisible(false);
     }, 850);
     return () => clearTimeout(t);
@@ -335,7 +571,7 @@ export interface FlyPayload {
 
 export function dispatchFlyToBag(x: number, y: number) {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<FlyPayload>('rosher:fly-to-bag', { detail: { x, y } }));
+  window.dispatchEvent(new CustomEvent<FlyPayload>('nokshara:fly-to-bag', { detail: { x, y } }));
 }
 
 export function FlyToBagOverlay() {
@@ -357,8 +593,8 @@ export function FlyToBagOverlay() {
         toY: rect.top + rect.height / 2,
       });
     };
-    window.addEventListener('rosher:fly-to-bag', handler);
-    return () => window.removeEventListener('rosher:fly-to-bag', handler);
+    window.addEventListener('nokshara:fly-to-bag', handler);
+    return () => window.removeEventListener('nokshara:fly-to-bag', handler);
   }, [reduced]);
 
   return (

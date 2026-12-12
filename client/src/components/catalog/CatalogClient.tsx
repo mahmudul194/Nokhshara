@@ -10,7 +10,7 @@ import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { Price } from '@/components/ui/Price';
-import { ExpandTarget } from '@/components/motion/ExpandTransition';
+import { ClipUp, DrawLine, FadeRise, StepStagger } from '@/components/motion/MotionPrimitives';
 import type { ProductSummary } from '@/types/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -201,12 +201,8 @@ export function CatalogClient({
 
   return (
     <div className="container-monolith py-12 lg:py-16 space-y-10">
-      {/* Optional Collection Hero Image for Card-to-Page Expand */}
       {heroImage && initialCategory && (
-        <ExpandTarget
-          href={`/collections/${initialCategory}`}
-          className="relative aspect-[21/8] min-h-[220px] w-full overflow-hidden bg-[#EAE8E1]"
-        >
+        <ClipUp immediate className="relative aspect-[21/8] min-h-[220px] w-full overflow-hidden bg-[#EAE8E1]">
           <SafeImage
             src={heroImage}
             alt={title}
@@ -215,11 +211,11 @@ export function CatalogClient({
             sizes="(min-width:1280px) 1360px, 100vw"
             className="object-cover"
           />
-        </ExpandTarget>
+        </ClipUp>
       )}
 
       {/* Header */}
-      <div className="border-b border-[#D2CFC5] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <FadeRise className="border-b border-[#D2CFC5] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-[13px] uppercase tracking-[0.14em] text-[#4A4A48]">
             <Link href="/" className="hover:text-[#111111]">Home</Link>
@@ -230,7 +226,8 @@ export function CatalogClient({
           <p className="text-editorial-lead max-w-2xl">{description}</p>
         </div>
         <p className="kicker text-[#1B3B2B] tabular-nums">{filtered.length} PIECES</p>
-      </div>
+      </FadeRise>
+      <DrawLine />
 
       {/* Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2CFC5] pb-5">
@@ -331,16 +328,10 @@ export function CatalogClient({
               }`}
             >
               {filtered.map((product, idx) => (
-                <m.div
+                <StepStagger
                   key={product.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: DURATION.ui,
-                    delay: idx < 8 ? idx * STAGGER.list : 0,
-                    ease: EASE_OUT_EXPO,
-                  }}
+                  index={idx}
+                  columns={density === 2 ? 2 : 3}
                   className={idx > 0 && idx % 6 === 5 && density === 4 ? 'md:col-span-2' : ''}
                 >
                   {idx > 0 && idx % 6 === 5 && density === 4 ? (
@@ -370,7 +361,7 @@ export function CatalogClient({
                   ) : (
                     <ProductCard product={product} priority={idx < 2} />
                   )}
-                </m.div>
+                </StepStagger>
               ))}
             </div>
           )}

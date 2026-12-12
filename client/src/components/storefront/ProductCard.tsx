@@ -12,7 +12,7 @@ import { useUiStore } from '@/stores/uiStore';
 import { apiFetch } from '@/lib/api';
 import { SOFT_SPRING } from '@/lib/motion';
 import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
-import { ExpandLink } from '@/components/motion/ExpandTransition';
+import { CurtainLink } from '@/components/motion/CurtainTransition';
 
 export interface ProductCardData {
   id: string;
@@ -114,24 +114,21 @@ export function ProductCard({
       className="group flex flex-col"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE8E1]">
-        <ExpandLink
+        <CurtainLink
           href={`/product/${product.slug}`}
-          imageSrc={primaryImg}
-          title={product.title}
+          label={product.title}
           className="block h-full w-full"
         >
-          <div data-expand-image className="relative h-full w-full">
-            <SafeImage
-              src={primaryImg}
-              alt={product.title}
-              fill
-              priority={priority}
-              sizes="(min-width:1280px) 24vw, (min-width:768px) 33vw, 50vw"
-              className={`object-cover transition-transform duration-700 ease-out ${
-                hovered ? 'scale-[1.04]' : 'scale-100'
-              }`}
-            />
-          </div>
+          <SafeImage
+            src={primaryImg}
+            alt={product.title}
+            fill
+            priority={priority}
+            sizes="(min-width:1280px) 24vw, (min-width:768px) 33vw, 50vw"
+            className={`object-cover transition-transform duration-700 ease-out ${
+              hovered ? 'scale-[1.04]' : 'scale-100'
+            }`}
+          />
           {secondaryImg !== primaryImg && (
             <SafeImage
               src={secondaryImg}
@@ -143,7 +140,7 @@ export function ProductCard({
               }`}
             />
           )}
-        </ExpandLink>
+        </CurtainLink>
 
         <div className="absolute left-3 top-3 flex flex-col gap-1.5 pointer-events-none">
           {discountPct && <Badge variant="terracotta">-{discountPct}%</Badge>}
@@ -194,12 +191,13 @@ export function ProductCard({
           </Link>
         </div>
 
-        <Link
+        <CurtainLink
           href={`/product/${product.slug}`}
+          label={product.title}
           className="block text-[17px] font-medium leading-snug text-[#111111] hover:text-[#1B3B2B] transition-colors line-clamp-1"
         >
           {product.title}
-        </Link>
+        </CurtainLink>
 
         <div className="flex items-baseline gap-2.5">
           <Price amount={price} className="text-[16px] font-semibold text-[#111111]" />
