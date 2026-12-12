@@ -37,25 +37,32 @@ export class AuthController {
 
   private setAuthCookies(res: Response, accessToken: string, refreshToken: string, refreshExpiresAt: Date): void {
     const isProd = process.env.NODE_ENV === 'production';
+    const domain = process.env.COOKIE_DOMAIN || undefined;
+    const sameSite: 'none' | 'lax' = isProd && !domain ? 'none' : 'lax';
     res.cookie('access_token', accessToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: 'lax',
+      sameSite,
+      domain,
       path: '/',
       maxAge: 15 * 60 * 1000,
     });
     res.cookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: isProd,
-      sameSite: 'lax',
+      sameSite,
+      domain,
       path: '/api/auth',
       expires: refreshExpiresAt,
     });
   }
 
   private clearAuthCookies(res: Response): void {
-    res.clearCookie('access_token', { path: '/' });
-    res.clearCookie('refresh_token', { path: '/api/auth' });
+    const isProd = process.env.NODE_ENV === 'production';
+    const domain = process.env.COOKIE_DOMAIN || undefined;
+    const sameSite: 'none' | 'lax' = isProd && !domain ? 'none' : 'lax';
+    res.clearCookie('access_token', { path: '/', domain, secure: isProd, sameSite });
+    res.clearCookie('refresh_token', { path: '/api/auth', domain, secure: isProd, sameSite });
     res.setHeader('Cache-Control', 'no-store');
   }
 
