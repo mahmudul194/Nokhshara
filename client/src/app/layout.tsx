@@ -1,34 +1,50 @@
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Hanken_Grotesk, Hind_Siliguri, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { AppProviders } from '@/components/providers/AppProviders';
 
-const inter = Inter({
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-instrument',
   display: 'swap',
+  preload: true,
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
-  variable: '--font-jakarta',
+  weight: ['400', '500', '600'],
+  variable: '--font-hanken',
   display: 'swap',
+  preload: true,
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ['bengali'],
+  weight: ['400', '500', '600'],
+  variable: '--font-bengali',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'ROSHER — Minimalist Fashion & Apparel Marketplace',
+    default: 'ROSHER — Botanical Monolith Fashion Marketplace',
     template: '%s | ROSHER',
   },
   description:
-    'Curated multi-vendor minimalist fashion marketplace featuring independent labels, small-batch tailoring, and contemporary essentials.',
+    'Multi-vendor minimalist fashion and apparel marketplace uniting independent ateliers, architectural tailoring, and natural textiles.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#FAF9F6] text-[#141416] antialiased selection:bg-[#141416] selection:text-white">
+    <html
+      lang="en"
+      className={`${instrumentSerif.variable} ${hankenGrotesk.variable} ${hindSiliguri.variable}`}
+    >
+      <body className="min-h-screen bg-[#F5F4F0] text-[#111111] antialiased selection:bg-[#1B3B2B] selection:text-[#F5F4F0]">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

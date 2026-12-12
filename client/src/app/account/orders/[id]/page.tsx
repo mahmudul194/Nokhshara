@@ -91,26 +91,26 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
   };
 
   if (isLoading || !order) {
-    return <div className="py-12 text-sm text-[#71717A]">Loading order details...</div>;
+    return <div className="py-12 text-sm text-[#686865]">Loading order details...</div>;
   }
 
   return (
     <div className="space-y-8">
       {/* S1: Header + PDF Invoice CTA */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#E7E5DF] bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#D2CFC5] bg-white p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="font-display text-2xl font-semibold text-[#141416]">{order.orderNumber}</h1>
+            <h1 className="font-display text-2xl font-semibold text-[#111111]">{order.orderNumber}</h1>
             <Badge tone="bronze">{order.paymentMethod.toUpperCase()}</Badge>
             <Badge tone={order.paymentStatus === 'paid' ? 'sage' : 'amber'}>{order.paymentStatus}</Badge>
           </div>
-          <p className="text-xs text-[#71717A]">Placed {new Date(order.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-[#686865]">Placed {new Date(order.createdAt).toLocaleString()}</p>
         </div>
         <a
           href={`${getApiBase()}/orders/${order.id}/invoice`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-10 items-center gap-2 border border-[#E7E5DF] bg-white px-4 text-xs font-medium text-[#141416] hover:border-[#141416]"
+          className="inline-flex h-10 items-center gap-2 border border-[#D2CFC5] bg-white px-4 text-xs font-medium text-[#111111] hover:border-[#111111]"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Download PDF Tax Invoice</span>
@@ -119,23 +119,23 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
 
       {/* S2 & S3: Vendor Sub-Order Cards + Itemized Table */}
       {order.subOrders.map((sub) => (
-        <div key={sub.id} className="border border-[#E7E5DF] bg-white p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E5DF] pb-4">
+        <div key={sub.id} className="border border-[#D2CFC5] bg-white p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D2CFC5] pb-4">
             <div>
-              <p className="kicker text-[#8C6239]">Sold by {sub.vendor.storeName}</p>
-              <p className="text-xs text-[#52525B] mt-1">
-                Status: <span className="font-medium uppercase text-[#141416]">{sub.fulfillmentStatus}</span>
+              <p className="kicker text-[#1B3B2B]">Sold by {sub.vendor.storeName}</p>
+              <p className="text-xs text-[#4A4A48] mt-1">
+                Status: <span className="font-medium uppercase text-[#111111]">{sub.fulfillmentStatus}</span>
                 {sub.trackingNo && ` • ${sub.courierName}: ${sub.trackingNo}`}
               </p>
             </div>
           </div>
 
-          <div className="divide-y divide-[#E7E5DF]">
+          <div className="divide-y divide-[#D2CFC5]">
             {sub.items.map((item) => (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-3 text-sm">
                 <div>
-                  <p className="font-medium text-[#141416]">{item.titleSnapshot}</p>
-                  <p className="text-xs text-[#71717A]">
+                  <p className="font-medium text-[#111111]">{item.titleSnapshot}</p>
+                  <p className="text-xs text-[#686865]">
                     SKU: {item.skuSnapshot} &bull; {item.color} / {item.size} &bull; Qty: {item.qty}
                   </p>
                 </div>
@@ -160,9 +160,9 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {sub.returnsExchanges.length > 0 && (
-            <div className="border-t border-[#E7E5DF] pt-3 space-y-1">
+            <div className="border-t border-[#D2CFC5] pt-3 space-y-1">
               {sub.returnsExchanges.map((r) => (
-                <p key={r.id} className="text-xs text-[#92400E]">
+                <p key={r.id} className="text-xs text-[#8D4E00]">
                   {r.requestType.replace('_', ' ').toUpperCase()} ({r.status}): {r.reason}
                 </p>
               ))}
@@ -172,16 +172,16 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
       ))}
 
       {/* Payment Summary */}
-      <div className="border border-[#E7E5DF] bg-white p-6 space-y-2 text-sm max-w-md ml-auto">
+      <div className="border border-[#D2CFC5] bg-white p-6 space-y-2 text-sm max-w-md ml-auto">
         <div className="flex justify-between">
-          <span className="text-[#52525B]">Subtotal</span>
+          <span className="text-[#4A4A48]">Subtotal</span>
           <Price amount={order.subtotal} />
         </div>
         <div className="flex justify-between">
-          <span className="text-[#52525B]">Shipping</span>
+          <span className="text-[#4A4A48]">Shipping</span>
           <Price amount={order.shippingTotal} />
         </div>
-        <div className="flex justify-between font-semibold border-t border-[#E7E5DF] pt-2">
+        <div className="flex justify-between font-semibold border-t border-[#D2CFC5] pt-2">
           <span>Grand Total</span>
           <Price amount={order.grandTotal} className="text-base" />
         </div>
@@ -194,13 +194,13 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
         title="Return or Size Exchange (14-Day Window)"
       >
         <form onSubmit={handleReturnSubmit} className="space-y-4">
-          {error && <div className="border border-[#9F1239] bg-[#FFF1F2] p-3 text-xs text-[#9F1239]">{error}</div>}
+          {error && <div className="border border-[#B71C1C] bg-[#FFF1F2] p-3 text-xs text-[#B71C1C]">{error}</div>}
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">Request Type</label>
+            <label className="kicker text-[#4A4A48]">Request Type</label>
             <select
               value={requestType}
               onChange={(e) => setRequestType(e.target.value as 'return' | 'size_exchange')}
-              className="h-10 w-full border border-[#E7E5DF] bg-white px-3 text-sm"
+              className="h-10 w-full border border-[#D2CFC5] bg-white px-3 text-sm"
             >
               <option value="size_exchange">Size Exchange (S -&gt; M)</option>
               <option value="return">Return for Refund</option>
@@ -209,11 +209,11 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
 
           {requestType === 'size_exchange' && returnDrawer && (
             <div className="space-y-1.5">
-              <label className="kicker text-[#52525B]">Target Replacement Size</label>
+              <label className="kicker text-[#4A4A48]">Target Replacement Size</label>
               <select
                 value={targetVariantId}
                 onChange={(e) => setTargetVariantId(e.target.value)}
-                className="h-10 w-full border border-[#E7E5DF] bg-white px-3 text-sm"
+                className="h-10 w-full border border-[#D2CFC5] bg-white px-3 text-sm"
               >
                 {returnDrawer.variants.map((v) => (
                   <option key={v.id} value={v.id} disabled={v.stockQty - v.reservedQty <= 0}>
@@ -225,14 +225,14 @@ export default function CustomerOrderDetailPage({ params }: { params: Promise<{ 
           )}
 
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">Reason</label>
+            <label className="kicker text-[#4A4A48]">Reason</label>
             <textarea
               rows={4}
               required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describe fit or garment issue..."
-              className="w-full border border-[#E7E5DF] bg-white p-3 text-sm"
+              className="w-full border border-[#D2CFC5] bg-white p-3 text-sm"
             />
           </div>
 

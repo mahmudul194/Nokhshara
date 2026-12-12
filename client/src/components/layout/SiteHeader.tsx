@@ -3,16 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
-import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { ArrowUpRight, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { LogoutButton } from './LogoutButton';
-import { drawerTransition, EDITORIAL_EASE } from '@/lib/motion';
 
 const NAV_CATEGORIES = [
   {
+    index: '01',
     label: 'Men',
     href: '/collections/men',
     image: '/images/categories/men.webp',
@@ -24,6 +24,7 @@ const NAV_CATEGORIES = [
     ],
   },
   {
+    index: '02',
     label: 'Women',
     href: '/collections/women',
     image: '/images/categories/women.webp',
@@ -35,15 +36,7 @@ const NAV_CATEGORIES = [
     ],
   },
   {
-    label: 'Kids',
-    href: '/collections/kids',
-    image: '/images/categories/kids.webp',
-    subcats: [
-      { label: 'Organic Poplin', href: '/collections/kids' },
-      { label: 'Outerwear', href: '/shop?category=kids' },
-    ],
-  },
-  {
+    index: '03',
     label: 'Footwear',
     href: '/collections/footwear',
     image: '/images/categories/footwear.webp',
@@ -53,6 +46,7 @@ const NAV_CATEGORIES = [
     ],
   },
   {
+    index: '04',
     label: 'Accessories',
     href: '/collections/accessories',
     image: '/images/categories/accessories.webp',
@@ -62,6 +56,7 @@ const NAV_CATEGORIES = [
     ],
   },
   {
+    index: '05',
     label: 'Sale',
     href: '/shop?minDiscount=10',
     image: '/images/lookbook/tailoring.webp',
@@ -95,51 +90,69 @@ export function SiteHeader() {
   return (
     <header
       onMouseLeave={() => setHoveredCat(null)}
-      className="sticky top-0 z-40 h-20 border-b border-[#E7E5DF] bg-[#FAF9F6]/95 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-[#D2CFC5] bg-[#F5F4F0]/95 backdrop-blur-md"
     >
-      <div className="container-editorial flex h-full items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+      <div className="container-monolith flex h-[76px] items-center justify-between gap-4">
+        {/* Left: Index Menu Trigger + Oversized Serif Wordmark */}
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-            className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-[#141416] -ml-2"
+            aria-label="Open archive menu"
+            className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#111111] hover:text-[#1B3B2B]"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <Link href="/" className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#141416] shrink-0">
+          <Link
+            href="/"
+            className="font-display text-3xl sm:text-4xl tracking-[-0.03em] text-[#111111] leading-none shrink-0"
+          >
             ROSHER
           </Link>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-8">
-          {NAV_CATEGORIES.map((cat) => (
-            <Link
-              key={cat.label}
-              href={cat.href}
-              onMouseEnter={() => setHoveredCat(cat.label)}
-              className={`text-[15px] py-6 transition-colors ${
-                hoveredCat === cat.label
-                  ? 'text-[#8C6239] font-medium'
-                  : cat.label === 'Sale'
-                    ? 'text-[#9F1239] font-medium'
-                    : 'text-[#141416] hover:text-[#8C6239]'
-              }`}
-            >
-              {cat.label}
-            </Link>
-          ))}
-          <Link href="/vendors" className="text-[15px] text-[#52525B] hover:text-[#141416] transition-colors">
-            Brands
+        {/* Center: Architectural Hairline-Divided Navigation */}
+        <nav className="hidden lg:flex items-center divide-x divide-[#D2CFC5] border-x border-[#D2CFC5] h-full">
+          {NAV_CATEGORIES.map((cat) => {
+            const active = hoveredCat === cat.label;
+            return (
+              <Link
+                key={cat.label}
+                href={cat.href}
+                onMouseEnter={() => setHoveredCat(cat.label)}
+                className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
+                  cat.label === 'Sale'
+                    ? 'text-[#C84B31]'
+                    : active
+                      ? 'text-[#1B3B2B] bg-[#EAE8E1]/60'
+                      : 'text-[#111111] hover:text-[#1B3B2B]'
+                }`}
+              >
+                <span className="text-[11px] tabular-nums text-[#686865]">{cat.index}</span>
+                <span>{cat.label}</span>
+                {active && (
+                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]" />
+                )}
+              </Link>
+            );
+          })}
+          <Link
+            href="/vendors"
+            onMouseEnter={() => setHoveredCat(null)}
+            className="flex items-center gap-2 px-5 h-full text-[15px] font-medium text-[#4A4A48] hover:text-[#1B3B2B] transition-colors"
+          >
+            <span className="text-[11px] tabular-nums text-[#686865]">06</span>
+            <span>Ateliers</span>
           </Link>
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-4 shrink-0">
+        {/* Right: Search, Wishlist, Account, Bag */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={openSearch}
             aria-label="Search catalog"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center sm:justify-start gap-2.5 sm:border sm:border-[#E7E5DF] sm:bg-white sm:px-4 text-[15px] text-[#52525B] hover:border-[#141416] transition-colors"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 sm:border sm:border-[#D2CFC5] sm:bg-[#FFFFFF] sm:px-4 text-[15px] text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111] transition-colors cursor-pointer"
           >
             <Search className="h-5 w-5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Search</span>
@@ -148,7 +161,7 @@ export function SiteHeader() {
           <Link
             href="/account/wishlist"
             aria-label="Wishlist"
-            className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center text-[#141416] hover:text-[#8C6239] transition-colors"
+            className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center text-[#111111] hover:text-[#1B3B2B] transition-colors"
           >
             <Heart className="h-5 w-5" />
           </Link>
@@ -158,39 +171,43 @@ export function SiteHeader() {
               type="button"
               onClick={() => setAccountOpen((o) => !o)}
               aria-label="Account menu"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-2 text-[#141416] hover:text-[#8C6239] transition-colors"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-1.5 text-[#111111] hover:text-[#1B3B2B] transition-colors cursor-pointer"
             >
               <User className="h-5 w-5" />
-              {user && <span className="hidden xl:inline text-[15px] font-medium">{user.fullName.split(' ')[0]}</span>}
+              {user && (
+                <span className="hidden xl:inline text-[15px] font-medium">
+                  {user.fullName.split(' ')[0]}
+                </span>
+              )}
             </button>
 
             {accountOpen && (
               <div
                 onMouseLeave={() => setAccountOpen(false)}
-                className="absolute right-0 mt-2 w-60 border border-[#E7E5DF] bg-white p-4 shadow-sm space-y-2.5 z-50"
+                className="absolute right-0 mt-2 w-64 border border-[#D2CFC5] bg-[#FFFFFF] p-5 space-y-3 z-50"
               >
                 {user ? (
                   <>
-                    <div className="border-b border-[#E7E5DF] pb-2.5">
-                      <p className="text-[15px] font-medium text-[#141416] truncate">{user.fullName}</p>
-                      <p className="text-[13px] text-[#71717A] uppercase tracking-[0.06em]">{user.role}</p>
+                    <div className="border-b border-[#D2CFC5] pb-3">
+                      <p className="text-[16px] font-medium text-[#111111] truncate">{user.fullName}</p>
+                      <p className="kicker text-[#1B3B2B] mt-1">{user.role}</p>
                     </div>
                     <Link
                       href={portalHref}
                       onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#141416] hover:text-[#8C6239]"
+                      className="block py-1.5 text-[15px] text-[#111111] hover:text-[#C84B31]"
                     >
-                      Dashboard
+                      Open Dashboard
                     </Link>
                     <Link
                       href="/account/orders"
                       onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#141416] hover:text-[#8C6239]"
+                      className="block py-1.5 text-[15px] text-[#4A4A48] hover:text-[#111111]"
                     >
-                      My Orders
+                      Orders & Returns
                     </Link>
-                    <div className="pt-2 border-t border-[#E7E5DF]">
-                      <LogoutButton />
+                    <div className="border-t border-[#D2CFC5] pt-2">
+                      <LogoutButton className="w-full text-left py-1.5 text-[15px] text-[#B71C1C]" />
                     </div>
                   </>
                 ) : (
@@ -198,23 +215,16 @@ export function SiteHeader() {
                     <Link
                       href="/login"
                       onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] font-medium text-[#141416] hover:text-[#8C6239]"
+                      className="flex min-h-[48px] w-full items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px] font-medium"
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#52525B] hover:text-[#141416]"
+                      className="flex min-h-[48px] w-full items-center justify-center border border-[#D2CFC5] text-[#111111] text-[15px] font-medium hover:border-[#111111]"
                     >
                       Create Account
-                    </Link>
-                    <Link
-                      href="/vendor/register"
-                      onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#8C6239]"
-                    >
-                      Sell on Rosher
                     </Link>
                   </>
                 )}
@@ -225,74 +235,80 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={openCart}
-            aria-label="Open shopping bag"
-            className="relative flex min-h-[44px] items-center gap-1.5 px-2 text-[#141416] hover:text-[#8C6239] transition-colors"
+            aria-label="Open bag"
+            className="flex min-h-[44px] items-center gap-2 bg-[#1B3B2B] px-3 sm:px-4 text-[#F5F4F0] hover:bg-[#132B1F] transition-colors cursor-pointer"
           >
-            <ShoppingBag className="h-5 w-5" />
-            <span className="text-[15px] font-medium tabular-nums">({cartCount})</span>
+            <ShoppingBag className="h-4 w-4" />
+            <span className="text-[14px] font-medium tabular-nums">({cartCount})</span>
           </button>
         </div>
       </div>
 
-      {/* Desktop Mega Menu */}
+      {/* Desktop Mega-Menu */}
       <AnimatePresence>
         {activeCategory && (
           <m.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-            className="hidden lg:block border-b border-[#E7E5DF] bg-white"
+            transition={{ duration: 0.18 }}
+            className="hidden lg:block border-t border-[#D2CFC5] bg-[#FFFFFF]"
           >
-            <div className="container-editorial grid grid-cols-12 gap-8 py-8">
-              <div className="col-span-7 space-y-4">
-                <p className="kicker text-[#8C6239]">{activeCategory.label} Collection</p>
-                <div className="grid grid-cols-2 gap-4">
-                  {activeCategory.subcats.map((sc) => (
-                    <Link
-                      key={sc.label}
-                      href={sc.href}
-                      onClick={() => setHoveredCat(null)}
-                      className="py-2 text-base text-[#141416] hover:text-[#8C6239] transition-colors"
-                    >
-                      {sc.label}
-                    </Link>
-                  ))}
-                </div>
+            <div className="container-monolith py-10 grid grid-cols-12 gap-8 items-center">
+              <div className="col-span-3 space-y-3">
+                <p className="kicker text-[#C84B31]">Index {activeCategory.index}</p>
+                <h3 className="font-display text-4xl text-[#111111]">{activeCategory.label}</h3>
+                <Link
+                  href={activeCategory.href}
+                  onClick={() => setHoveredCat(null)}
+                  className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1B3B2B] underline underline-offset-4"
+                >
+                  Explore Archive <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </div>
-              <div className="col-span-5">
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F4F3EF]">
-                  <SafeImage
-                    src={activeCategory.image}
-                    alt={activeCategory.label}
-                    fill
-                    sizes="400px"
-                    className="object-cover"
-                  />
-                </div>
+              <div className="col-span-5 grid grid-cols-2 gap-4">
+                {activeCategory.subcats.map((sub) => (
+                  <Link
+                    key={sub.label}
+                    href={sub.href}
+                    onClick={() => setHoveredCat(null)}
+                    className="border-b border-[#D2CFC5] py-3 text-[16px] text-[#111111] hover:text-[#C84B31] hover:border-[#C84B31] transition-colors"
+                  >
+                    {sub.label}
+                  </Link>
+                ))}
+              </div>
+              <div className="col-span-4 relative aspect-[4/3] overflow-hidden bg-[#EAE8E1]">
+                <SafeImage
+                  src={activeCategory.image}
+                  alt={activeCategory.label}
+                  fill
+                  sizes="400px"
+                  className="object-cover"
+                />
               </div>
             </div>
           </m.div>
         )}
       </AnimatePresence>
 
-      {/* Mobile Slide-Over Menu */}
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 z-50 lg:hidden flex">
             <div
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-[#141416]/40 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#161A18]/50"
             />
             <m.div
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={drawerTransition}
-              className="relative z-10 flex h-full w-80 flex-col bg-[#FAF9F6] border-r border-[#E7E5DF] p-6"
+              transition={{ duration: 0.22 }}
+              className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-[#F5F4F0] p-6 overflow-y-auto"
             >
-              <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-4">
-                <span className="font-display text-xl font-semibold">ROSHER</span>
+              <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-4">
+                <span className="font-display text-2xl text-[#111111]">ROSHER</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
@@ -302,30 +318,48 @@ export function SiteHeader() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto py-6 space-y-5">
+              <div className="divide-y divide-[#D2CFC5] py-4">
                 {NAV_CATEGORIES.map((cat) => (
                   <Link
                     key={cat.label}
                     href={cat.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block text-lg font-medium text-[#141416]"
+                    className="flex items-center justify-between py-4 text-[18px] font-medium text-[#111111]"
                   >
-                    {cat.label}
+                    <span>{cat.label}</span>
+                    <span className="text-[12px] tabular-nums text-[#686865]">{cat.index}</span>
                   </Link>
                 ))}
                 <Link
                   href="/vendors"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-lg text-[#52525B]"
+                  className="flex items-center justify-between py-4 text-[18px] font-medium text-[#111111]"
                 >
-                  Partner Brands
+                  <span>Ateliers</span>
+                  <span className="text-[12px] tabular-nums text-[#686865]">06</span>
+                </Link>
+              </div>
+              <div className="mt-auto space-y-3 pt-6 border-t border-[#D2CFC5]">
+                <Link
+                  href="/account/wishlist"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center justify-center border border-[#D2CFC5] text-[15px]"
+                >
+                  Saved Wardrobe
                 </Link>
                 <Link
                   href="/track-order"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-lg text-[#52525B]"
+                  className="flex min-h-[48px] items-center justify-center border border-[#D2CFC5] text-[15px]"
                 >
                   Track Order
+                </Link>
+                <Link
+                  href="/vendor/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px]"
+                >
+                  Sell on Rosher
                 </Link>
               </div>
             </m.div>

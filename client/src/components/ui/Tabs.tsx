@@ -1,8 +1,5 @@
 'use client';
 
-import { m } from 'framer-motion';
-import { clsx } from 'clsx';
-
 export interface TabOption {
   id: string;
   label: string;
@@ -13,22 +10,14 @@ export function Tabs({
   tabs,
   activeId,
   onChange,
-  layoutId = 'rosher-tab-indicator',
-  className,
 }: {
   tabs: TabOption[];
   activeId: string;
   onChange: (id: string) => void;
   layoutId?: string;
-  className?: string;
 }) {
   return (
-    <div
-      className={clsx(
-        'flex items-center gap-7 overflow-x-auto scrollbar-minimal border-b border-[#E7E5DF]',
-        className,
-      )}
-    >
+    <div className="flex flex-wrap gap-2 border-b border-[#D2CFC5]">
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (
@@ -36,21 +25,15 @@ export function Tabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={clsx(
-              'relative min-h-[44px] pb-3 text-[15px] whitespace-nowrap transition-colors',
-              active ? 'font-semibold text-[#141416]' : 'text-[#71717A] hover:text-[#141416]',
-            )}
+            className={`min-h-[48px] px-4 text-[15px] font-medium border-b-2 transition-colors cursor-pointer ${
+              active
+                ? 'border-[#1B3B2B] text-[#1B3B2B]'
+                : 'border-transparent text-[#4A4A48] hover:text-[#111111]'
+            }`}
           >
-            <span>{tab.label}</span>
+            {tab.label}
             {typeof tab.count === 'number' && (
-              <span className="ml-1.5 text-sm text-[#71717A] tabular-nums">({tab.count})</span>
-            )}
-            {active && (
-              <m.span
-                layoutId={layoutId}
-                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#141416]"
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              />
+              <span className="ml-2 text-[13px] tabular-nums text-[#686865]">({tab.count})</span>
             )}
           </button>
         );

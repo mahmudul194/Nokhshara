@@ -110,28 +110,28 @@ export default function AdminVendorsPage() {
 
   return (
     <div className="space-y-12">
-      <div className="border-b border-[#E7E5DF] pb-5">
-        <p className="kicker text-[#8C6239]">SELLER GOVERNANCE</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416] mt-1">
+      <div className="border-b border-[#D2CFC5] pb-5">
+        <p className="kicker text-[#1B3B2B]">SELLER GOVERNANCE</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
           Vendors &amp; Payout Control
         </h1>
       </div>
 
       {/* S1: Vendor Applications Queue */}
       <section className="space-y-4">
-        <h2 className="kicker text-[#52525B]">01 / Vendor KYC Applications Queue</h2>
+        <h2 className="kicker text-[#4A4A48]">01 / Vendor KYC Applications Queue</h2>
         <DataTable headers={['Store', 'Owner', 'City & Niche', 'KYC Document', 'Decision']}>
           {(data?.applications || []).map((v) => (
             <tr key={v.id}>
               <td className="font-medium">{v.storeName}</td>
               <td>{v.owner.fullName} ({v.owner.email})</td>
-              <td className="text-[#52525B]">{v.city} &bull; {v.niche}</td>
+              <td className="text-[#4A4A48]">{v.city} &bull; {v.niche}</td>
               <td>
                 {v.kycSignedUrl ? (
                   <button
                     type="button"
                     onClick={() => setKycPreviewUrl(v.kycSignedUrl!)}
-                    className="underline text-[#8C6239] font-medium"
+                    className="underline text-[#1B3B2B] font-medium"
                   >
                     View Signed KYC
                   </button>
@@ -156,7 +156,7 @@ export default function AdminVendorsPage() {
       {/* S2: Active Sellers Directory */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="kicker text-[#52525B]">02 / Sellers Directory &amp; Commission Overrides</h2>
+          <h2 className="kicker text-[#4A4A48]">02 / Sellers Directory &amp; Commission Overrides</h2>
           <div className="flex flex-wrap gap-3">
             <input
               type="text"
@@ -166,7 +166,7 @@ export default function AdminVendorsPage() {
                 setPage(1);
               }}
               placeholder="Search store or city..."
-              className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-[15px]"
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
             />
             <select
               value={statusFilter}
@@ -174,7 +174,7 @@ export default function AdminVendorsPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="min-h-[44px] border border-[#E7E5DF] bg-white px-3 text-[15px]"
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
             >
               <option value="all">All Statuses</option>
               <option value="approved">Approved</option>
@@ -197,7 +197,7 @@ export default function AdminVendorsPage() {
                     placeholder={String(v.commissionPct ?? 10)}
                     value={commInputs[v.id] ?? ''}
                     onChange={(e) => setCommInputs({ ...commInputs, [v.id]: e.target.value })}
-                    className="min-h-[44px] w-20 border border-[#E7E5DF] px-3 text-[15px] tabular-nums"
+                    className="min-h-[44px] w-20 border border-[#D2CFC5] px-3 text-[15px] tabular-nums"
                   />
                   <Button size="sm" variant="outline" onClick={() => handleCommissionOverride(v.id)}>
                     Set
@@ -241,7 +241,7 @@ export default function AdminVendorsPage() {
 
       {/* S3: Payout Withdrawal Queue */}
       <section className="space-y-4">
-        <h2 className="kicker text-[#52525B]">03 / Payout Withdrawal Queue</h2>
+        <h2 className="kicker text-[#4A4A48]">03 / Payout Withdrawal Queue</h2>
         <DataTable headers={['Vendor', 'Amount', 'Target', 'Status', 'Bank/Tx Ref', 'Action']}>
           {(data?.payouts || []).map((p) => (
             <tr key={p.id}>
@@ -260,7 +260,7 @@ export default function AdminVendorsPage() {
                     placeholder="Bank Ref #"
                     value={refInputs[p.id] ?? ''}
                     onChange={(e) => setRefInputs({ ...refInputs, [p.id]: e.target.value })}
-                    className="min-h-[44px] w-36 border border-[#E7E5DF] px-3 text-[15px]"
+                    className="min-h-[44px] w-36 border border-[#D2CFC5] px-3 text-[15px]"
                   />
                 ) : (
                   <span>{p.refNo || '-'}</span>
@@ -281,13 +281,13 @@ export default function AdminVendorsPage() {
 
       <Modal open={Boolean(kycPreviewUrl)} onClose={() => setKycPreviewUrl(null)} title="KYC Signed Document">
         <div className="space-y-4 text-base">
-          <p className="text-[#52525B]">Short-lived signed URL (expires in 5 minutes):</p>
-          <p className="break-all border border-[#E7E5DF] bg-[#FAF9F6] p-3 text-sm">{kycPreviewUrl}</p>
+          <p className="text-[#4A4A48]">Short-lived signed URL (expires in 5 minutes):</p>
+          <p className="break-all border border-[#D2CFC5] bg-[#F5F4F0] p-3 text-sm">{kycPreviewUrl}</p>
           <a
             href={kycPreviewUrl || '#'}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-[48px] items-center bg-[#141416] px-6 text-white font-medium"
+            className="inline-flex min-h-[48px] items-center bg-[#111111] px-6 text-white font-medium"
           >
             Open Document in New Tab
           </a>
@@ -301,7 +301,7 @@ export default function AdminVendorsPage() {
             value={infoNote}
             onChange={(e) => setInfoNote(e.target.value)}
             placeholder="Specify missing trade license or NID details..."
-            className="w-full border border-[#E7E5DF] p-3 text-base"
+            className="w-full border border-[#D2CFC5] p-3 text-base"
           />
           <Button
             className="w-full"

@@ -16,45 +16,44 @@ export function AuthSplitLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#FAF9F6]">
-      <div className="relative hidden lg:block lg:col-span-6 bg-[#141416] overflow-hidden">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F5F4F0] text-[#111111]">
+      <div className="relative hidden lg:block lg:col-span-6 bg-[#161A18] overflow-hidden">
         <SafeImage
           src={imageUrl}
-          alt="Rosher editorial campaign"
+          alt="Rosher editorial portrait"
           fill
           priority
           sizes="50vw"
-          className="object-cover opacity-85"
+          className="object-cover opacity-80"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/85 via-transparent to-[#141416]/25" />
-        <div className="absolute top-10 left-10">
-          <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-white">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/90 via-[#161A18]/20 to-[#161A18]/30" />
+
+        <div className="absolute top-10 left-10 flex items-center gap-4">
+          <Link href="/" className="font-display text-3xl tracking-[-0.03em] text-[#F5F4F0]">
             ROSHER
           </Link>
         </div>
-        <div className="absolute bottom-12 left-12 right-12 text-white space-y-3">
-          <p className="kicker text-[#D6C3A5]">MINIMALIST APPAREL MARKETPLACE</p>
-          <p className="font-display text-3xl font-medium max-w-lg leading-snug">
-            Independent fashion houses, curated silhouettes, and transparent craftsmanship.
+
+        <div className="absolute bottom-12 left-12 right-12 text-[#F5F4F0] space-y-3 border-t border-[#F5F4F0]/25 pt-6">
+          <p className="kicker text-[#C84B31]">Botanical Monolith / Archive</p>
+          <p className="font-display text-4xl leading-[1.05]">
+            Independent fashion houses, direct studio provenance.
           </p>
         </div>
       </div>
 
-      <div className="lg:col-span-6 flex flex-col justify-center px-6 py-14 sm:px-12 lg:px-20">
-        <div className="mx-auto w-full max-w-md space-y-8">
-          <div className="flex items-center justify-between lg:hidden">
-            <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-[#141416]">
+      <div className="lg:col-span-6 flex flex-col justify-center px-6 py-12 sm:px-14 lg:px-20">
+        <div className="w-full max-w-[460px] mx-auto space-y-8">
+          <div className="lg:hidden border-b border-[#D2CFC5] pb-4">
+            <Link href="/" className="font-display text-3xl text-[#111111]">
               ROSHER
-            </Link>
-            <Link href="/shop" className="text-sm uppercase tracking-[0.06em] text-[#52525B]">
-              Storefront
             </Link>
           </div>
 
-          <div className="space-y-2.5">
-            <p className="kicker text-[#8C6239]">{kicker}</p>
-            <h1 className="font-display text-page-title font-semibold text-[#141416]">{title}</h1>
-            <p className="text-base text-[#52525B]">{subtitle}</p>
+          <div className="space-y-2 border-b border-[#D2CFC5] pb-6">
+            <p className="kicker text-[#C84B31]">{kicker}</p>
+            <h1 className="text-page-title text-[#111111]">{title}</h1>
+            <p className="text-[16px] text-[#4A4A48]">{subtitle}</p>
           </div>
 
           {children}

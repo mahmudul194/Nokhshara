@@ -30,30 +30,30 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-6 py-12">
-      <div className="w-full max-w-md border border-[#E7E5DF] bg-white p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] px-6 py-12">
+      <div className="w-full max-w-md border border-[#D2CFC5] bg-white p-8 space-y-6">
         <div className="space-y-2">
-          <p className="kicker text-[#8C6239]">PASSWORD RECOVERY</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416]">Forgot password</h1>
-          <p className="text-sm text-[#52525B]">
+          <p className="kicker text-[#1B3B2B]">PASSWORD RECOVERY</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111]">Forgot password</h1>
+          <p className="text-sm text-[#4A4A48]">
             Enter your account email and we will send a single-use reset link.
           </p>
         </div>
 
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#9F1239]">
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#B71C1C]">
             {error}
           </div>
         )}
 
         {submitted ? (
           <div className="space-y-4">
-            <div className="border border-[#E7E5DF] bg-[#FAF9F6] p-4 text-sm text-[#141416]">
+            <div className="border border-[#D2CFC5] bg-[#F5F4F0] p-4 text-sm text-[#111111]">
               If an account exists, check your inbox for a password reset link.
             </div>
             <Link
               href="/login"
-              className="inline-flex h-10 w-full items-center justify-center bg-[#141416] text-sm font-medium text-white"
+              className="inline-flex h-10 w-full items-center justify-center bg-[#111111] text-sm font-medium text-white"
             >
               Return to Sign In
             </Link>
@@ -71,7 +71,7 @@ export default function ForgotPasswordPage() {
             <Button type="submit" loading={loading} className="w-full" size="lg">
               Send Reset Link
             </Button>
-            <p className="text-center text-xs text-[#52525B]">
+            <p className="text-center text-xs text-[#4A4A48]">
               <Link href="/login" className="underline underline-offset-4">
                 Back to Sign In
               </Link>

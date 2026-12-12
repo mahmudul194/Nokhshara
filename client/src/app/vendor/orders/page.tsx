@@ -62,9 +62,9 @@ export default function VendorOrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#E7E5DF] pb-4">
-        <p className="kicker text-[#8C6239]">FULFILLMENT</p>
-        <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">Orders &amp; Labels</h1>
+      <div className="border-b border-[#D2CFC5] pb-4">
+        <p className="kicker text-[#1B3B2B]">FULFILLMENT</p>
+        <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Orders &amp; Labels</h1>
       </div>
 
       <Tabs
@@ -84,9 +84,9 @@ export default function VendorOrdersPage() {
       <DataTable headers={['Order', 'Buyer City', 'Items', 'Net Earnings', 'Payment', 'Status', 'Action']}>
         {orders.map((o) => (
           <tr key={o.id}>
-            <td className="px-4 py-3 font-medium text-[#141416]">{o.order.orderNumber}</td>
-            <td className="px-4 py-3 text-[#52525B]">{o.order.shippingSnapshot?.city || 'Dhaka'}</td>
-            <td className="px-4 py-3 text-xs text-[#52525B]">
+            <td className="px-4 py-3 font-medium text-[#111111]">{o.order.orderNumber}</td>
+            <td className="px-4 py-3 text-[#4A4A48]">{o.order.shippingSnapshot?.city || 'Dhaka'}</td>
+            <td className="px-4 py-3 text-xs text-[#4A4A48]">
               {o.items.map((i) => `${i.qty}x ${i.titleSnapshot} (${i.size})`).join(', ')}
             </td>
             <td className="px-4 py-3"><Price amount={o.vendorNet} /></td>
@@ -112,26 +112,26 @@ export default function VendorOrdersPage() {
               href={`${getApiBase()}/vendor/orders/${activeOrder.id}/label`}
               target="_blank"
               rel="noreferrer"
-              className="flex h-10 items-center justify-center gap-2 border border-[#E7E5DF] bg-white text-xs font-medium text-[#141416] hover:border-[#141416]"
+              className="flex h-10 items-center justify-center gap-2 border border-[#D2CFC5] bg-white text-xs font-medium text-[#111111] hover:border-[#111111]"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print Packing Slip &amp; Shipping Label PDF</span>
             </a>
 
-            <form onSubmit={handleShip} className="space-y-4 border-t border-[#E7E5DF] pt-4">
-              <p className="kicker text-[#52525B]">Dispatch &amp; Tracking</p>
+            <form onSubmit={handleShip} className="space-y-4 border-t border-[#D2CFC5] pt-4">
+              <p className="kicker text-[#4A4A48]">Dispatch &amp; Tracking</p>
               <Input label="Courier Name" value={courierName} onChange={(e) => setCourierName(e.target.value)} required />
               <Input label="Tracking ID" value={trackingNo} onChange={(e) => setTrackingNo(e.target.value)} placeholder="SF-882910" required />
               <Button type="submit" className="w-full">Mark Shipped &amp; Notify Buyer</Button>
             </form>
 
             {activeOrder.returnsExchanges.length > 0 && (
-              <div className="space-y-3 border-t border-[#E7E5DF] pt-4">
-                <p className="kicker text-[#9F1239]">Return / Exchange Requests</p>
+              <div className="space-y-3 border-t border-[#D2CFC5] pt-4">
+                <p className="kicker text-[#B71C1C]">Return / Exchange Requests</p>
                 {activeOrder.returnsExchanges.map((r) => (
-                  <div key={r.id} className="border border-[#E7E5DF] bg-white p-3 space-y-2 text-xs">
+                  <div key={r.id} className="border border-[#D2CFC5] bg-white p-3 space-y-2 text-xs">
                     <p className="font-medium uppercase">{r.requestType} ({r.status})</p>
-                    <p className="text-[#52525B]">{r.reason}</p>
+                    <p className="text-[#4A4A48]">{r.reason}</p>
                     {r.status === 'pending' && (
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => handleReturnDecision(r.id, 'approved')}>Approve</Button>

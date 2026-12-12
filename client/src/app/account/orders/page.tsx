@@ -43,8 +43,8 @@ export default function CustomerOrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="kicker text-[#8C6239]">ORDER HISTORY</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">My Orders</h1>
+          <p className="kicker text-[#1B3B2B]">ORDER HISTORY</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">My Orders</h1>
         </div>
         <input
           type="text"
@@ -54,7 +54,7 @@ export default function CustomerOrdersPage() {
             setPage(1);
           }}
           placeholder="Search Order ID or garment..."
-          className="h-10 border border-[#E7E5DF] bg-white px-3.5 text-sm focus:border-[#141416] focus:outline-none"
+          className="h-10 border border-[#D2CFC5] bg-white px-3.5 text-sm focus:border-[#111111] focus:outline-none"
         />
       </div>
 
@@ -76,13 +76,13 @@ export default function CustomerOrdersPage() {
       />
 
       {isLoading ? (
-        <div className="py-12 text-center text-sm text-[#71717A]">Loading orders...</div>
+        <div className="py-12 text-center text-sm text-[#686865]">Loading orders...</div>
       ) : !data?.items?.length ? (
-        <div className="border border-[#E7E5DF] bg-white p-12 text-center space-y-4">
-          <p className="text-sm text-[#52525B]">No orders found in this view.</p>
+        <div className="border border-[#D2CFC5] bg-white p-12 text-center space-y-4">
+          <p className="text-sm text-[#4A4A48]">No orders found in this view.</p>
           <Link
             href="/shop"
-            className="inline-flex h-10 items-center bg-[#141416] px-6 text-sm font-medium text-white"
+            className="inline-flex h-10 items-center bg-[#111111] px-6 text-sm font-medium text-white"
           >
             Explore New Arrivals
           </Link>
@@ -90,11 +90,11 @@ export default function CustomerOrdersPage() {
       ) : (
         <div className="space-y-4">
           {data.items.map((ord) => (
-            <div key={ord.id} className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E5DF] pb-3">
+            <div key={ord.id} className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D2CFC5] pb-3">
                 <div>
-                  <p className="text-sm font-semibold text-[#141416]">{ord.orderNumber}</p>
-                  <p className="text-xs text-[#71717A]">
+                  <p className="text-sm font-semibold text-[#111111]">{ord.orderNumber}</p>
+                  <p className="text-xs text-[#686865]">
                     {new Date(ord.createdAt).toLocaleDateString()} &bull;{' '}
                     {ord.subOrders.map((s) => s.vendor.storeName).join(', ')}
                   </p>
@@ -106,12 +106,12 @@ export default function CustomerOrdersPage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-[#52525B]">
+                <div className="text-xs text-[#4A4A48]">
                   {ord.subOrders.flatMap((s) => s.items).map((i) => i.titleSnapshot).join(' / ')}
                 </div>
                 <Link
                   href={`/account/orders/${ord.id}`}
-                  className="inline-flex h-9 items-center border border-[#E7E5DF] px-4 text-xs font-medium text-[#141416] hover:border-[#141416]"
+                  className="inline-flex h-9 items-center border border-[#D2CFC5] px-4 text-xs font-medium text-[#111111] hover:border-[#111111]"
                 >
                   View Details &amp; Returns
                 </Link>

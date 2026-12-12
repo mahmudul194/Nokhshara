@@ -45,15 +45,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F5F4F0] flex flex-col lg:flex-row">
       {/* Desktop Persistent Sidebar (260px, 16px labels, 20px icons) */}
-      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#E7E5DF] bg-[#141416] text-white p-6">
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#D2CFC5] bg-[#111111] text-white p-6">
         <div className="space-y-8">
           <div>
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-white">
               ROSHER
             </Link>
-            <p className="text-[13px] uppercase tracking-[0.08em] text-[#D6C3A5] mt-1">
+            <p className="text-[13px] uppercase tracking-[0.08em] text-[#EAE8E1] mt-1">
               Super Admin Console
             </p>
           </div>
@@ -67,7 +67,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={`flex min-h-[48px] items-center gap-3.5 px-4 text-base transition-colors ${
                     active
-                      ? 'bg-[#FAF9F6] text-[#141416] font-medium'
+                      ? 'bg-[#F5F4F0] text-[#111111] font-medium'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -83,59 +83,59 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <Link href="/" className="block text-[15px] text-white/75 hover:text-white">
             View Storefront
           </Link>
-          <LogoutButton className="text-white/85 hover:text-[#D6C3A5] text-[15px]" />
+          <LogoutButton className="text-white/85 hover:text-[#EAE8E1] text-[15px]" />
         </div>
       </aside>
 
       {/* Main Application Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Application Bar */}
-        <header className="sticky top-0 z-30 h-20 border-b border-[#E7E5DF] bg-white px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-20 border-b border-[#D2CFC5] bg-white px-4 sm:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E7E5DF]"
+              className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#D2CFC5]"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="text-sm text-[#71717A] truncate">
+            <div className="text-sm text-[#686865] truncate">
               <span>Admin</span>
               <span className="mx-2">/</span>
-              <span className="font-medium text-[#141416]">{currentNav.label}</span>
+              <span className="font-medium text-[#111111]">{currentNav.label}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
             <form onSubmit={handleQuickSearch} className="hidden md:flex items-center relative">
-              <Search className="h-4 w-4 text-[#71717A] absolute left-3" />
+              <Search className="h-4 w-4 text-[#686865] absolute left-3" />
               <input
                 type="text"
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Search order #..."
-                className="h-11 w-56 border border-[#E7E5DF] bg-[#FAF9F6] pl-9 pr-3 text-[15px] focus:border-[#141416] focus:outline-none"
+                className="h-11 w-56 border border-[#D2CFC5] bg-[#F5F4F0] pl-9 pr-3 text-[15px] focus:border-[#111111] focus:outline-none"
               />
             </form>
 
             <Link
               href="/admin/vendors"
               aria-label="Pending actions"
-              className="relative flex h-11 w-11 items-center justify-center border border-[#E7E5DF] hover:border-[#141416]"
+              className="relative flex h-11 w-11 items-center justify-center border border-[#D2CFC5] hover:border-[#111111]"
             >
-              <Bell className="h-5 w-5 text-[#141416]" />
+              <Bell className="h-5 w-5 text-[#111111]" />
               {pendingTotal > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center bg-[#9F1239] px-1 text-[11px] font-semibold text-white tabular-nums">
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center bg-[#B71C1C] px-1 text-[11px] font-semibold text-white tabular-nums">
                   {pendingTotal}
                 </span>
               )}
             </Link>
 
-            <div className="hidden sm:flex items-center gap-3 border-l border-[#E7E5DF] pl-4">
+            <div className="hidden sm:flex items-center gap-3 border-l border-[#D2CFC5] pl-4">
               <div className="text-right">
-                <p className="text-sm font-medium text-[#141416]">{user?.fullName || 'Admin'}</p>
-                <p className="text-xs uppercase tracking-[0.06em] text-[#8C6239]">Super Admin</p>
+                <p className="text-sm font-medium text-[#111111]">{user?.fullName || 'Admin'}</p>
+                <p className="text-xs uppercase tracking-[0.06em] text-[#1B3B2B]">Super Admin</p>
               </div>
               <LogoutButton label="" />
             </div>
@@ -145,8 +145,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-[#141416]/40" />
-            <div className="relative z-10 w-72 bg-[#141416] text-white p-6 flex flex-col justify-between">
+            <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-[#111111]/40" />
+            <div className="relative z-10 w-72 bg-[#111111] text-white p-6 flex flex-col justify-between">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xl font-semibold">ROSHER ADMIN</span>

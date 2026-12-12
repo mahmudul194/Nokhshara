@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
+import { SafeImage } from '@/components/ui/SafeImage';
 
 export const metadata: Metadata = {
   title: 'About Rosher',
@@ -11,48 +11,70 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <StorefrontShell>
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-16 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[#E7E5DF] pb-12">
-          <div className="lg:col-span-7 space-y-4">
-            <p className="kicker text-[#8C6239]">OUR PHILOSOPHY</p>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#141416] leading-tight">
-              Considered fashion, curated from independent studios.
-            </h1>
-          </div>
-          <div className="lg:col-span-5 text-sm text-[#52525B] leading-relaxed">
-            Rosher connects discerning buyers directly with vetted apparel ateliers. Every garment is produced in measured batches with transparent fabric provenance and fair studio payouts.
-          </div>
-        </div>
+      <div className="container-monolith py-14 lg:py-20 space-y-16">
+        <header className="border-b border-[#D2CFC5] pb-10 space-y-4">
+          <p className="kicker text-[#C84B31]">01 / Manifesto</p>
+          <h1 className="text-hero text-[#111111]">
+            Built for <span className="italic text-[#1B3B2B]">permanence</span>.
+          </h1>
+          <p className="text-editorial-lead max-w-2xl">
+            Rosher unites vetted independent fashion houses across Bangladesh in one transparent, escrow-protected archive.
+          </p>
+        </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { num: '01', title: 'Small-Batch Craft', desc: 'Independent labels producing limited seasonal runs rather than mass overstock.' },
-            { num: '02', title: 'Natural Textiles', desc: 'Organic linen, hand-spun khadi, mulberry silk, and traceable merino wool.' },
-            { num: '03', title: 'Protected Escrow', desc: 'Every payment is held securely until delivery and our 7-day return window clear.' },
-          ].map((item) => (
-            <div key={item.num} className="border border-[#E7E5DF] bg-white p-8 space-y-4">
-              <span className="font-display text-2xl text-[#8C6239]">{item.num}</span>
-              <h2 className="font-display text-xl font-semibold text-[#141416]">{item.title}</h2>
-              <p className="text-sm text-[#52525B] leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="relative aspect-[21/9] w-full overflow-hidden bg-[#141416]">
-          <Image
-            src="/images/lookbook/editorial-wide.webp"
-            alt="Rosher Studio"
-            fill
-            sizes="100vw"
-            className="object-cover opacity-75"
-          />
-          <div className="relative z-10 flex h-full flex-col justify-end p-8 sm:p-12 text-white">
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold">Explore Partner Houses</h2>
-            <div className="mt-4">
-              <Link href="/vendors" className="inline-flex h-10 items-center bg-[#FAF9F6] px-6 text-xs font-medium uppercase tracking-[0.08em] text-[#141416]">
-                View Directory
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 border border-[#D2CFC5] bg-[#FFFFFF] p-6 space-y-4">
+            <p className="kicker text-[#1B3B2B]">Reading Index</p>
+            <nav className="space-y-3 text-[15px] text-[#4A4A48]">
+              <a href="#provenance" className="block hover:text-[#111111]">01. Textile Provenance</a>
+              <a href="#escrow" className="block hover:text-[#111111]">02. Escrow Governance</a>
+              <a href="#studios" className="block hover:text-[#111111]">03. Direct Studio Dispatch</a>
+            </nav>
+            <div className="border-t border-[#D2CFC5] pt-4">
+              <Link
+                href="/vendors"
+                className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px] font-medium"
+              >
+                Explore Verified Ateliers
               </Link>
             </div>
+          </aside>
+
+          <div className="lg:col-span-8 space-y-14">
+            <div className="relative aspect-[16/9] bg-[#EAE8E1] overflow-hidden">
+              <SafeImage
+                src="/images/lookbook/editorial-wide.webp"
+                alt="Rosher Studio"
+                fill
+                priority
+                sizes="(min-width:1024px) 60vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+
+            <article id="provenance" className="space-y-4 border-b border-[#D2CFC5] pb-10">
+              <p className="kicker text-[#C84B31]">01 / Textile Provenance</p>
+              <h2 className="font-display text-4xl text-[#111111]">Small-Batch Natural Fibers</h2>
+              <p className="text-[18px] leading-relaxed text-[#4A4A48]">
+                Every house on Rosher works with breathable linen, hand-loomed khadi, organic poplin, and vegetable-tanned leather—producing measured runs rather than seasonal overstock.
+              </p>
+            </article>
+
+            <article id="escrow" className="space-y-4 border-b border-[#D2CFC5] pb-10">
+              <p className="kicker text-[#C84B31]">02 / Escrow Governance</p>
+              <h2 className="font-display text-4xl text-[#111111]">Protected Client Settlement</h2>
+              <p className="text-[18px] leading-relaxed text-[#4A4A48]">
+                Payments are held in platform escrow until delivery is confirmed and the 7-day return window closes, with 14-day complimentary size exchanges across all participating studios.
+              </p>
+            </article>
+
+            <article id="studios" className="space-y-4">
+              <p className="kicker text-[#C84B31]">03 / Direct Studio Dispatch</p>
+              <h2 className="font-display text-4xl text-[#111111]">From Atelier to Door</h2>
+              <p className="text-[18px] leading-relaxed text-[#4A4A48]">
+                Orders split automatically by studio so each atelier packs and ships its own garments with real-time tracking, printable invoices, and verified sizing charts.
+              </p>
+            </article>
           </div>
         </div>
       </div>

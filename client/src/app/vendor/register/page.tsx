@@ -123,11 +123,11 @@ export default function VendorRegisterPage() {
       imageUrl="/images/auth/vendor-register.webp"
     >
       {step < 4 && (
-        <div className="flex items-center gap-2 border-b border-[#E7E5DF] pb-4">
+        <div className="flex items-center gap-2 border-b border-[#D2CFC5] pb-4">
           {[1, 2, 3].map((s) => (
             <div key={s} className="flex-1 space-y-1">
-              <div className={`h-1 ${step >= s ? 'bg-[#141416]' : 'bg-[#E7E5DF]'}`} />
-              <p className="text-[10px] uppercase tracking-[0.08em] text-[#52525B]">
+              <div className={`h-1 ${step >= s ? 'bg-[#111111]' : 'bg-[#D2CFC5]'}`} />
+              <p className="text-[10px] uppercase tracking-[0.08em] text-[#4A4A48]">
                 0{s} {s === 1 ? 'Owner' : s === 2 ? 'Storefront' : 'KYC & Payout'}
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function VendorRegisterPage() {
       )}
 
       {error && (
-        <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-3 text-xs text-[#9F1239]">
+        <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-3 text-xs text-[#B71C1C]">
           {error}
         </div>
       )}
@@ -184,7 +184,7 @@ export default function VendorRegisterPage() {
               required
             />
             {slugAvailable !== null && (
-              <p className={`mt-1 text-xs ${slugAvailable ? 'text-[#166534]' : 'text-[#9F1239]'}`}>
+              <p className={`mt-1 text-xs ${slugAvailable ? 'text-[#1B5E20]' : 'text-[#B71C1C]'}`}>
                 {slugAvailable ? 'Store URL is available' : 'Store URL is already taken'}
               </p>
             )}
@@ -224,21 +224,21 @@ export default function VendorRegisterPage() {
       {step === 3 && (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <span className="block kicker text-[#52525B]">Trade License / NID (Private Bucket)</span>
-            <label className="flex cursor-pointer items-center justify-between border border-dashed border-[#8C6239] bg-white px-4 py-4 text-xs text-[#52525B] hover:bg-[#F4F3EF]">
+            <span className="block kicker text-[#4A4A48]">Trade License / NID (Private Bucket)</span>
+            <label className="flex cursor-pointer items-center justify-between border border-dashed border-[#1B3B2B] bg-white px-4 py-4 text-xs text-[#4A4A48] hover:bg-[#EAE8E1]">
               <span className="truncate">{kycFileName || 'Upload PDF, JPG, or PNG (max 10MB)'}</span>
-              <Upload className="h-4 w-4 text-[#8C6239]" />
+              <Upload className="h-4 w-4 text-[#1B3B2B]" />
               <input type="file" accept=".pdf,image/*" onChange={handleKycUpload} className="hidden" />
             </label>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block kicker text-[#52525B]">Payout Method</label>
+              <label className="block kicker text-[#4A4A48]">Payout Method</label>
               <select
                 value={payoutMethod}
                 onChange={(e) => setPayoutMethod(e.target.value)}
-                className="h-11 w-full border border-[#E7E5DF] bg-white px-3 text-sm text-[#141416]"
+                className="h-11 w-full border border-[#D2CFC5] bg-white px-3 text-sm text-[#111111]"
               >
                 <option value="bank">Bank Transfer</option>
                 <option value="bkash">bKash Merchant</option>
@@ -253,12 +253,12 @@ export default function VendorRegisterPage() {
             />
           </div>
 
-          <label className="flex items-start gap-2 text-xs text-[#52525B] cursor-pointer">
+          <label className="flex items-start gap-2 text-xs text-[#4A4A48] cursor-pointer">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 accent-[#141416]"
+              className="mt-0.5 accent-[#111111]"
             />
             <span>
               I agree to the 10% standard marketplace commission and 7-day post-delivery escrow settlement window.
@@ -277,24 +277,24 @@ export default function VendorRegisterPage() {
       )}
 
       {step === 4 && (
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-          <CheckCircle2 className="h-7 w-7 text-[#166534]" />
-          <h2 className="font-display text-lg font-semibold text-[#141416]">
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+          <CheckCircle2 className="h-7 w-7 text-[#1B5E20]" />
+          <h2 className="font-display text-lg font-semibold text-[#111111]">
             {storeName} is queued for KYC review
           </h2>
-          <p className="text-sm text-[#52525B] leading-relaxed">
+          <p className="text-sm text-[#4A4A48] leading-relaxed">
             We sent a 6-digit verification code to <strong>{email}</strong>. Once verified and approved by our curation team, your seller dashboard will unlock.
           </p>
           <div className="flex gap-3 pt-2">
             <Link
               href={`/verify-email?target=${encodeURIComponent(email)}`}
-              className="inline-flex h-10 items-center justify-center bg-[#141416] px-5 text-sm font-medium text-white"
+              className="inline-flex h-10 items-center justify-center bg-[#111111] px-5 text-sm font-medium text-white"
             >
               Verify Email OTP
             </Link>
             <Link
               href="/"
-              className="inline-flex h-10 items-center justify-center border border-[#E7E5DF] px-5 text-sm font-medium text-[#141416]"
+              className="inline-flex h-10 items-center justify-center border border-[#D2CFC5] px-5 text-sm font-medium text-[#111111]"
             >
               Return Home
             </Link>

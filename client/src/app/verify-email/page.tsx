@@ -78,24 +78,24 @@ function VerifyEmailInner() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-6 py-12">
-      <div className="w-full max-w-md border border-[#E7E5DF] bg-white p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] px-6 py-12">
+      <div className="w-full max-w-md border border-[#D2CFC5] bg-white p-8 space-y-6">
         <div className="space-y-2 text-center">
-          <p className="kicker text-[#8C6239]">VERIFICATION</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416]">Enter 6-digit code</h1>
-          <p className="text-sm text-[#52525B]">
-            Sent to <span className="font-medium text-[#141416]">{maskTarget(target) || 'your email'}</span>
+          <p className="kicker text-[#1B3B2B]">VERIFICATION</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111]">Enter 6-digit code</h1>
+          <p className="text-sm text-[#4A4A48]">
+            Sent to <span className="font-medium text-[#111111]">{maskTarget(target) || 'your email'}</span>
           </p>
         </div>
 
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#9F1239]">
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#B71C1C]">
             {error}
           </div>
         )}
 
         {success ? (
-          <div className="border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-4 text-center text-sm text-[#166534]">
+          <div className="border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-4 text-center text-sm text-[#1B5E20]">
             Email verified. Redirecting to sign in...
           </div>
         ) : (
@@ -117,7 +117,7 @@ function VerifyEmailInner() {
                       refs.current[i - 1]?.focus();
                     }
                   }}
-                  className="h-12 w-11 border border-[#E7E5DF] text-center font-display text-lg font-semibold text-[#141416] focus:border-[#141416] focus:outline-none tabular-nums"
+                  className="h-12 w-11 border border-[#D2CFC5] text-center font-display text-lg font-semibold text-[#111111] focus:border-[#111111] focus:outline-none tabular-nums"
                 />
               ))}
             </div>
@@ -126,7 +126,7 @@ function VerifyEmailInner() {
               Verify & Continue
             </Button>
 
-            <div className="flex items-center justify-between text-xs text-[#52525B]">
+            <div className="flex items-center justify-between text-xs text-[#4A4A48]">
               <button
                 type="button"
                 disabled={cooldown > 0}
@@ -148,7 +148,7 @@ function VerifyEmailInner() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F5F4F0]" />}>
       <VerifyEmailInner />
     </Suspense>
   );

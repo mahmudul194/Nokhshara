@@ -48,10 +48,10 @@ export default function VendorProductsPage() {
   return (
     <div className="space-y-6">
       {/* S1: Filter Bar + CTA */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E5DF] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2CFC5] pb-4">
         <div>
-          <p className="kicker text-[#8C6239]">CATALOG MANAGEMENT</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">Products</h1>
+          <p className="kicker text-[#1B3B2B]">CATALOG MANAGEMENT</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Products</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -59,12 +59,12 @@ export default function VendorProductsPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search title..."
-            className="h-10 border border-[#E7E5DF] bg-white px-3 text-sm"
+            className="h-10 border border-[#D2CFC5] bg-white px-3 text-sm"
           />
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="h-10 border border-[#E7E5DF] bg-white px-3 text-sm"
+            className="h-10 border border-[#D2CFC5] bg-white px-3 text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="published">Published</option>
@@ -74,7 +74,7 @@ export default function VendorProductsPage() {
           </select>
           <Link
             href="/vendor/products/new"
-            className="inline-flex h-10 items-center bg-[#141416] px-5 text-sm font-medium text-white"
+            className="inline-flex h-10 items-center bg-[#111111] px-5 text-sm font-medium text-white"
           >
             + Add Apparel Product
           </Link>
@@ -82,9 +82,9 @@ export default function VendorProductsPage() {
       </div>
 
       {/* S2: Bulk Action Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#E7E5DF] bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D2CFC5] bg-white px-4 py-3">
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#52525B] tabular-nums">{selected.length} selected</span>
+          <span className="text-[#4A4A48] tabular-nums">{selected.length} selected</span>
           <Button size="sm" variant="outline" onClick={() => handleBulk('publish')} disabled={!selected.length}>
             Publish
           </Button>
@@ -97,7 +97,7 @@ export default function VendorProductsPage() {
         </div>
         <a
           href={`${getApiBase()}/vendor/products/export`}
-          className="text-xs font-medium text-[#141416] underline underline-offset-4"
+          className="text-xs font-medium text-[#111111] underline underline-offset-4"
         >
           Export CSV
         </a>
@@ -114,11 +114,11 @@ export default function VendorProductsPage() {
                   type="checkbox"
                   checked={selected.includes(p.id)}
                   onChange={() => toggleSelect(p.id)}
-                  className="accent-[#141416]"
+                  className="accent-[#111111]"
                 />
               </td>
-              <td className="px-4 py-3 font-medium text-[#141416]">{p.title}</td>
-              <td className="px-4 py-3 text-[#52525B]">{p.category.name}</td>
+              <td className="px-4 py-3 font-medium text-[#111111]">{p.title}</td>
+              <td className="px-4 py-3 text-[#4A4A48]">{p.category.name}</td>
               <td className="px-4 py-3"><Price amount={p.basePrice} /></td>
               <td className="px-4 py-3 tabular-nums">{stockSum}</td>
               <td className="px-4 py-3">

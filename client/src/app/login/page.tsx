@@ -57,7 +57,7 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-3 text-xs text-[#9F1239]">
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-3 text-xs text-[#B71C1C]">
             {error}
           </div>
         )}
@@ -82,16 +82,16 @@ export default function LoginPage() {
         />
 
         <div className="flex items-center justify-between text-xs">
-          <label className="flex items-center gap-2 text-[#52525B] cursor-pointer">
+          <label className="flex items-center gap-2 text-[#4A4A48] cursor-pointer">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="accent-[#141416]"
+              className="accent-[#111111]"
             />
             <span>Remember me for 30 days</span>
           </label>
-          <Link href="/forgot-password" className="text-[#141416] underline underline-offset-4">
+          <Link href="/forgot-password" className="text-[#111111] underline underline-offset-4">
             Forgot Password?
           </Link>
         </div>
@@ -102,28 +102,28 @@ export default function LoginPage() {
 
         <div className="relative py-2">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-[#E7E5DF]" />
+            <span className="w-full border-t border-[#D2CFC5]" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-[#FAF9F6] px-3 kicker text-[#71717A]">OR</span>
+            <span className="bg-[#F5F4F0] px-3 kicker text-[#686865]">OR</span>
           </div>
         </div>
 
         <a
           href={`${getApiBase()}/auth/google`}
-          className="flex h-11 w-full items-center justify-center gap-2 border border-[#E7E5DF] bg-white text-sm font-medium text-[#141416] hover:border-[#141416] transition-colors"
+          className="flex h-11 w-full items-center justify-center gap-2 border border-[#D2CFC5] bg-white text-sm font-medium text-[#111111] hover:border-[#111111] transition-colors"
         >
           Continue with Google
         </a>
 
-        <div className="pt-2 border-t border-[#E7E5DF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#52525B]">
+        <div className="pt-2 border-t border-[#D2CFC5] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#4A4A48]">
           <span>
             New to Rosher?{' '}
-            <Link href="/register" className="font-medium text-[#141416] underline underline-offset-4">
+            <Link href="/register" className="font-medium text-[#111111] underline underline-offset-4">
               Create Account
             </Link>
           </span>
-          <Link href="/vendor/register" className="font-medium text-[#8C6239] underline underline-offset-4">
+          <Link href="/vendor/register" className="font-medium text-[#1B3B2B] underline underline-offset-4">
             Apply as a Vendor
           </Link>
         </div>

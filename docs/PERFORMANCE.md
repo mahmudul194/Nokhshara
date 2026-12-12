@@ -50,3 +50,24 @@ Measured on production build (`NEXT_DIST_DIR=.next-after npm run build` + `npx n
 - Storefront First Load JS reduced by `24–26 kB` per route; Admin & Vendor dashboard bundles reduced by `39 kB` (`159 kB` -> `120 kB`).
 - Note on `/product/[slug]` SEO `91`: Lighthouse flagged `meta-description` because Next.js 15 streams dynamic `generateMetadata` on `ƒ /product/[slug]` when awaiting the live API response (`generateMetadata` returns a description, which is hydrated after shell).
 
+## 3. Design V4 ("Botanical Monolith" Rebuild)
+
+Measured on production build (`NEXT_DIST_DIR=.next-v4 npm run build` + `npx next start -p 3006`, headless Microsoft Edge).
+
+| Route | Preset | Performance | SEO | LCP | CLS | TBT | First Load JS |
+|---|---|---|---|---|---|---|---|
+| `/` (Home) | Mobile | 94 | 100 | 2.3 s | 0 | 240 ms | 144 kB |
+| `/` (Home) | Desktop | 100 | 100 | 0.3 s | 0.001 | 0 ms | 144 kB |
+| `/shop` | Mobile | 99 | 100 | 1.2 s | 0 | 140 ms | 144 kB |
+| `/shop` | Desktop | 100 | 100 | 0.5 s | 0.001 | 0 ms | 144 kB |
+| `/product/[slug]` | Mobile | 99 | 91 | 1.4 s | 0.034 | 100 ms | 145 kB |
+| `/product/[slug]` | Desktop | 100 | 91 | 0.4 s | 0.001 | 0 ms | 145 kB |
+| `/cart` | Mobile | 100 | 100 | 0.8 s | 0 | 40 ms | 142 kB |
+| `/cart` | Desktop | 100 | 100 | 0.2 s | 0.001 | 0 ms | 142 kB |
+| `/login` | Mobile | 100 | 100 | 0.8 s | 0 | 30 ms | 117 kB |
+| `/login` | Desktop | 100 | 100 | 0.3 s | 0 | 0 ms | 117 kB |
+| `/dev/type` | Build | — | — | — | — | — | 106 kB |
+| `/admin/dashboard` | Build | — | — | — | — | — | 120 kB |
+| `/vendor/dashboard` | Build | — | — | — | — | — | 120 kB |
+
+

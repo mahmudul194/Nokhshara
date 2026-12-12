@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
-import { useAuthStore } from '@/stores/authStore';
+import { CustomCursor } from '@/components/ui/CustomCursor';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -12,37 +12,29 @@ export function AppProviders({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60 * 1000,
+            staleTime: 30_000,
+            refetchOnWindowFocus: false,
             retry: 1,
           },
         },
       }),
   );
 
-  const fetchMe = useAuthStore((s) => s.fetchMe);
-
   useEffect(() => {
-    void fetchMe();
-  }, [fetchMe]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouch =
-      window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-    if (prefersReduced || isTouch) return;
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isTouch || reduced) return;
 
     const lenis = new Lenis({
-      duration: 0.95,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 1.05,
       smoothWheel: true,
     });
 
     let rafId = 0;
-    const raf = (time: number) => {
+    function raf(time: number) {
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
-    };
+    }
     rafId = requestAnimationFrame(raf);
 
     return () => {
@@ -54,7 +46,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <MotionConfig reducedMotion="user">
+          {children}
+          <CustomCursor />
+        </MotionConfig>
       </LazyMotion>
     </QueryClientProvider>
   );

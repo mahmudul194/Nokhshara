@@ -49,10 +49,10 @@ export default function CustomerWishlistPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E5DF] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2CFC5] pb-4">
         <div>
-          <p className="kicker text-[#8C6239]">SAVED WARDROBE</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">
+          <p className="kicker text-[#1B3B2B]">SAVED WARDROBE</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">
             Wishlist ({items.length})
           </h1>
         </div>
@@ -62,24 +62,24 @@ export default function CustomerWishlistPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-[#71717A]">Loading wishlist...</p>
+        <p className="text-sm text-[#686865]">Loading wishlist...</p>
       ) : items.length === 0 ? (
-        <div className="border border-[#E7E5DF] bg-white p-12 text-center space-y-4">
-          <p className="text-sm text-[#52525B]">Your saved wishlist is empty.</p>
-          <Link href="/shop" className="inline-flex h-10 items-center bg-[#141416] px-6 text-sm text-white">
+        <div className="border border-[#D2CFC5] bg-white p-12 text-center space-y-4">
+          <p className="text-sm text-[#4A4A48]">Your saved wishlist is empty.</p>
+          <Link href="/shop" className="inline-flex h-10 items-center bg-[#111111] px-6 text-sm text-white">
             Explore Collection
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map(({ id, product }) => (
-            <div key={id} className="border border-[#E7E5DF] bg-white p-4 space-y-3">
-              <div className="relative aspect-[3/4] bg-[#F4F3EF]">
+            <div key={id} className="border border-[#D2CFC5] bg-white p-4 space-y-3">
+              <div className="relative aspect-[3/4] bg-[#EAE8E1]">
                 {product.images[0] && (
                   <Image src={product.images[0].url} alt={product.title} fill sizes="300px" className="object-cover" />
                 )}
               </div>
-              <p className="text-sm font-medium text-[#141416] truncate">{product.title}</p>
+              <p className="text-sm font-medium text-[#111111] truncate">{product.title}</p>
               <Price amount={product.basePrice} className="text-sm" />
               <Button onClick={() => handleMoveToCart(product)} className="w-full" size="sm">
                 Move to Cart

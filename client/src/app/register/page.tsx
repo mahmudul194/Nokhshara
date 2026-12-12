@@ -67,7 +67,7 @@ export default function RegisterPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-3 text-xs text-[#9F1239]">
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-3 text-xs text-[#B71C1C]">
             {error}
           </div>
         )}
@@ -115,14 +115,14 @@ export default function RegisterPage() {
                     className={`h-1 flex-1 ${
                       strength.score >= idx
                         ? strength.score >= 3
-                          ? 'bg-[#166534]'
-                          : 'bg-[#8C6239]'
-                        : 'bg-[#E7E5DF]'
+                          ? 'bg-[#1B5E20]'
+                          : 'bg-[#1B3B2B]'
+                        : 'bg-[#D2CFC5]'
                     }`}
                   />
                 ))}
               </div>
-              <span className="text-[11px] text-[#52525B]">{strength.label}</span>
+              <span className="text-[11px] text-[#4A4A48]">{strength.label}</span>
             </div>
           )}
         </div>
@@ -136,13 +136,13 @@ export default function RegisterPage() {
           required
         />
 
-        <div className="space-y-2 text-xs text-[#52525B]">
+        <div className="space-y-2 text-xs text-[#4A4A48]">
           <label className="flex items-start gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={marketingOptIn}
               onChange={(e) => setMarketingOptIn(e.target.checked)}
-              className="mt-0.5 accent-[#141416]"
+              className="mt-0.5 accent-[#111111]"
             />
             <span>Receive editorial lookbooks and early access to seasonal drops.</span>
           </label>
@@ -151,16 +151,16 @@ export default function RegisterPage() {
               type="checkbox"
               checked={acceptTerms}
               onChange={(e) => setAcceptTerms(e.target.checked)}
-              className="mt-0.5 accent-[#141416]"
+              className="mt-0.5 accent-[#111111]"
               required
             />
             <span>
               I agree to the{' '}
-              <Link href="/policies/terms" className="text-[#141416] underline">
+              <Link href="/policies/terms" className="text-[#111111] underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link href="/policies/privacy" className="text-[#141416] underline">
+              <Link href="/policies/privacy" className="text-[#111111] underline">
                 Privacy Policy
               </Link>
               .
@@ -174,14 +174,14 @@ export default function RegisterPage() {
 
         <a
           href={`${getApiBase()}/auth/google`}
-          className="flex h-11 w-full items-center justify-center border border-[#E7E5DF] bg-white text-sm font-medium text-[#141416] hover:border-[#141416] transition-colors"
+          className="flex h-11 w-full items-center justify-center border border-[#D2CFC5] bg-white text-sm font-medium text-[#111111] hover:border-[#111111] transition-colors"
         >
           Sign up with Google
         </a>
 
-        <p className="text-center text-xs text-[#52525B]">
+        <p className="text-center text-xs text-[#4A4A48]">
           Already have an account?{' '}
-          <Link href="/login" className="font-medium text-[#141416] underline underline-offset-4">
+          <Link href="/login" className="font-medium text-[#111111] underline underline-offset-4">
             Sign In
           </Link>
         </p>

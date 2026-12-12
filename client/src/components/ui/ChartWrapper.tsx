@@ -1,6 +1,6 @@
 'use client';
 
-export interface ChartPoint {
+export interface ChartDatum {
   label: string;
   value: number;
   secondaryValue?: number;
@@ -9,48 +9,61 @@ export interface ChartPoint {
 export function ChartWrapper({
   title,
   data,
-  height = 220,
-  valuePrefix = '৳',
+  valuePrefix = 'BDT ',
 }: {
-  title?: string;
-  data: ChartPoint[];
-  height?: number;
+  title: string;
+  data: ChartDatum[];
   valuePrefix?: string;
+  height?: number;
+  type?: 'bar' | 'line';
+  primaryColor?: string;
+  secondaryColor?: string;
 }) {
-  const maxVal = Math.max(1, ...data.map((d) => Math.max(d.value, d.secondaryValue || 0)));
+  const max = Math.max(...data.map((d) => Math.max(d.value, d.secondaryValue || 0)), 1);
 
   return (
-    <div className="border border-[#E7E5DF] bg-white p-6">
-      {title && <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#52525B] mb-5">{title}</h3>}
-      {data.length === 0 ? (
-        <div style={{ height }} className="flex items-center justify-center text-sm text-[#71717A]">
-          No data available
+    <div className="border border-[#D2CFC5] bg-[#FFFFFF] p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="kicker text-[#4A4A48]">{title}</p>
+        <div className="flex items-center gap-4 text-[13px] text-[#4A4A48]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-2.5 bg-[#1B3B2B]" /> Primary
+          </span>
+          {data.some((d) => typeof d.secondaryValue === 'number') && (
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2.5 w-2.5 bg-[#C84B31]" /> Secondary
+            </span>
+          )}
         </div>
+      </div>
+
+      {data.length === 0 ? (
+        <p className="py-12 text-center text-[15px] text-[#4A4A48]">No chart data available.</p>
       ) : (
-        <div style={{ height }} className="flex items-end gap-3 pt-4">
-          {data.map((point) => {
-            const pct = Math.max(5, Math.round((point.value / maxVal) * 100));
-            const secPct =
-              point.secondaryValue !== undefined
-                ? Math.max(4, Math.round((point.secondaryValue / maxVal) * 100))
+        <div className="grid grid-cols-1 sm:grid-flow-col sm:auto-cols-fr gap-4 items-end min-h-[220px] pt-4">
+          {data.map((item) => {
+            const h1 = Math.max(8, Math.round((item.value / max) * 180));
+            const h2 =
+              typeof item.secondaryValue === 'number'
+                ? Math.max(6, Math.round((item.secondaryValue / max) * 180))
                 : null;
             return (
-              <div key={point.label} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                <div className="w-full flex items-end justify-center gap-1 h-full">
+              <div key={item.label} className="flex flex-col items-center gap-2">
+                <div className="flex items-end gap-1.5 h-[184px]">
                   <div
-                    style={{ height: `${pct}%` }}
-                    title={`${point.label}: ${valuePrefix}${point.value.toLocaleString()}`}
-                    className="w-full max-w-[26px] bg-[#141416] group-hover:bg-[#8C6239] transition-colors duration-200"
+                    title={`${item.label}: ${valuePrefix}${item.value.toLocaleString()}`}
+                    style={{ height: `${h1}px` }}
+                    className="w-7 bg-[#1B3B2B] transition-all duration-300"
                   />
-                  {secPct !== null && (
+                  {h2 !== null && (
                     <div
-                      style={{ height: `${secPct}%` }}
-                      title={`${point.label} (Secondary): ${valuePrefix}${point.secondaryValue?.toLocaleString()}`}
-                      className="w-full max-w-[16px] bg-[#D6C3A5]"
+                      title={`${item.label} secondary: ${valuePrefix}${item.secondaryValue?.toLocaleString()}`}
+                      style={{ height: `${h2}px` }}
+                      className="w-4 bg-[#C84B31] transition-all duration-300"
                     />
                   )}
                 </div>
-                <span className="text-[13px] text-[#71717A] truncate max-w-full">{point.label}</span>
+                <span className="text-[13px] text-[#4A4A48] tabular-nums">{item.label}</span>
               </div>
             );
           })}

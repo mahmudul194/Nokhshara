@@ -66,10 +66,10 @@ export default function VendorPayoutsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E5DF] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2CFC5] pb-4">
         <div>
-          <p className="kicker text-[#8C6239]">FINANCE &amp; ESCROW</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">Earnings &amp; Payouts</h1>
+          <p className="kicker text-[#1B3B2B]">FINANCE &amp; ESCROW</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Earnings &amp; Payouts</h1>
         </div>
         <div className="flex items-center gap-3">
           <a href={`${getApiBase()}/vendor/payouts/export`} className="text-xs underline underline-offset-4">
@@ -81,30 +81,30 @@ export default function VendorPayoutsPage() {
 
       {/* S1: 3 Balance Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-1">
-          <p className="kicker text-[#166534]">Available for Payout</p>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
+          <p className="kicker text-[#1B5E20]">Available for Payout</p>
           <Price amount={data?.balances.availableForPayout ?? 0} className="font-display text-2xl font-semibold" />
         </div>
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-1">
-          <p className="kicker text-[#92400E]">Pending Escrow (7-Day Hold)</p>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
+          <p className="kicker text-[#8D4E00]">Pending Escrow (7-Day Hold)</p>
           <Price amount={data?.balances.pendingEscrow ?? 0} className="font-display text-2xl font-semibold" />
         </div>
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-1">
-          <p className="kicker text-[#71717A]">Total Withdrawn</p>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
+          <p className="kicker text-[#686865]">Total Withdrawn</p>
           <Price amount={data?.balances.totalWithdrawn ?? 0} className="font-display text-2xl font-semibold" />
         </div>
       </div>
 
       {/* S3: Commission Ledger */}
       <div className="space-y-3">
-        <h2 className="kicker text-[#52525B]">Commission Ledger</h2>
+        <h2 className="kicker text-[#4A4A48]">Commission Ledger</h2>
         <DataTable headers={['Order', 'Method', 'Gross', 'Platform Comm.', 'Net Credit', 'Escrow']}>
           {(data?.ledger || []).map((row) => (
             <tr key={row.id}>
               <td className="px-4 py-3 font-medium">{row.order.orderNumber}</td>
               <td className="px-4 py-3 uppercase text-xs">{row.order.paymentMethod}</td>
               <td className="px-4 py-3"><Price amount={row.subTotal} /></td>
-              <td className="px-4 py-3 text-[#9F1239]"><Price amount={row.commissionAmount} /></td>
+              <td className="px-4 py-3 text-[#B71C1C]"><Price amount={row.commissionAmount} /></td>
               <td className="px-4 py-3 font-medium"><Price amount={row.vendorNet} /></td>
               <td className="px-4 py-3">
                 <Badge tone={row.escrowStatus === 'released' ? 'sage' : 'amber'}>{row.escrowStatus}</Badge>
@@ -116,7 +116,7 @@ export default function VendorPayoutsPage() {
 
       {/* Payout History */}
       <div className="space-y-3">
-        <h2 className="kicker text-[#52525B]">Payout History</h2>
+        <h2 className="kicker text-[#4A4A48]">Payout History</h2>
         <DataTable headers={['Date', 'Method', 'Target', 'Amount', 'Status', 'Ref']}>
           {(data?.payouts || []).map((p) => (
             <tr key={p.id}>
@@ -137,11 +137,11 @@ export default function VendorPayoutsPage() {
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Request Payout Withdrawal">
         <form onSubmit={handleRequest} className="space-y-4">
-          {error && <div className="border border-[#9F1239] bg-[#FFF1F2] p-3 text-xs text-[#9F1239]">{error}</div>}
+          {error && <div className="border border-[#B71C1C] bg-[#FFF1F2] p-3 text-xs text-[#B71C1C]">{error}</div>}
           <Input label="Amount (BDT)" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} required />
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">Payout Target</label>
-            <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 w-full border border-[#E7E5DF] px-3 text-sm">
+            <label className="kicker text-[#4A4A48]">Payout Target</label>
+            <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 w-full border border-[#D2CFC5] px-3 text-sm">
               <option value="bank">Bank Transfer</option>
               <option value="bkash">bKash Merchant</option>
               <option value="nagad">Nagad Merchant</option>

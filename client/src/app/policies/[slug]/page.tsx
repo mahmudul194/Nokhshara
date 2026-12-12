@@ -65,15 +65,15 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
   return (
     <StorefrontShell>
       <div className="mx-auto max-w-3xl px-4 sm:px-8 py-14 space-y-8">
-        <div className="space-y-2 border-b border-[#E7E5DF] pb-6">
-          <p className="kicker text-[#8C6239]">{policy.kicker}</p>
-          <h1 className="font-display text-3xl font-semibold text-[#141416]">{policy.title}</h1>
+        <div className="space-y-2 border-b border-[#D2CFC5] pb-6">
+          <p className="kicker text-[#1B3B2B]">{policy.kicker}</p>
+          <h1 className="font-display text-3xl font-semibold text-[#111111]">{policy.title}</h1>
         </div>
         <div className="space-y-6">
           {policy.sections.map((sec) => (
-            <div key={sec.heading} className="border border-[#E7E5DF] bg-white p-6 space-y-2">
-              <h2 className="font-display text-lg font-semibold text-[#141416]">{sec.heading}</h2>
-              <p className="text-sm text-[#52525B] leading-relaxed">{sec.body}</p>
+            <div key={sec.heading} className="border border-[#D2CFC5] bg-white p-6 space-y-2">
+              <h2 className="font-display text-lg font-semibold text-[#111111]">{sec.heading}</h2>
+              <p className="text-sm text-[#4A4A48] leading-relaxed">{sec.body}</p>
             </div>
           ))}
         </div>

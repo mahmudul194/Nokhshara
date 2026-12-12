@@ -23,14 +23,14 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col lg:flex-row">
-      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#E7E5DF] bg-white p-6">
+    <div className="min-h-screen bg-[#F5F4F0] flex flex-col lg:flex-row">
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#D2CFC5] bg-white p-6">
         <div className="space-y-8">
           <div>
-            <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-[#141416]">
+            <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-[#111111]">
               ROSHER
             </Link>
-            <p className="kicker text-[#8C6239] mt-1">Seller Portal</p>
+            <p className="kicker text-[#1B3B2B] mt-1">Seller Portal</p>
           </div>
           <nav className="space-y-1.5">
             {NAV.map((item) => {
@@ -42,8 +42,8 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={`flex min-h-[48px] items-center gap-3.5 px-4 text-base transition-colors ${
                     active
-                      ? 'bg-[#141416] text-white font-medium'
-                      : 'text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#141416]'
+                      ? 'bg-[#111111] text-white font-medium'
+                      : 'text-[#4A4A48] hover:bg-[#EAE8E1] hover:text-[#111111]'
                   }`}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
@@ -54,8 +54,8 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
           </nav>
         </div>
 
-        <div className="border-t border-[#E7E5DF] pt-4 space-y-3">
-          <Link href="/" className="block text-[15px] text-[#52525B] hover:text-[#141416]">
+        <div className="border-t border-[#D2CFC5] pt-4 space-y-3">
+          <Link href="/" className="block text-[15px] text-[#4A4A48] hover:text-[#111111]">
             View Public Storefront
           </Link>
           <LogoutButton className="text-[15px]" />
@@ -64,19 +64,19 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
 
       <div className="flex-1 min-w-0">
         {/* Mobile top nav */}
-        <div className="flex lg:hidden items-center justify-between border-b border-[#E7E5DF] bg-white px-4 py-3">
+        <div className="flex lg:hidden items-center justify-between border-b border-[#D2CFC5] bg-white px-4 py-3">
           <Link href="/" className="font-display text-lg font-semibold">ROSHER SELLER</Link>
           <LogoutButton label="Exit" />
         </div>
-        <div className="flex lg:hidden gap-2 overflow-x-auto scrollbar-minimal border-b border-[#E7E5DF] bg-white px-4 py-2">
+        <div className="flex lg:hidden gap-2 overflow-x-auto scrollbar-minimal border-b border-[#D2CFC5] bg-white px-4 py-2">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={`px-3 py-1 text-xs whitespace-nowrap border ${
                 pathname.startsWith(item.href)
-                  ? 'border-[#141416] bg-[#141416] text-white'
-                  : 'border-[#E7E5DF] text-[#52525B]'
+                  ? 'border-[#111111] bg-[#111111] text-white'
+                  : 'border-[#D2CFC5] text-[#4A4A48]'
               }`}
             >
               {item.label}

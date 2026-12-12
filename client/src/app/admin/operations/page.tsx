@@ -124,9 +124,9 @@ export default function AdminOperationsPage() {
 
   return (
     <div className="space-y-12">
-      <div className="border-b border-[#E7E5DF] pb-5">
-        <p className="kicker text-[#8C6239]">OPERATIONS &amp; SECURITY</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416] mt-1">
+      <div className="border-b border-[#D2CFC5] pb-5">
+        <p className="kicker text-[#1B3B2B]">OPERATIONS &amp; SECURITY</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
           Global Orders, Gateways &amp; Audit
         </h1>
       </div>
@@ -134,7 +134,7 @@ export default function AdminOperationsPage() {
       {/* S1: Master Order Inspector */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="kicker text-[#52525B]">01 / Cross-Vendor Master Order Inspector</h2>
+          <h2 className="kicker text-[#4A4A48]">01 / Cross-Vendor Master Order Inspector</h2>
           <div className="flex flex-wrap gap-3">
             <input
               type="text"
@@ -144,7 +144,7 @@ export default function AdminOperationsPage() {
                 setPage(1);
               }}
               placeholder="Search order #..."
-              className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-[15px]"
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
             />
             <select
               value={orderStatus}
@@ -152,7 +152,7 @@ export default function AdminOperationsPage() {
                 setOrderStatus(e.target.value);
                 setPage(1);
               }}
-              className="min-h-[44px] border border-[#E7E5DF] bg-white px-3 text-[15px]"
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
             >
               <option value="all">All Fulfillment</option>
               <option value="placed">Placed</option>
@@ -175,11 +175,11 @@ export default function AdminOperationsPage() {
                 <div className="space-y-2">
                   {o.subOrders.map((s) => (
                     <div key={s.id} className="flex items-center gap-2 text-sm">
-                      <span className="text-[#52525B]">{s.vendor.storeName}:</span>
+                      <span className="text-[#4A4A48]">{s.vendor.storeName}:</span>
                       <select
                         value={s.fulfillmentStatus}
                         onChange={(e) => interveneSubOrder(s.id, e.target.value)}
-                        className="min-h-[40px] border border-[#E7E5DF] bg-white px-2 text-sm"
+                        className="min-h-[40px] border border-[#D2CFC5] bg-white px-2 text-sm"
                       >
                         {['placed', 'confirmed', 'packing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
                           <option key={st} value={st}>{st}</option>
@@ -212,14 +212,14 @@ export default function AdminOperationsPage() {
 
       {/* S2: Return / Refund Dispute Resolution */}
       <section className="space-y-4">
-        <h2 className="kicker text-[#52525B]">02 / Return &amp; Dispute Resolution Panel</h2>
+        <h2 className="kicker text-[#4A4A48]">02 / Return &amp; Dispute Resolution Panel</h2>
         <DataTable headers={['Buyer', 'Vendor', 'Item', 'Reason', 'Status', 'Resolution']}>
           {(data?.returns || []).map((r) => (
             <tr key={r.id}>
               <td>{r.user.fullName}</td>
               <td>{r.subOrder.vendor.storeName}</td>
               <td className="font-medium">{r.orderItem.titleSnapshot}</td>
-              <td className="text-[#52525B]">{r.reason}</td>
+              <td className="text-[#4A4A48]">{r.reason}</td>
               <td><Badge tone="amber">{r.status}</Badge></td>
               <td>
                 <div className="flex gap-2">
@@ -237,8 +237,8 @@ export default function AdminOperationsPage() {
       </section>
 
       {/* S3: Gateway Toggles & VAT / COD Limits */}
-      <section className="border border-[#E7E5DF] bg-white p-6 space-y-6">
-        <h2 className="kicker text-[#52525B]">03 / Payment Gateways, COD Cap &amp; VAT</h2>
+      <section className="border border-[#D2CFC5] bg-white p-6 space-y-6">
+        <h2 className="kicker text-[#4A4A48]">03 / Payment Gateways, COD Cap &amp; VAT</h2>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           {['stripe', 'sslcommerz', 'bkash', 'nagad', 'paypal'].map((gw) => {
             const enabled = gatewaysSetting[gw] !== false;
@@ -247,7 +247,7 @@ export default function AdminOperationsPage() {
                 key={gw}
                 type="button"
                 onClick={() => toggleGateway(gw)}
-                className={`min-h-[68px] border p-4 text-left ${enabled ? 'border-[#166534] bg-[#F0FDF4]' : 'border-[#E7E5DF] bg-[#FAF9F6]'}`}
+                className={`min-h-[68px] border p-4 text-left ${enabled ? 'border-[#1B5E20] bg-[#F0FDF4]' : 'border-[#D2CFC5] bg-[#F5F4F0]'}`}
               >
                 <p className="text-sm font-semibold uppercase">{gw}</p>
                 <p className="text-sm mt-1">{enabled ? 'Active' : 'Disabled'}</p>
@@ -256,25 +256,25 @@ export default function AdminOperationsPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end border-t border-[#E7E5DF] pt-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end border-t border-[#D2CFC5] pt-5">
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">COD Max Order Cap (BDT)</label>
+            <label className="kicker text-[#4A4A48]">COD Max Order Cap (BDT)</label>
             <input
               type="number"
               placeholder={String((gatewaysSetting.cod as Record<string, unknown>)?.maxOrderCap ?? 15000)}
               value={codCapInput}
               onChange={(e) => setCodCapInput(e.target.value)}
-              className="min-h-[48px] w-full border border-[#E7E5DF] px-4 text-base"
+              className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">Platform VAT %</label>
+            <label className="kicker text-[#4A4A48]">Platform VAT %</label>
             <input
               type="number"
               placeholder={String(commerceSetting.vatPct ?? 0)}
               value={vatInput}
               onChange={(e) => setVatInput(e.target.value)}
-              className="min-h-[48px] w-full border border-[#E7E5DF] px-4 text-base"
+              className="min-h-[48px] w-full border border-[#D2CFC5] px-4 text-base"
             />
           </div>
           <Button onClick={saveCommerceConfig}>Save Tax &amp; COD Rules</Button>
@@ -284,22 +284,22 @@ export default function AdminOperationsPage() {
       {/* S4: Immutable Admin Audit Log */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="kicker text-[#52525B]">04 / Immutable Admin Audit Log</h2>
+          <h2 className="kicker text-[#4A4A48]">04 / Immutable Admin Audit Log</h2>
           <input
             type="text"
             value={auditAction}
             onChange={(e) => setAuditAction(e.target.value)}
             placeholder="Filter by action..."
-            className="min-h-[44px] border border-[#E7E5DF] bg-white px-4 text-[15px]"
+            className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
           />
         </div>
         <DataTable headers={['Timestamp', 'Actor', 'Action', 'Entity']}>
           {(data?.auditLogs || []).map((log) => (
             <tr key={log.id}>
-              <td className="text-[#71717A]">{new Date(log.createdAt).toLocaleString()}</td>
+              <td className="text-[#686865]">{new Date(log.createdAt).toLocaleString()}</td>
               <td>{log.actor.email}</td>
               <td className="font-medium">{log.action}</td>
-              <td className="text-[#52525B]">{log.entityType}</td>
+              <td className="text-[#4A4A48]">{log.entityType}</td>
             </tr>
           ))}
         </DataTable>

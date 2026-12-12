@@ -32,6 +32,7 @@ export interface ProductVariant {
   colorHex: string;
   sizeLabel: string;
   price: string;
+  priceOverride?: string | null;
   salePrice: string | null;
   stockQty: number;
   reservedQty: number;
@@ -41,6 +42,7 @@ export interface ProductImage {
   id: string;
   colorName: string | null;
   url: string;
+  altText?: string | null;
   sortOrder: number;
 }
 
@@ -49,10 +51,12 @@ export interface ProductSummary {
   title: string;
   slug: string;
   basePrice: string;
+  compareAtPrice?: string | null;
   gender: string;
   fabricSpec?: string | null;
   fitType: string;
   ratingAvg: string;
+  ratingCount?: number;
   reviewCount: number;
   isFeatured: boolean;
   vendor: {

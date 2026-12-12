@@ -3,28 +3,26 @@
 import { useEffect, type ReactNode } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
-import { drawerTransition } from '@/lib/motion';
-
-interface ModalProps {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-  children: ReactNode;
-  maxWidthClass?: string;
-}
 
 export function Modal({
   open,
   onClose,
   title,
+  maxWidth = 'max-w-2xl',
   children,
-  maxWidthClass = 'max-w-lg',
-}: ModalProps) {
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  maxWidth?: string;
+  children: ReactNode;
+}) {
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (open) window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
@@ -36,29 +34,29 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#141416]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#161A18]/50"
           />
           <m.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={drawerTransition}
-            className={`relative z-10 w-full ${maxWidthClass} max-h-[90vh] flex flex-col bg-white border border-[#E7E5DF]`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto bg-[#F5F4F0] text-[#111111] border border-[#D2CFC5]`}
           >
-            <div className="flex items-center justify-between border-b border-[#E7E5DF] px-6 py-5">
-              {title ? <h3 className="text-lg font-semibold text-[#141416]">{title}</h3> : <span />}
+            <div className="flex items-center justify-between border-b border-[#D2CFC5] px-6 py-5">
+              <h2 className="font-display text-2xl sm:text-3xl text-[#111111]">{title}</h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#52525B] hover:text-[#141416]"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#111111] hover:text-[#C84B31] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="overflow-y-auto scrollbar-minimal p-6">{children}</div>
+            <div className="p-6">{children}</div>
           </m.div>
         </div>
       )}

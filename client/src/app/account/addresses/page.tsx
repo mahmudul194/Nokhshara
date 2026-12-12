@@ -54,32 +54,32 @@ export default function CustomerAddressesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-4">
+      <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-4">
         <div>
-          <p className="kicker text-[#8C6239]">DELIVERY LOCATIONS</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">Address Book</h1>
+          <p className="kicker text-[#1B3B2B]">DELIVERY LOCATIONS</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Address Book</h1>
         </div>
         <Button onClick={() => setModalOpen(true)}>+ Add New Address</Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {addresses.map((addr) => (
-          <div key={addr.id} className="border border-[#E7E5DF] bg-white p-6 space-y-3">
+          <div key={addr.id} className="border border-[#D2CFC5] bg-white p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="kicker text-[#8C6239]">{addr.label}</span>
+              <span className="kicker text-[#1B3B2B]">{addr.label}</span>
               {addr.isDefault && <Badge tone="bronze">Default Shipping</Badge>}
             </div>
-            <div className="text-sm text-[#52525B] space-y-0.5">
-              <p className="font-medium text-[#141416]">{addr.recipient}</p>
+            <div className="text-sm text-[#4A4A48] space-y-0.5">
+              <p className="font-medium text-[#111111]">{addr.recipient}</p>
               <p>{addr.phone}</p>
               <p>{addr.street}</p>
               <p>{addr.area}, {addr.city} {addr.postal}</p>
             </div>
-            <div className="pt-2 border-t border-[#E7E5DF]">
+            <div className="pt-2 border-t border-[#D2CFC5]">
               <button
                 type="button"
                 onClick={() => handleDelete(addr.id)}
-                className="text-xs text-[#9F1239] underline underline-offset-4"
+                className="text-xs text-[#B71C1C] underline underline-offset-4"
               >
                 Delete
               </button>
@@ -101,7 +101,7 @@ export default function CustomerAddressesPage() {
             <Input label="Postal" value={postal} onChange={(e) => setPostal(e.target.value)} required />
           </div>
           <Input label="Street Address" value={street} onChange={(e) => setStreet(e.target.value)} required />
-          <label className="flex items-center gap-2 text-xs text-[#52525B]">
+          <label className="flex items-center gap-2 text-xs text-[#4A4A48]">
             <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
             <span>Set as default shipping address</span>
           </label>

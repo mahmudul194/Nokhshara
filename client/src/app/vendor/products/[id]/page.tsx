@@ -14,7 +14,7 @@ export default function EditVendorProductPage({ params }: { params: Promise<{ id
 
   const target = products.find((p) => p.id === id);
   if (isLoading || !target) {
-    return <div className="py-12 text-sm text-[#71717A]">Loading product matrix...</div>;
+    return <div className="py-12 text-sm text-[#686865]">Loading product matrix...</div>;
   }
 
   return <VariantMatrixBuilder initialProduct={target as never} />;

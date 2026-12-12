@@ -1,134 +1,91 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
-import { Badge } from '@/components/ui/Badge';
 
-interface VendorCardItem {
+interface VendorDirectoryItem {
   id: string;
   storeName: string;
   slug: string;
   city?: string | null;
   niche?: string | null;
-  ratingAvg: string;
+  bio?: string | null;
   logoUrl?: string | null;
   bannerUrl?: string | null;
-  _count: { products: number; followers: number };
+  ratingAvg: string;
+  _count?: { products: number; followers: number };
 }
 
-export function VendorsDirectoryClient({ vendors }: { vendors: VendorCardItem[] }) {
-  const [search, setSearch] = useState('');
-  const [niche, setNiche] = useState('');
-
-  const niches = useMemo(
-    () => Array.from(new Set(vendors.map((v) => v.niche).filter(Boolean))) as string[],
-    [vendors],
-  );
-
-  const filtered = vendors.filter((v) => {
-    const matchQ =
-      !search ||
-      v.storeName.toLowerCase().includes(search.toLowerCase()) ||
-      (v.city || '').toLowerCase().includes(search.toLowerCase());
-    const matchNiche = !niche || v.niche === niche;
-    return matchQ && matchNiche;
-  });
+export function VendorsDirectoryClient({ vendors }: { vendors: VendorDirectoryItem[] }) {
+  const [cityFilter, setCityFilter] = useState('All');
+  const cities = ['All', ...Array.from(new Set(vendors.map((v) => v.city || 'Dhaka')))];
+  const filtered = cityFilter === 'All' ? vendors : vendors.filter((v) => (v.city || 'Dhaka') === cityFilter);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 space-y-12">
-      {/* S1: Header + Search & Specialty Filter */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E7E5DF] pb-8">
-        <div className="space-y-2">
-          <p className="kicker text-[#8C6239]">PARTNER DIRECTORY</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416]">
-            Independent Fashion Houses
-          </h1>
-          <p className="text-sm text-[#52525B] max-w-xl">
-            Every atelier on Rosher is vetted for textile provenance, ethical production, and consistent sizing.
-          </p>
+    <div className="container-monolith py-14 lg:py-20 space-y-12">
+      <div className="border-b border-[#D2CFC5] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <p className="kicker text-[#C84B31]">Verified Houses</p>
+          <h1 className="text-page-title mt-2">Atelier Directory</h1>
         </div>
-
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search brand or city..."
-            className="h-10 border border-[#E7E5DF] bg-white px-3.5 text-sm focus:border-[#141416] focus:outline-none"
-          />
-          <select
-            value={niche}
-            onChange={(e) => setNiche(e.target.value)}
-            className="h-10 border border-[#E7E5DF] bg-white px-3 text-sm"
-          >
-            <option value="">All Specialties</option>
-            {niches.map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
+        <div className="flex flex-wrap gap-2">
+          {cities.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCityFilter(c)}
+              className={`min-h-[44px] px-4 border text-[14px] font-medium cursor-pointer ${
+                cityFilter === c
+                  ? 'border-[#1B3B2B] bg-[#1B3B2B] text-[#F5F4F0]'
+                  : 'border-[#D2CFC5] bg-[#FFFFFF] text-[#111111]'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* S2: Featured Houses */}
-      <section className="space-y-5">
-        <p className="kicker text-[#52525B]">Top Rated Fashion Houses</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {vendors.slice(0, 3).map((v, i) => (
-            <Link
-              key={v.id}
-              href={`/stores/${v.slug}`}
-              className="group relative aspect-[16/10] overflow-hidden bg-[#141416]"
-            >
-              <SafeImage
-                src={v.bannerUrl || '/images/vendors/serein-cover.webp'}
-                alt={v.storeName}
-                fill
-                sizes="(min-width:768px) 33vw, 100vw"
-                className="object-cover opacity-75 transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="relative z-10 flex h-full flex-col justify-between p-6 text-white bg-gradient-to-t from-[#141416]/85 via-transparent">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs tracking-[0.08em] text-[#D6C3A5]">0{i + 1}</span>
-                  <Badge tone="bronze">{Number(v.ratingAvg || 4.8).toFixed(1)} ★</Badge>
-                </div>
-                <div>
-                  <h2 className="font-display text-xl font-semibold">{v.storeName}</h2>
-                  <p className="text-xs text-white/80 mt-0.5">{v.niche}</p>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* S3: All Verified Vendors Grid */}
-      <section className="space-y-5">
-        <p className="kicker text-[#52525B]">All Verified Stores ({filtered.length})</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((v) => (
-            <div key={v.id} className="border border-[#E7E5DF] bg-white p-6 flex flex-col justify-between space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-[#141416]">{v.storeName}</h3>
-                  <p className="text-xs text-[#71717A] mt-0.5">{v.city || 'Dhaka'} &bull; {v.niche}</p>
-                </div>
-                <Badge tone="sage">Verified</Badge>
-              </div>
-              <div className="flex items-center justify-between border-t border-[#E7E5DF] pt-4 text-xs text-[#52525B] tabular-nums">
-                <span>{v._count.products} Products</span>
-                <span>{Number(v.ratingAvg || 4.8).toFixed(1)} ★</span>
-                <Link
-                  href={`/stores/${v.slug}`}
-                  className="font-medium text-[#141416] underline underline-offset-4 hover:text-[#8C6239]"
-                >
-                  Visit Store
-                </Link>
-              </div>
+      <div className="divide-y divide-[#D2CFC5] border-b border-[#D2CFC5]">
+        {filtered.map((vendor, idx) => (
+          <Link
+            key={vendor.id}
+            href={`/stores/${vendor.slug}`}
+            data-cursor="EXPLORE"
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-8 py-10 items-center hover:bg-[#EAE8E1]/40 transition-colors"
+          >
+            <div className="lg:col-span-1 kicker text-[#C84B31] tabular-nums">
+              0{idx + 1}
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="lg:col-span-4 relative aspect-[16/10] bg-[#EAE8E1] overflow-hidden">
+              <SafeImage
+                src={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
+                alt={vendor.storeName}
+                fill
+                sizes="(min-width:1024px) 32vw, 100vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="lg:col-span-5 space-y-2">
+              <p className="kicker text-[#1B3B2B]">{vendor.city || 'Dhaka'} · {vendor.niche || 'Apparel'}</p>
+              <h2 className="font-display text-4xl text-[#111111] group-hover:text-[#1B3B2B]">
+                {vendor.storeName}
+              </h2>
+              <p className="text-[16px] text-[#4A4A48] line-clamp-2">{vendor.bio}</p>
+            </div>
+            <div className="lg:col-span-2 flex lg:flex-col lg:items-end justify-between gap-2">
+              <span className="text-[15px] tabular-nums text-[#111111]">
+                Rating {Number(vendor.ratingAvg || 4.8).toFixed(1)}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1B3B2B]">
+                Enter Store <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

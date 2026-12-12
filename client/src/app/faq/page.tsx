@@ -42,9 +42,9 @@ export default function FaqPage() {
   return (
     <StorefrontShell>
       <div className="mx-auto max-w-3xl px-4 sm:px-8 py-14 space-y-8">
-        <div className="space-y-2 border-b border-[#E7E5DF] pb-6">
-          <p className="kicker text-[#8C6239]">CLIENT CARE</p>
-          <h1 className="font-display text-3xl font-semibold text-[#141416]">Frequently Asked Questions</h1>
+        <div className="space-y-2 border-b border-[#D2CFC5] pb-6">
+          <p className="kicker text-[#1B3B2B]">CLIENT CARE</p>
+          <h1 className="font-display text-3xl font-semibold text-[#111111]">Frequently Asked Questions</h1>
         </div>
 
         <input
@@ -52,7 +52,7 @@ export default function FaqPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search questions (shipping, exchange, payment...)"
-          className="h-11 w-full border border-[#E7E5DF] bg-white px-4 text-sm focus:border-[#141416] focus:outline-none"
+          className="h-11 w-full border border-[#D2CFC5] bg-white px-4 text-sm focus:border-[#111111] focus:outline-none"
         />
 
         <Accordion items={filtered} defaultOpenId="faq-1" />

@@ -56,24 +56,24 @@ export default function CustomerProfilePage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#E7E5DF] pb-4">
-        <p className="kicker text-[#8C6239]">ACCOUNT SETTINGS</p>
-        <h1 className="font-display text-2xl font-semibold text-[#141416] mt-1">Profile &amp; Security</h1>
+      <div className="border-b border-[#D2CFC5] pb-4">
+        <p className="kicker text-[#1B3B2B]">ACCOUNT SETTINGS</p>
+        <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Profile &amp; Security</h1>
       </div>
 
       {/* S1: Profile & Fit */}
-      <form onSubmit={handleProfileSave} className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-        <h2 className="kicker text-[#52525B]">Personal &amp; Fit Profile</h2>
-        {savedMsg && <p className="text-xs text-[#166534]">{savedMsg}</p>}
+      <form onSubmit={handleProfileSave} className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+        <h2 className="kicker text-[#4A4A48]">Personal &amp; Fit Profile</h2>
+        {savedMsg && <p className="text-xs text-[#1B5E20]">{savedMsg}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <div className="space-y-1.5">
-            <label className="kicker text-[#52525B]">Preferred Top Size</label>
+            <label className="kicker text-[#4A4A48]">Preferred Top Size</label>
             <select
               value={topSize}
               onChange={(e) => setTopSize(e.target.value)}
-              className="h-11 w-full border border-[#E7E5DF] bg-white px-3 text-sm"
+              className="h-11 w-full border border-[#D2CFC5] bg-white px-3 text-sm"
             >
               {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((sz) => (
                 <option key={sz} value={sz}>{sz}</option>
@@ -86,21 +86,21 @@ export default function CustomerProfilePage() {
 
       {/* S2: Password & Sessions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <form onSubmit={handlePasswordChange} className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-          <h2 className="kicker text-[#52525B]">Change Password</h2>
-          {pwMsg && <p className="text-xs text-[#8C6239]">{pwMsg}</p>}
+        <form onSubmit={handlePasswordChange} className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+          <h2 className="kicker text-[#4A4A48]">Change Password</h2>
+          {pwMsg && <p className="text-xs text-[#1B3B2B]">{pwMsg}</p>}
           <Input label="Current Password" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
           <Input label="New Password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
           <Button type="submit" variant="outline">Update Password</Button>
         </form>
 
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-          <h2 className="kicker text-[#52525B]">Active Sessions</h2>
-          <div className="space-y-2 text-xs text-[#52525B]">
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+          <h2 className="kicker text-[#4A4A48]">Active Sessions</h2>
+          <div className="space-y-2 text-xs text-[#4A4A48]">
             {(secData?.sessions || []).map((s) => (
-              <div key={s.id} className="border-b border-[#E7E5DF] pb-2">
-                <p className="font-medium text-[#141416] truncate">{s.deviceInfo || 'Web Session'}</p>
-                <p className="text-[#71717A]">{new Date(s.createdAt).toLocaleString()}</p>
+              <div key={s.id} className="border-b border-[#D2CFC5] pb-2">
+                <p className="font-medium text-[#111111] truncate">{s.deviceInfo || 'Web Session'}</p>
+                <p className="text-[#686865]">{new Date(s.createdAt).toLocaleString()}</p>
               </div>
             ))}
           </div>

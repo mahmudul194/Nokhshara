@@ -162,26 +162,26 @@ export default function AdminCatalogPage() {
 
   return (
     <div className="space-y-12">
-      <div className="border-b border-[#E7E5DF] pb-5">
-        <p className="kicker text-[#8C6239]">MERCHANDISING &amp; CMS</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141416] mt-1">
+      <div className="border-b border-[#D2CFC5] pb-5">
+        <p className="kicker text-[#1B3B2B]">MERCHANDISING &amp; CMS</p>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
           Catalog, Banners &amp; Campaigns
         </h1>
       </div>
 
       {/* S1 & S2: Category Tree & Size Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#52525B]">01 / Category Tree Manager</h2>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
+          <h2 className="kicker text-[#4A4A48]">01 / Category Tree Manager</h2>
           <form onSubmit={handleAddCategory} className="flex flex-col sm:flex-row gap-3">
             <Input placeholder="Category Name" value={catName} onChange={(e) => setCatName(e.target.value)} required />
             <Input placeholder="slug" value={catSlug} onChange={(e) => setCatSlug(e.target.value)} required />
             <Button type="submit">Add</Button>
           </form>
-          <div className="divide-y divide-[#E7E5DF] text-[15px]">
+          <div className="divide-y divide-[#D2CFC5] text-[15px]">
             {(data?.categories || []).map((c) => (
               <div key={c.id} className="py-3 flex items-center justify-between">
-                <span>{c.name} <span className="text-sm text-[#71717A]">({c.slug})</span></span>
+                <span>{c.name} <span className="text-sm text-[#686865]">({c.slug})</span></span>
                 <Button size="sm" variant="outline" onClick={() => toggleCategoryActive(c.id, c.isActive)}>
                   {c.isActive ? 'Active' : 'Inactive'}
                 </Button>
@@ -190,18 +190,18 @@ export default function AdminCatalogPage() {
           </div>
         </div>
 
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#52525B]">02 / Global Size Charts</h2>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
+          <h2 className="kicker text-[#4A4A48]">02 / Global Size Charts</h2>
           <form onSubmit={handleAddSizeChart} className="flex flex-col sm:flex-row gap-3">
             <Input placeholder="Template Name" value={chartName} onChange={(e) => setChartName(e.target.value)} required />
             <Input placeholder="Category Hint" value={chartHint} onChange={(e) => setChartHint(e.target.value)} />
             <Button type="submit">Add</Button>
           </form>
-          <div className="divide-y divide-[#E7E5DF] text-[15px]">
+          <div className="divide-y divide-[#D2CFC5] text-[15px]">
             {(data?.sizeCharts || []).map((sc) => (
               <div key={sc.id} className="py-3 flex justify-between">
                 <span className="font-medium">{sc.name}</span>
-                <span className="text-sm text-[#71717A]">{sc.categoryHint}</span>
+                <span className="text-sm text-[#686865]">{sc.categoryHint}</span>
               </div>
             ))}
           </div>
@@ -210,7 +210,7 @@ export default function AdminCatalogPage() {
 
       {/* S3: Product Moderation Queue */}
       <section className="space-y-4">
-        <h2 className="kicker text-[#52525B]">03 / Product Moderation Queue</h2>
+        <h2 className="kicker text-[#4A4A48]">03 / Product Moderation Queue</h2>
         <DataTable headers={['Product', 'Vendor', 'Category', 'Moderation Note', 'Action']}>
           {(data?.pendingProducts || []).map((p) => (
             <tr key={p.id}>
@@ -223,7 +223,7 @@ export default function AdminCatalogPage() {
                   placeholder="Optional reason..."
                   value={modReason[p.id] ?? ''}
                   onChange={(e) => setModReason({ ...modReason, [p.id]: e.target.value })}
-                  className="min-h-[44px] border border-[#E7E5DF] px-3 text-[15px]"
+                  className="min-h-[44px] border border-[#D2CFC5] px-3 text-[15px]"
                 />
               </td>
               <td>
@@ -239,13 +239,13 @@ export default function AdminCatalogPage() {
 
       {/* S4: Homepage CMS & Flash Sale Scheduler */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#52525B]">04 / Homepage CMS &amp; Flash Sale Scheduler</h2>
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
+          <h2 className="kicker text-[#4A4A48]">04 / Homepage CMS &amp; Flash Sale Scheduler</h2>
           <form onSubmit={handleAddCampaign} className="space-y-4">
             <select
               value={bannerType}
               onChange={(e) => setBannerType(e.target.value)}
-              className="min-h-[48px] w-full border border-[#E7E5DF] px-3 text-base"
+              className="min-h-[48px] w-full border border-[#D2CFC5] px-3 text-base"
             >
               <option value="hero_slide">Hero Slide</option>
               <option value="side_promo">Side Promo</option>
@@ -259,7 +259,7 @@ export default function AdminCatalogPage() {
             </div>
             <div className="flex items-center gap-3">
               <Input label="Banner Image Path / URL" value={bannerImg} onChange={(e) => setBannerImg(e.target.value)} />
-              <label className="mt-7 inline-flex min-h-[48px] cursor-pointer items-center border border-[#E7E5DF] px-4 text-sm font-medium">
+              <label className="mt-7 inline-flex min-h-[48px] cursor-pointer items-center border border-[#D2CFC5] px-4 text-sm font-medium">
                 Upload
                 <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
               </label>
@@ -267,11 +267,11 @@ export default function AdminCatalogPage() {
             <Button type="submit" className="w-full">Publish Campaign</Button>
           </form>
 
-          <div className="divide-y divide-[#E7E5DF] text-sm">
+          <div className="divide-y divide-[#D2CFC5] text-sm">
             {(data?.campaigns || []).map((c) => (
               <div key={c.id} className="py-3 flex items-center justify-between gap-2">
                 <div>
-                  <p className="font-medium text-[#141416]">{c.title}</p>
+                  <p className="font-medium text-[#111111]">{c.title}</p>
                   <Badge tone="bronze">{c.type}</Badge>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => handleDeleteCampaign(c.id)}>
@@ -282,9 +282,9 @@ export default function AdminCatalogPage() {
           </div>
         </div>
 
-        <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-          <h2 className="kicker text-[#52525B]">Flash-Sale Nominations</h2>
-          <div className="divide-y divide-[#E7E5DF] text-[15px]">
+        <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+          <h2 className="kicker text-[#4A4A48]">Flash-Sale Nominations</h2>
+          <div className="divide-y divide-[#D2CFC5] text-[15px]">
             {(data?.nominations || []).map((n) => (
               <div key={n.id} className="py-3.5 flex items-center justify-between gap-3">
                 <span>{n.product.title} ({n.vendor.storeName}) -{n.discountPct}%</span>

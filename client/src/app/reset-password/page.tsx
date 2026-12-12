@@ -39,18 +39,18 @@ function ResetPasswordInner() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-6 py-12">
-      <div className="w-full max-w-md border border-[#E7E5DF] bg-white p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F4F0] px-6 py-12">
+      <div className="w-full max-w-md border border-[#D2CFC5] bg-white p-8 space-y-6">
         <div className="space-y-2">
-          <p className="kicker text-[#8C6239]">RESET PASSWORD</p>
-          <h1 className="font-display text-2xl font-semibold text-[#141416]">Set a new password</h1>
-          <p className="text-sm text-[#52525B]">
+          <p className="kicker text-[#1B3B2B]">RESET PASSWORD</p>
+          <h1 className="font-display text-2xl font-semibold text-[#111111]">Set a new password</h1>
+          <p className="text-sm text-[#4A4A48]">
             Updating your password revokes all active sessions across devices.
           </p>
         </div>
 
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#9F1239]">
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] px-4 py-2.5 text-xs text-[#B71C1C]">
             {error}
           </div>
         )}
@@ -75,7 +75,7 @@ function ResetPasswordInner() {
           <Button type="submit" loading={loading} className="w-full" size="lg">
             Update &amp; Sign In
           </Button>
-          <p className="text-center text-xs text-[#52525B]">
+          <p className="text-center text-xs text-[#4A4A48]">
             <Link href="/login" className="underline underline-offset-4">
               Return to Sign In
             </Link>
@@ -88,7 +88,7 @@ function ResetPasswordInner() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F5F4F0]" />}>
       <ResetPasswordInner />
     </Suspense>
   );

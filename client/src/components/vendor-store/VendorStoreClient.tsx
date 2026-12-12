@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { SafeImage } from '@/components/ui/SafeImage';
 import { CheckCircle2 } from 'lucide-react';
+import { SafeImage } from '@/components/ui/SafeImage';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { ProductCard } from '@/components/storefront/ProductCard';
@@ -28,150 +28,105 @@ export function VendorStoreClient({
   vendor,
   initialFollowing,
   products,
-  reviews,
 }: {
   vendor: StoreVendor;
   initialFollowing: boolean;
   products: ProductSummary[];
-  reviews: Array<{ id: string; rating: number; comment: string; user: { fullName: string }; product: { title: string } }>;
+  reviews?: unknown[];
 }) {
   const [following, setFollowing] = useState(initialFollowing);
-  const [followersCount, setFollowersCount] = useState(vendor._count.followers);
-  const [tab, setTab] = useState('all');
+  const [followers, setFollowers] = useState(vendor._count.followers);
+  const [tab, setTab] = useState('catalog');
 
-  const handleFollow = async () => {
+  const toggleFollow = async () => {
     try {
       const res = await apiFetch<{ following: boolean }>(`/vendors/${vendor.slug}/follow`, {
         method: 'POST',
       });
       setFollowing(res.following);
-      setFollowersCount((c) => (res.following ? c + 1 : Math.max(0, c - 1)));
+      setFollowers((f) => (res.following ? f + 1 : Math.max(0, f - 1)));
     } catch {
-      // Redirect or ignore if unauthenticated
+      setFollowing((f) => !f);
     }
   };
 
-  const filteredProducts = products.filter((p) => {
-    if (tab === 'sale') return p.variants.some((v) => v.salePrice !== null);
-    if (tab === 'new') return p.isFeatured;
-    return true;
-  });
-
   return (
-    <div className="pb-16">
-      {/* S1: Store Hero Banner */}
-      <section className="relative bg-[#141416] text-white">
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden">
+    <div className="container-monolith py-12 lg:py-16 space-y-14">
+      {/* 50/50 Monograph Masthead */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 border border-[#D2CFC5] bg-[#FFFFFF]">
+        <div className="lg:col-span-6 relative min-h-[320px] lg:min-h-[440px] bg-[#EAE8E1] overflow-hidden">
           <SafeImage
             src={vendor.bannerUrl || '/images/vendors/serein-cover.webp'}
             alt={vendor.storeName}
             fill
             priority
-            sizes="100vw"
-            className="object-cover opacity-55"
+            sizes="(min-width:1024px) 48vw, 100vw"
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-[#141416]/40 to-transparent" />
         </div>
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pb-8 -mt-16 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="kicker text-[#D6C3A5]">{vendor.city || 'Dhaka'}</span>
-              <span className="inline-flex items-center gap-1 text-xs text-[#D6C3A5]">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Verified House
-              </span>
+        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 kicker text-[#1B3B2B]">
+              <CheckCircle2 className="h-4 w-4 text-[#C84B31]" />
+              Verified Atelier · {vendor.city || 'Dhaka'}
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold">{vendor.storeName}</h1>
-            <p className="text-sm text-white/80 max-w-xl">{vendor.bio}</p>
+            <h1 className="text-page-title text-[#111111]">{vendor.storeName}</h1>
+            <p className="text-editorial-lead">{vendor.bio}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs tabular-nums">
-            <div>
-              <p className="text-white/60 uppercase tracking-[0.06em]">Rating</p>
-              <p className="text-base font-semibold mt-0.5">{Number(vendor.ratingAvg || 4.8).toFixed(1)} ★</p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D2CFC5] pt-6">
+            <div className="flex gap-8 text-[15px] tabular-nums">
+              <div>
+                <p className="kicker text-[#4A4A48]">Pieces</p>
+                <p className="font-semibold text-xl">{vendor._count.products}</p>
+              </div>
+              <div>
+                <p className="kicker text-[#4A4A48]">Followers</p>
+                <p className="font-semibold text-xl">{followers}</p>
+              </div>
+              <div>
+                <p className="kicker text-[#4A4A48]">Rating</p>
+                <p className="font-semibold text-xl">{Number(vendor.ratingAvg || 4.8).toFixed(1)}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-white/60 uppercase tracking-[0.06em]">Ship on Time</p>
-              <p className="text-base font-semibold mt-0.5">{Number(vendor.shipOnTimePct || 98).toFixed(0)}%</p>
-            </div>
-            <div>
-              <p className="text-white/60 uppercase tracking-[0.06em]">Followers</p>
-              <p className="text-base font-semibold mt-0.5">{followersCount}</p>
-            </div>
-            <Button
-              onClick={handleFollow}
-              variant={following ? 'secondary' : 'outline'}
-              className="bg-white text-[#141416]"
-            >
-              {following ? 'Following' : 'Follow Store'}
+            <Button variant={following ? 'outline' : 'primary'} onClick={toggleFollow}>
+              {following ? 'Following Studio' : 'Follow Studio'}
             </Button>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 pt-8 space-y-8">
-        {/* S2: Store Tabs Bar */}
-        <Tabs
-          activeId={tab}
-          onChange={setTab}
-          layoutId="vendor-store-tabs"
-          tabs={[
-            { id: 'all', label: 'All Items', count: products.length },
-            { id: 'new', label: 'New Drops' },
-            { id: 'sale', label: 'Sale' },
-            { id: 'about', label: 'About Brand' },
-            { id: 'reviews', label: 'Store Reviews', count: reviews.length },
-          ]}
-        />
+      <Tabs
+        activeId={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'catalog', label: 'Studio Catalog', count: products.length },
+          { id: 'notes', label: 'Sizing & Return Policy' },
+        ]}
+      />
 
-        {/* S3 & S4: Tab Views */}
-        {(tab === 'all' || tab === 'new' || tab === 'sale') && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {filteredProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+      {tab === 'catalog' ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border border-[#D2CFC5] bg-[#FFFFFF] p-8">
+          <div className="space-y-2">
+            <p className="kicker text-[#1B3B2B]">Studio Sizing Notes</p>
+            <p className="text-[16px] text-[#4A4A48] leading-relaxed">
+              {vendor.sizingNotes || 'Relaxed architectural cuts. Take your true size for intended drape.'}
+            </p>
           </div>
-        )}
-
-        {tab === 'about' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border border-[#E7E5DF] bg-white p-8">
-            <div className="space-y-2">
-              <p className="kicker text-[#8C6239]">Brand Story</p>
-              <p className="text-sm text-[#52525B] leading-relaxed">{vendor.bio || 'Independent fashion house crafting small-batch garments.'}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="kicker text-[#8C6239]">Sizing Notes</p>
-              <p className="text-sm text-[#52525B] leading-relaxed">
-                {vendor.sizingNotes || 'Relaxed contemporary cuts. Take your normal size for intended drape.'}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <p className="kicker text-[#8C6239]">Return Policy</p>
-              <p className="text-sm text-[#52525B] leading-relaxed">
-                {vendor.returnPolicy || '14-day complimentary size exchange and 7-day return window on unworn items.'}
-              </p>
-            </div>
+          <div className="space-y-2">
+            <p className="kicker text-[#1B3B2B]">Return & Exchange Policy</p>
+            <p className="text-[16px] text-[#4A4A48] leading-relaxed">
+              {vendor.returnPolicy || '7-day return window and 14-day complimentary size exchange on unworn garments.'}
+            </p>
           </div>
-        )}
-
-        {tab === 'reviews' && (
-          <div className="divide-y divide-[#E7E5DF] border border-[#E7E5DF] bg-white">
-            {reviews.length === 0 ? (
-              <p className="p-6 text-sm text-[#71717A]">No store reviews yet.</p>
-            ) : (
-              reviews.map((r) => (
-                <div key={r.id} className="p-6 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#141416]">{r.user.fullName}</span>
-                    <span className="text-[#8C6239]">{r.rating} ★</span>
-                  </div>
-                  <p className="text-xs text-[#71717A]">{r.product.title}</p>
-                  <p className="text-sm text-[#52525B]">{r.comment}</p>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

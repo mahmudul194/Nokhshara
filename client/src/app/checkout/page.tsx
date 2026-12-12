@@ -103,15 +103,15 @@ export default function CheckoutPage() {
     <StorefrontShell>
       <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-12 space-y-8">
         {/* S1: Progress Stepper */}
-        <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-5">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#141416]">Checkout</h1>
+        <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-5">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#111111]">Checkout</h1>
           <div className="flex items-center gap-3 text-xs">
             {['Information', 'Shipping', 'Payment', 'Confirm'].map((label, i) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setStep((i + 1) as 1 | 2 | 3 | 4)}
-                className={`${step === i + 1 ? 'font-semibold text-[#141416] underline underline-offset-4' : 'text-[#71717A]'}`}
+                className={`${step === i + 1 ? 'font-semibold text-[#111111] underline underline-offset-4' : 'text-[#686865]'}`}
               >
                 0{i + 1} {label}
               </button>
@@ -120,14 +120,14 @@ export default function CheckoutPage() {
         </div>
 
         {error && (
-          <div className="border border-[#9F1239] bg-[#FFF1F2] p-4 text-xs text-[#9F1239]">{error}</div>
+          <div className="border border-[#B71C1C] bg-[#FFF1F2] p-4 text-xs text-[#B71C1C]">{error}</div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 space-y-6">
             {/* S2: Contact & Shipping Address */}
-            <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-              <h2 className="kicker text-[#8C6239]">01 / Contact &amp; Shipping Address</h2>
+            <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+              <h2 className="kicker text-[#1B3B2B]">01 / Contact &amp; Shipping Address</h2>
               {!user && (
                 <Input
                   label="Guest Email"
@@ -151,10 +151,10 @@ export default function CheckoutPage() {
             </div>
 
             {/* S3: Delivery Tier Selector */}
-            <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-              <h2 className="kicker text-[#8C6239]">02 / Delivery Tier</h2>
+            <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+              <h2 className="kicker text-[#1B3B2B]">02 / Delivery Tier</h2>
               {uniqueVendors > 1 && (
-                <div className="border border-[#D6C3A5] bg-[#FAF9F6] p-3 text-xs text-[#8C6239]">
+                <div className="border border-[#EAE8E1] bg-[#F5F4F0] p-3 text-xs text-[#1B3B2B]">
                   Your bag contains items from {uniqueVendors} independent houses. Each house dispatches its package with separate tracking.
                 </div>
               )}
@@ -172,25 +172,25 @@ export default function CheckoutPage() {
                       setStep(3);
                     }}
                     className={`border p-4 text-left transition-colors ${
-                      deliveryTier === tier.id ? 'border-[#141416] bg-[#FAF9F6]' : 'border-[#E7E5DF]'
+                      deliveryTier === tier.id ? 'border-[#111111] bg-[#F5F4F0]' : 'border-[#D2CFC5]'
                     }`}
                   >
-                    <p className="text-sm font-medium text-[#141416]">{tier.title}</p>
-                    <p className="text-xs text-[#71717A] mt-1">{tier.desc}</p>
+                    <p className="text-sm font-medium text-[#111111]">{tier.title}</p>
+                    <p className="text-xs text-[#686865] mt-1">{tier.desc}</p>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* S4: Multi-Gateway Payment Selector */}
-            <div className="border border-[#E7E5DF] bg-white p-6 space-y-4">
-              <h2 className="kicker text-[#8C6239]">03 / Payment Method</h2>
+            <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
+              <h2 className="kicker text-[#1B3B2B]">03 / Payment Method</h2>
               <div className="space-y-2.5">
                 {GATEWAYS.map((gw) => (
                   <label
                     key={gw.id}
                     className={`flex items-center justify-between border p-4 cursor-pointer ${
-                      paymentMethod === gw.id ? 'border-[#141416] bg-[#FAF9F6]' : 'border-[#E7E5DF]'
+                      paymentMethod === gw.id ? 'border-[#111111] bg-[#F5F4F0]' : 'border-[#D2CFC5]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -202,11 +202,11 @@ export default function CheckoutPage() {
                           setPaymentMethod(gw.id);
                           setStep(4);
                         }}
-                        className="accent-[#141416]"
+                        className="accent-[#111111]"
                       />
-                      <span className="text-sm font-medium text-[#141416]">{gw.label}</span>
+                      <span className="text-sm font-medium text-[#111111]">{gw.label}</span>
                     </div>
-                    <span className="text-[10px] uppercase tracking-[0.06em] text-[#71717A]">{gw.region}</span>
+                    <span className="text-[10px] uppercase tracking-[0.06em] text-[#686865]">{gw.region}</span>
                   </label>
                 ))}
               </div>
@@ -215,9 +215,9 @@ export default function CheckoutPage() {
 
           {/* S5: Sticky Order Summary */}
           <div className="lg:col-span-4">
-            <div className="sticky top-24 border border-[#E7E5DF] bg-white p-6 space-y-5">
-              <h2 className="kicker text-[#52525B]">Order Summary ({items.length})</h2>
-              <div className="space-y-2 text-xs text-[#52525B] max-h-48 overflow-y-auto scrollbar-minimal">
+            <div className="sticky top-24 border border-[#D2CFC5] bg-white p-6 space-y-5">
+              <h2 className="kicker text-[#4A4A48]">Order Summary ({items.length})</h2>
+              <div className="space-y-2 text-xs text-[#4A4A48] max-h-48 overflow-y-auto scrollbar-minimal">
                 {items.map((it) => (
                   <div key={it.variantId} className="flex justify-between gap-2">
                     <span className="truncate">{it.quantity}x {it.title} ({it.sizeLabel})</span>
@@ -232,26 +232,26 @@ export default function CheckoutPage() {
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
                   placeholder="Coupon code"
-                  className="h-9 flex-1 border border-[#E7E5DF] px-3 text-xs uppercase"
+                  className="h-9 flex-1 border border-[#D2CFC5] px-3 text-xs uppercase"
                 />
               </div>
 
-              <div className="space-y-2 border-t border-[#E7E5DF] pt-4 text-sm">
+              <div className="space-y-2 border-t border-[#D2CFC5] pt-4 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#52525B]">Subtotal</span>
+                  <span className="text-[#4A4A48]">Subtotal</span>
                   <Price amount={subtotal} />
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#52525B]">Shipping</span>
+                  <span className="text-[#4A4A48]">Shipping</span>
                   <span>{shippingFee === 0 ? 'Free' : <Price amount={shippingFee} />}</span>
                 </div>
                 {codFee > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-[#52525B]">COD Handling</span>
+                    <span className="text-[#4A4A48]">COD Handling</span>
                     <Price amount={codFee} />
                   </div>
                 )}
-                <div className="flex justify-between font-semibold pt-2 border-t border-[#E7E5DF]">
+                <div className="flex justify-between font-semibold pt-2 border-t border-[#D2CFC5]">
                   <span>Total</span>
                   <Price amount={grandTotal} className="text-lg" />
                 </div>

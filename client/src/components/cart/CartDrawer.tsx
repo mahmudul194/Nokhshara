@@ -1,127 +1,117 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
+import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
+import { SafeImage } from '@/components/ui/SafeImage';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 
 const FREE_SHIPPING_THRESHOLD = 3500;
 
 export function CartDrawer() {
-  const open = useUiStore((s) => s.isCartOpen);
-  const close = useUiStore((s) => s.closeCart);
+  const isOpen = useUiStore((s) => s.isCartOpen);
+  const closeCart = useUiStore((s) => s.closeCart);
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
 
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-
-  const grouped = items.reduce<Record<string, typeof items>>((acc, item) => {
-    const key = item.vendorName;
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(item);
-    return acc;
-  }, {});
 
   return (
-    <Drawer open={open} onClose={close} title={`Shopping Bag (${items.reduce((s, i) => s + i.quantity, 0)})`}>
-      <div className="flex h-full flex-col justify-between gap-6">
+    <Drawer open={isOpen} onClose={closeCart} title="Shopping Bag">
+      <div className="flex flex-col h-full justify-between gap-6">
         <div className="space-y-6">
-          {/* Free shipping progress */}
-          <div className="border border-[#E7E5DF] bg-white p-3.5 space-y-2">
-            <p className="text-xs text-[#52525B]">
-              {remaining === 0 ? (
-                <span className="text-[#166534] font-medium">Complimentary Express Shipping unlocked</span>
-              ) : (
-                <>
-                  Add <Price amount={remaining} className="text-xs font-medium" /> more for complimentary express shipping
-                </>
-              )}
-            </p>
-            <div className="h-1 w-full bg-[#E7E5DF]">
-              <div className="h-full bg-[#141416] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+          <div className="border border-[#D2CFC5] bg-[#FFFFFF] p-4 space-y-2">
+            <div className="flex justify-between text-[13px] font-medium text-[#111111]">
+              <span>
+                {remaining === 0
+                  ? 'Complimentary express shipping unlocked'
+                  : 'Add more for complimentary express shipping'}
+              </span>
+              <span className="tabular-nums text-[#1B3B2B]">{progress}%</span>
+            </div>
+            <div className="h-1.5 w-full bg-[#EAE8E1] overflow-hidden">
+              <div
+                style={{ width: `${progress}%` }}
+                className="h-full bg-[#1B3B2B] transition-all duration-300"
+              />
             </div>
           </div>
 
           {items.length === 0 ? (
-            <div className="py-12 text-center space-y-4">
-              <p className="text-sm text-[#52525B]">Your shopping bag is currently empty.</p>
-              <Link
-                href="/shop"
-                onClick={close}
-                className="inline-flex h-10 items-center justify-center bg-[#141416] px-6 text-sm font-medium text-white"
-              >
-                Explore Collection
+            <div className="py-16 text-center space-y-4">
+              <p className="font-display text-3xl text-[#111111]">Your bag is empty</p>
+              <p className="text-[15px] text-[#4A4A48]">
+                Explore small-batch garments from independent ateliers.
+              </p>
+              <Link href="/shop" onClick={closeCart} className="inline-block">
+                <Button variant="primary">Browse Archive</Button>
               </Link>
             </div>
           ) : (
-            <div className="space-y-6">
-              {Object.entries(grouped).map(([vendorName, vendorItems]) => (
-                <div key={vendorName} className="space-y-3">
-                  <p className="kicker text-[#8C6239] border-b border-[#E7E5DF] pb-1.5">
-                    Sold by {vendorName}
-                  </p>
-                  <div className="space-y-4">
-                    {vendorItems.map((item) => (
-                      <div key={item.variantId} className="flex gap-3.5">
-                        <div className="relative h-24 w-18 shrink-0 bg-[#F4F3EF]">
-                          <Image
-                            src={item.imageUrl}
-                            alt={item.title}
-                            fill
-                            sizes="72px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <Link
-                            href={`/product/${item.productSlug}`}
-                            onClick={close}
-                            className="block text-sm font-medium text-[#141416] truncate"
-                          >
-                            {item.title}
-                          </Link>
-                          <p className="text-xs text-[#71717A]">
-                            {item.colorName} / Size {item.sizeLabel}
-                          </p>
-                          <Price amount={item.unitPrice * item.quantity} className="text-xs" />
-                          <div className="flex items-center justify-between pt-1">
-                            <div className="inline-flex items-center border border-[#E7E5DF] bg-white">
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.variantId, item.quantity - 1)}
-                                className="p-1.5 text-[#52525B] hover:text-[#141416]"
-                                aria-label="Decrease quantity"
-                              >
-                                <Minus className="h-3 w-3" />
-                              </button>
-                              <span className="px-2.5 text-xs tabular-nums">{item.quantity}</span>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.variantId, item.quantity + 1)}
-                                className="p-1.5 text-[#52525B] hover:text-[#141416]"
-                                aria-label="Increase quantity"
-                              >
-                                <Plus className="h-3 w-3" />
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => removeItem(item.variantId)}
-                              aria-label="Remove item"
-                              className="p-1 text-[#71717A] hover:text-[#9F1239]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
+            <div className="divide-y divide-[#D2CFC5]">
+              {items.map((item) => (
+                <div key={item.variantId} className="py-4 flex gap-4">
+                  <div className="relative w-20 aspect-[3/4] bg-[#EAE8E1] shrink-0 overflow-hidden">
+                    <SafeImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <p className="kicker text-[#4A4A48] truncate">{item.vendorName}</p>
+                      <Link
+                        href={`/product/${item.productSlug}`}
+                        onClick={closeCart}
+                        className="text-[16px] font-medium text-[#111111] hover:text-[#1B3B2B] line-clamp-1"
+                      >
+                        {item.title}
+                      </Link>
+                      <p className="text-[14px] text-[#4A4A48] mt-0.5">
+                        {item.colorName} / Size {item.sizeLabel}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between mt-3">
+                      <div className="inline-flex items-center border border-[#D2CFC5] bg-[#FFFFFF]">
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.variantId, item.quantity - 1)}
+                          aria-label="Decrease quantity"
+                          className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1]"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-[14px] tabular-nums">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.variantId, item.quantity + 1)}
+                          aria-label="Increase quantity"
+                          className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                    ))}
+                      <div className="flex items-center gap-3">
+                        <Price amount={item.unitPrice * item.quantity} className="text-[16px] font-medium" />
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.variantId)}
+                          aria-label="Remove item"
+                          className="text-[#686865] hover:text-[#B71C1C]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -130,25 +120,17 @@ export function CartDrawer() {
         </div>
 
         {items.length > 0 && (
-          <div className="border-t border-[#E7E5DF] pt-4 space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-[#52525B]">Subtotal</span>
-              <Price amount={subtotal} className="text-base font-semibold" />
+          <div className="border-t border-[#D2CFC5] pt-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] text-[#4A4A48]">Subtotal</span>
+              <Price amount={subtotal} className="font-display text-2xl text-[#111111]" />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Link
-                href="/cart"
-                onClick={close}
-                className="flex h-11 items-center justify-center border border-[#E7E5DF] bg-white text-sm font-medium text-[#141416] hover:border-[#141416]"
-              >
-                View Bag
+              <Link href="/cart" onClick={closeCart}>
+                <Button variant="outline" className="w-full">View Bag</Button>
               </Link>
-              <Link
-                href="/checkout"
-                onClick={close}
-                className="flex h-11 items-center justify-center bg-[#141416] text-sm font-medium text-white hover:bg-[#27272A]"
-              >
-                Checkout
+              <Link href="/checkout" onClick={closeCart}>
+                <Button variant="primary" className="w-full">Checkout</Button>
               </Link>
             </div>
           </div>

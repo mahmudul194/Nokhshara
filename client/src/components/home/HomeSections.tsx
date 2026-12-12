@@ -1,126 +1,149 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, Lock, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
-import { ProductCard } from '@/components/storefront/ProductCard';
-import { Marquee } from '@/components/ui/Marquee';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
-import { Tabs } from '@/components/ui/Tabs';
-import type { ProductSummary } from '@/types/api';
+import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
+import { Marquee } from '@/components/ui/Marquee';
 
-interface CampaignItem {
+const HeroWebGLBackdrop = dynamic(
+  () => import('./HeroWebGLBackdrop').then((m) => m.HeroWebGLBackdrop),
+  { ssr: false },
+);
+
+export interface HomeCampaignSlide {
   id: string;
-  kicker?: string | null;
   title: string;
-  subtitle?: string | null;
+  subtitle?: string;
+  imageUrl: string;
+  linkUrl?: string;
+}
+
+export interface HomeCategory {
+  id: string;
+  name: string;
+  slug: string;
   imageUrl?: string | null;
-  ctaLabel?: string | null;
-  ctaHref?: string | null;
+}
+
+export interface HomeVendor {
+  id: string;
+  storeName: string;
+  slug: string;
+  city?: string | null;
+  bio?: string | null;
+  logoUrl?: string | null;
+  bannerUrl?: string | null;
+  ratingAvg?: string | number;
 }
 
 export function HeroBento({
   slides,
   promos,
 }: {
-  slides: CampaignItem[];
-  promos: CampaignItem[];
+  slides: HomeCampaignSlide[];
+  promos: HomeCampaignSlide[];
 }) {
-  const [idx, setIdx] = useState(0);
-  const activeSlide = slides[idx] || slides[0];
+  const main = slides[0] || {
+    id: 'hero-1',
+    title: 'Considered Tailoring',
+    subtitle: 'Small-batch architectural garments from independent fashion houses.',
+    imageUrl: '/images/banners/hero-main.webp',
+    linkUrl: '/shop',
+  };
 
-  useEffect(() => {
-    if (slides.length <= 1) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % slides.length), 6000);
-    return () => clearInterval(t);
-  }, [slides.length]);
+  const promo1 = promos[0] || {
+    id: 'promo-1',
+    title: 'The Linen Edit',
+    subtitle: 'CAPSULE 01',
+    imageUrl: '/images/banners/promo-linen.webp',
+    linkUrl: '/collections/shirts',
+  };
+
+  const promo2 = promos[1] || {
+    id: 'promo-2',
+    title: 'Leather Footwear',
+    subtitle: 'CAPSULE 02',
+    imageUrl: '/images/banners/promo-footwear.webp',
+    linkUrl: '/collections/footwear',
+  };
 
   return (
-    <section className="container-editorial pt-6 pb-12 lg:pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* 8-Col Hero Slider */}
-        <div className="lg:col-span-8 relative aspect-[4/5] sm:aspect-[16/10] bg-[#141416] overflow-hidden">
-          <SafeImage
-            src={activeSlide?.imageUrl || '/images/banners/hero-1.webp'}
-            alt={activeSlide?.title || 'Rosher Seasonal Archive'}
-            fill
-            priority
-            sizes="(min-width:1024px) 66vw, 100vw"
-            className="object-cover opacity-80 transition-opacity duration-500"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/90 via-[#141416]/30 to-transparent" />
+    <section className="relative border-b border-[#D2CFC5] bg-[#F5F4F0] overflow-hidden">
+      <HeroWebGLBackdrop />
 
-          <div className="relative z-10 flex h-full flex-col justify-end p-6 sm:p-12 text-white">
-            <p className="kicker text-[#D6C3A5] mb-3">{activeSlide?.kicker || 'AUTUMN / WINTER ARCHIVE'}</p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold max-w-2xl leading-[1.02]">
-              {activeSlide?.title || 'Considered Tailoring. Built to Endure.'}
+      <div className="container-monolith relative z-10 py-10 lg:py-16 space-y-10">
+        {/* Oversized Typographic Curtain */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-b border-[#D2CFC5] pb-8">
+          <div className="lg:col-span-9">
+            <p className="kicker text-[#C84B31] mb-4">Autumn / Winter Archive 04</p>
+            <h1 className="text-hero text-[#111111]">
+              {main.title.split(' ')[0]}{' '}
+              <span className="italic text-[#1B3B2B]">
+                {main.title.split(' ').slice(1).join(' ') || 'Form'}
+              </span>
             </h1>
-            {activeSlide?.subtitle && (
-              <p className="mt-4 text-editorial text-white/85 max-w-lg">{activeSlide.subtitle}</p>
-            )}
-            <div className="mt-8 flex items-center justify-between">
-              <Link
-                href={activeSlide?.ctaHref || '/shop'}
-                className="inline-flex min-h-[48px] items-center gap-3 bg-[#FAF9F6] px-8 text-[15px] font-medium uppercase tracking-[0.06em] text-[#141416] hover:bg-[#D6C3A5] transition-colors"
-              >
-                <span>{activeSlide?.ctaLabel || 'Shop Collection'}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-
-              {slides.length > 1 && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIdx((i) => (i - 1 + slides.length) % slides.length)}
-                    aria-label="Previous slide"
-                    className="flex h-12 w-12 items-center justify-center border border-white/35 text-white hover:bg-white hover:text-[#141416] transition-colors"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIdx((i) => (i + 1) % slides.length)}
-                    aria-label="Next slide"
-                    className="flex h-12 w-12 items-center justify-center border border-white/35 text-white hover:bg-white hover:text-[#141416] transition-colors"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-              )}
-            </div>
+          </div>
+          <div className="lg:col-span-3 space-y-5">
+            <p className="text-[16px] leading-relaxed text-[#4A4A48]">
+              {main.subtitle}
+            </p>
+            <Link
+              href={main.linkUrl || '/shop'}
+              data-cursor="EXPLORE"
+              className="inline-flex min-h-[52px] w-full items-center justify-between bg-[#1B3B2B] px-6 text-[15px] font-medium text-[#F5F4F0] hover:bg-[#132B1F] transition-colors"
+            >
+              <span>Shop Collection</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
 
-        {/* 4-Col Stacked Side Promos */}
-        <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
-          {promos.slice(0, 2).map((promo, i) => (
-            <Link
-              key={promo.id}
-              href={promo.ctaHref || '/shop'}
-              className="group relative aspect-[16/10] lg:aspect-auto lg:h-full min-h-[240px] overflow-hidden bg-[#141416]"
-            >
-              <SafeImage
-                src={promo.imageUrl || '/images/banners/promo-linen.webp'}
-                alt={promo.title}
-                fill
-                sizes="(min-width:1024px) 33vw, 50vw"
-                className="object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/85 via-[#141416]/25 to-transparent" />
-              <div className="relative z-10 flex h-full flex-col justify-between p-7 text-white">
-                <span className="text-sm font-medium tracking-[0.08em] text-[#D6C3A5] tabular-nums">
-                  0{i + 1}
-                </span>
-                <div>
-                  <p className="kicker text-[#D6C3A5]">{promo.kicker}</p>
-                  <h2 className="font-display text-2xl font-semibold mt-1">{promo.title}</h2>
-                  <span className="mt-3 inline-flex items-center gap-2 text-sm uppercase tracking-[0.06em] text-white/90 group-hover:text-[#D6C3A5]">
-                    {promo.ctaLabel || 'Explore'} <ArrowRight className="h-4 w-4" />
-                  </span>
+        {/* Asymmetric 8+4 Photographic Monolith Stage */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <Link
+            href={main.linkUrl || '/shop'}
+            data-cursor="VIEW"
+            className="lg:col-span-8 relative aspect-[4/3] lg:aspect-[16/10] bg-[#EAE8E1] overflow-hidden group"
+          >
+            <SafeImage
+              src={main.imageUrl}
+              alt={main.title}
+              fill
+              priority
+              sizes="(min-width:1280px) 66vw, 100vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+            />
+          </Link>
+
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+            {[promo1, promo2].map((p, i) => (
+              <Link
+                key={p.id}
+                href={p.linkUrl || '/shop'}
+                data-cursor="EXPLORE"
+                className="relative aspect-[16/10] lg:aspect-auto lg:h-full min-h-[210px] bg-[#161A18] overflow-hidden group"
+              >
+                <SafeImage
+                  src={p.imageUrl}
+                  alt={p.title}
+                  fill
+                  sizes="(min-width:1280px) 30vw, 50vw"
+                  className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/85 via-[#161A18]/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between text-[#F5F4F0]">
+                  <div>
+                    <p className="kicker text-[#C84B31]">0{i + 1} / {p.subtitle || 'Capsule'}</p>
+                    <p className="font-display text-3xl mt-1">{p.title}</p>
+                  </div>
+                  <ArrowUpRight className="h-5 w-5 shrink-0" />
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -128,340 +151,69 @@ export function HeroBento({
 }
 
 export function TrustStrip() {
-  const items = [
-    { icon: Truck, title: 'Express Delivery', desc: 'Dispatch within 48h nationwide' },
-    { icon: RefreshCw, title: '14-Day Size Exchange', desc: 'Instant size swap on all garments' },
-    { icon: ShieldCheck, title: 'Verified Houses', desc: 'Vetted independent fashion labels' },
-    { icon: Lock, title: 'Encrypted Checkout', desc: 'Stripe, SSLCommerz, bKash, Nagad, COD' },
+  const pillars = [
+    { num: '01', title: 'Express Dispatch', detail: '48-hour fulfillment from studio to door' },
+    { num: '02', title: '14-Day Size Exchange', detail: 'Instant complimentary size swaps' },
+    { num: '03', title: 'Verified Ateliers', detail: 'KYC-approved independent fashion houses' },
+    { num: '04', title: 'Escrow Checkout', detail: 'SSLCommerz, bKash, Nagad, Stripe & COD' },
   ];
 
   return (
-    <section>
-      <div className="border-y border-[#E7E5DF] bg-white">
-        <div className="container-editorial grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E7E5DF]">
-          {items.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className="flex items-start gap-4 px-5 py-7">
-                <Icon className="h-5 w-5 text-[#8C6239] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.06em] text-[#141416]">
-                    {item.title}
-                  </p>
-                  <p className="text-sm text-[#52525B] mt-1">{item.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Oversized Typographic Moment */}
-      <div className="container-editorial section-py border-b border-[#E7E5DF]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8">
-            <p className="kicker text-[#8C6239] mb-4">ROSHER ARCHIVE MANIFESTO</p>
-            <h2 className="font-display text-hero font-semibold text-[#141416]">
-              Fewer pieces. Better cloth.
-            </h2>
+    <section className="border-b border-[#D2CFC5] bg-[#FFFFFF]">
+      <div className="container-monolith grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2CFC5]">
+        {pillars.map((p) => (
+          <div key={p.num} className="py-7 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-1.5">
+            <p className="kicker text-[#1B3B2B]">{p.num} / {p.title}</p>
+            <p className="text-[15px] text-[#4A4A48]">{p.detail}</p>
           </div>
-          <div className="lg:col-span-4 space-y-5">
-            <p className="text-editorial text-[#52525B]">
-              Every garment is produced in measured batches by independent ateliers using traceable linen, khadi, wool, and vegetable-tanned leather.
-            </p>
-            <Link
-              href="/about"
-              className="inline-flex min-h-[48px] items-center gap-2 border border-[#141416] px-6 text-[15px] font-medium text-[#141416] hover:bg-[#141416] hover:text-white transition-colors"
-            >
-              Our Philosophy <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <Marquee
-        items={[
-          'Independent Fashion Houses',
-          'Small-Batch Tailoring',
-          '14-Day Free Size Exchange',
-          'Verified Craftsmanship',
-          'Escrow Buyer Protection',
-        ]}
-      />
-    </section>
-  );
-}
-
-export function CategoryCarousel({
-  categories,
-}: {
-  categories: Array<{ id: string; name: string; slug: string; imageUrl?: string | null; _count?: { products: number } }>;
-}) {
-  return (
-    <section className="container-editorial section-py space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7E5DF] pb-5">
-        <div>
-          <p className="kicker text-[#8C6239]">01 / COLLECTIONS</p>
-          <h2 className="font-display text-section-title font-semibold text-[#141416] mt-2">
-            Shop by Category
-          </h2>
-        </div>
-        <Link
-          href="/shop"
-          className="inline-flex min-h-[44px] items-center text-[15px] uppercase tracking-[0.06em] text-[#141416] hover:text-[#8C6239]"
-        >
-          View All Archive
-        </Link>
-      </div>
-
-      {/* Horizontal snap filmstrip on mobile/tablet, 6-col portrait grid on desktop */}
-      <div className="flex lg:grid lg:grid-cols-6 gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-minimal pb-2">
-        {categories.slice(0, 6).map((cat) => (
-          <Link
-            key={cat.id}
-            href={`/collections/${cat.slug}`}
-            className="group shrink-0 w-[62vw] sm:w-[34vw] lg:w-auto snap-start block space-y-3"
-          >
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F3EF]">
-              <SafeImage
-                src={cat.imageUrl || '/images/categories/men.webp'}
-                alt={cat.name}
-                fill
-                sizes="(min-width:1024px) 16vw, 45vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-            <div className="flex items-baseline justify-between">
-              <span className="text-base font-medium text-[#141416] group-hover:text-[#8C6239] transition-colors">
-                {cat.name}
-              </span>
-              <span className="text-sm text-[#71717A] tabular-nums">{cat._count?.products ?? 0}</span>
-            </div>
-          </Link>
         ))}
       </div>
     </section>
   );
 }
 
-export function FlashSaleSection({
-  endsAt,
-  products,
-}: {
-  endsAt: string;
-  products: ProductSummary[];
-}) {
-  const [secondsLeft, setSecondsLeft] = useState(18 * 3600);
-
-  useEffect(() => {
-    const update = () => {
-      const diff = Math.max(0, Math.floor((new Date(endsAt).getTime() - Date.now()) / 1000));
-      setSecondsLeft(diff);
-    };
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [endsAt]);
-
-  const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
-  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
-
-  const lead = products[0];
-  const rest = products.slice(1, 5);
-
+export function CategoryCarousel({ categories }: { categories: HomeCategory[] }) {
   return (
-    <section className="bg-[#141416] text-[#FAF9F6] section-py">
-      <div className="container-editorial space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-white/15 pb-6">
+    <section className="section-py border-b border-[#D2CFC5]">
+      <div className="container-monolith space-y-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="kicker text-[#D6C3A5]">02 / LIMITED BATCH FLASH DROP</p>
-            <h2 className="font-display text-section-title font-semibold mt-2">Deals of the Day</h2>
+            <p className="kicker text-[#C84B31]">02 / Index</p>
+            <h2 className="text-section-title mt-2">Shop by Category</h2>
           </div>
-
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2 font-display text-2xl font-semibold tabular-nums">
-              <span className="border border-white/25 px-3 py-1.5">{hrs}</span>
-              <span className="text-[#D6C3A5]">:</span>
-              <span className="border border-white/25 px-3 py-1.5">{mins}</span>
-              <span className="text-[#D6C3A5]">:</span>
-              <span className="border border-white/25 px-3 py-1.5">{secs}</span>
-            </div>
-            <Link
-              href="/shop?minDiscount=10"
-              className="text-[15px] uppercase tracking-[0.06em] text-[#D6C3A5] hover:text-white"
-            >
-              View All
-            </Link>
-          </div>
-        </div>
-
-        {/* Asymmetric 5+7 split: 1 large feature deal + 4 secondary deals */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {lead && (
-            <div className="lg:col-span-5 bg-[#FAF9F6] text-[#141416] p-5 flex flex-col justify-between">
-              <ProductCard product={lead} indexLabel="01 / LEAD DROP" showUnitsBar />
-            </div>
-          )}
-          <div className="lg:col-span-7 grid grid-cols-2 gap-5">
-            {rest.map((product, i) => (
-              <div key={product.id} className="bg-[#FAF9F6] text-[#141416] p-4">
-                <ProductCard product={product} indexLabel={`0${i + 2}`} showUnitsBar />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function CuratedShowcase({
-  title,
-  kicker,
-  subcategories,
-  products,
-  reverse = false,
-}: {
-  title: string;
-  kicker: string;
-  subcategories: Array<{ label: string; filterKey: string }>;
-  products: ProductSummary[];
-  reverse?: boolean;
-}) {
-  const [activeSub, setActiveSub] = useState<string>('all');
-
-  const filtered =
-    activeSub === 'all'
-      ? products
-      : products.filter(
-          (p) =>
-            p.category.slug === activeSub ||
-            p.title.toLowerCase().includes(activeSub.toLowerCase()),
-        );
-
-  const displayList = (filtered.length > 0 ? filtered : products).slice(0, 4);
-
-  const Rail = (
-    <div className="lg:col-span-4 border border-[#E7E5DF] bg-white p-8 flex flex-col justify-between space-y-8">
-      <div className="space-y-2">
-        <p className="kicker text-[#8C6239]">{kicker}</p>
-        <h2 className="font-display text-3xl lg:text-4xl font-semibold text-[#141416]">{title}</h2>
-      </div>
-
-      <div className="space-y-2">
-        <button
-          type="button"
-          onClick={() => setActiveSub('all')}
-          className={`w-full min-h-[48px] text-left px-4 text-[15px] transition-colors ${
-            activeSub === 'all'
-              ? 'bg-[#141416] text-white font-medium'
-              : 'text-[#52525B] hover:bg-[#F4F3EF]'
-          }`}
-        >
-          All Curated Pieces
-        </button>
-        {subcategories.map((sc) => (
-          <button
-            key={sc.filterKey}
-            type="button"
-            onClick={() => setActiveSub(sc.filterKey)}
-            className={`w-full min-h-[48px] text-left px-4 text-[15px] transition-colors ${
-              activeSub === sc.filterKey
-                ? 'bg-[#141416] text-white font-medium'
-                : 'text-[#52525B] hover:bg-[#F4F3EF]'
-            }`}
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-2 text-[15px] font-medium text-[#1B3B2B] underline underline-offset-4"
           >
-            {sc.label}
-          </button>
-        ))}
-      </div>
-
-      <Link
-        href="/shop"
-        className="inline-flex min-h-[44px] items-center gap-2 text-[15px] uppercase tracking-[0.06em] text-[#141416] hover:text-[#8C6239]"
-      >
-        <span>Explore Full Edit</span>
-        <ArrowRight className="h-4 w-4" />
-      </Link>
-    </div>
-  );
-
-  const Grid = (
-    <div className="lg:col-span-8 grid grid-cols-2 gap-6">
-      {displayList.map((p) => (
-        <ProductCard key={p.id} product={p} />
-      ))}
-    </div>
-  );
-
-  return (
-    <section className="container-editorial py-12 lg:py-20">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {reverse ? (
-          <>
-            {Grid}
-            {Rail}
-          </>
-        ) : (
-          <>
-            {Rail}
-            {Grid}
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
-
-export function LookbookBanners({ banners }: { banners: CampaignItem[] }) {
-  return (
-    <section className="space-y-6">
-      {/* Full-bleed cinematic lookbook */}
-      <Link
-        href="/collections/women"
-        className="group relative block h-[520px] sm:h-[640px] w-full overflow-hidden bg-[#141416]"
-      >
-        <SafeImage
-          src="/images/lookbook/editorial-wide.webp"
-          alt="Seasonal Lookbook"
-          fill
-          sizes="100vw"
-          className="object-cover opacity-75 transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/85 via-transparent to-transparent" />
-        <div className="container-editorial relative z-10 flex h-full flex-col justify-end pb-14 text-white">
-          <p className="kicker text-[#D6C3A5]">SEASONAL CAMPAIGN</p>
-          <h2 className="font-display text-section-title font-semibold mt-2 max-w-3xl">
-            Architectural Drape &amp; Natural Fibers
-          </h2>
-          <span className="mt-5 inline-flex items-center gap-2 text-[15px] uppercase tracking-[0.06em] text-[#D6C3A5]">
-            Explore Lookbook <ArrowRight className="h-4 w-4" />
-          </span>
+            View All Categories <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-      </Link>
 
-      {/* 50/50 Editorial Split */}
-      <div className="container-editorial py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {banners.slice(0, 2).map((b) => (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {categories.slice(0, 8).map((cat, idx) => (
             <Link
-              key={b.id}
-              href={b.ctaHref || '/shop'}
-              className="group relative aspect-[16/11] overflow-hidden bg-[#141416]"
+              key={cat.id}
+              href={`/collections/${cat.slug}`}
+              data-cursor="VIEW"
+              className="group block space-y-3"
             >
-              <SafeImage
-                src={b.imageUrl || '/images/lookbook/tailoring.webp'}
-                alt={b.title}
-                fill
-                sizes="(min-width:768px) 50vw, 100vw"
-                className="object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/85 via-transparent to-transparent" />
-              <div className="relative z-10 flex h-full flex-col justify-end p-8 sm:p-10 text-white">
-                <p className="kicker text-[#D6C3A5]">{b.kicker}</p>
-                <h3 className="font-display text-3xl font-semibold mt-1">{b.title}</h3>
-                {b.subtitle && <p className="text-base text-white/85 mt-2">{b.subtitle}</p>}
+              <div className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
+                <SafeImage
+                  src={cat.imageUrl || '/images/categories/men.webp'}
+                  alt={cat.name}
+                  fill
+                  sizes="(min-width:768px) 24vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <span className="absolute left-3 top-3 bg-[#F5F4F0]/95 px-2.5 py-1 text-[11px] font-semibold tabular-nums tracking-[0.14em] text-[#111111]">
+                  0{idx + 1}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-2">
+                <span className="font-display text-2xl text-[#111111] group-hover:text-[#1B3B2B]">
+                  {cat.name}
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-[#4A4A48] group-hover:text-[#C84B31]" />
               </div>
             </Link>
           ))}
@@ -471,81 +223,197 @@ export function LookbookBanners({ banners }: { banners: CampaignItem[] }) {
   );
 }
 
-export function DiscoveryAndBrands({
+export function FlashDealsSection({
   products,
-  vendors,
+  endsAt,
 }: {
-  products: ProductSummary[];
-  vendors: Array<{ id: string; storeName: string; slug: string; city?: string | null; ratingAvg?: string }>;
+  products: ProductCardData[];
+  endsAt?: string;
 }) {
-  const [tab, setTab] = useState('new_arrivals');
+  const [remaining, setRemaining] = useState('04 : 18 : 32');
 
-  const sorted = [...products].sort((a, b) => {
-    if (tab === 'under_budget') return Number(a.basePrice) - Number(b.basePrice);
-    if (tab === 'trending') return Number(b.ratingAvg) - Number(a.ratingAvg);
-    if (tab === 'best_sellers') return b.reviewCount - a.reviewCount;
-    return 0;
-  });
-
-  const filtered =
-    tab === 'under_budget' ? sorted.filter((p) => Number(p.basePrice) <= 3500) : sorted;
+  useEffect(() => {
+    const target = endsAt ? new Date(endsAt).getTime() : Date.now() + 5 * 3600 * 1000;
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      setRemaining(`${hrs} : ${mins} : ${secs}`);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [endsAt]);
 
   return (
-    <section className="bg-white border-t border-[#E7E5DF] section-py">
-      <div className="container-editorial space-y-16">
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <div>
-              <p className="kicker text-[#8C6239]">03 / CURATED DISCOVERY</p>
-              <h2 className="font-display text-section-title font-semibold text-[#141416] mt-2">
-                Archive Selection
-              </h2>
-            </div>
-            <Tabs
-              activeId={tab}
-              onChange={setTab}
-              layoutId="home-discovery-tabs"
-              tabs={[
-                { id: 'new_arrivals', label: 'New Arrivals' },
-                { id: 'best_sellers', label: 'Best Sellers' },
-                { id: 'trending', label: 'Trending Now' },
-                { id: 'under_budget', label: 'Under Budget' },
-              ]}
-            />
+    <section className="section-py bg-[#161A18] text-[#F5F4F0] border-b border-[#2A302C]">
+      <div className="container-monolith space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-[#2A302C] pb-8">
+          <div className="lg:col-span-7">
+            <p className="kicker text-[#C84B31]">03 / Limited Allocation</p>
+            <h2 className="text-section-title text-[#F5F4F0] mt-2">Deals of the Day</h2>
           </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {(filtered.length > 0 ? filtered : products).slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+          <div className="lg:col-span-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="kicker text-[#9A9890]">Window Closes In</p>
+              <p className="font-display text-4xl tabular-nums text-[#F5F4F0] mt-1">{remaining}</p>
+            </div>
+            <Link
+              href="/shop?minDiscount=10"
+              className="min-h-[48px] px-6 inline-flex items-center gap-2 bg-[#C84B31] text-white text-[15px] font-medium hover:bg-[#A63A23] transition-colors"
+            >
+              Shop Flash Sale <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
 
-        <div className="border-t border-[#E7E5DF] pt-12 space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="kicker text-[#52525B]">Verified Partner Houses</p>
-            <Link href="/vendors" className="text-[15px] uppercase tracking-[0.06em] text-[#141416] hover:text-[#8C6239]">
-              All Brands
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {products.slice(0, 4).map((p) => (
+            <div key={p.id} className="bg-[#F5F4F0] p-3 text-[#111111]">
+              <ProductCard product={p} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function EditorialProductGrid({
+  kicker,
+  title,
+  href,
+  products,
+}: {
+  kicker: string;
+  title: string;
+  href: string;
+  products: ProductCardData[];
+}) {
+  return (
+    <section className="section-py border-b border-[#D2CFC5]">
+      <div className="container-monolith space-y-12">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="kicker text-[#1B3B2B]">{kicker}</p>
+            <h2 className="text-section-title mt-2">{title}</h2>
+          </div>
+          <Link
+            href={href}
+            className="min-h-[48px] px-6 inline-flex items-center gap-2 border border-[#111111] text-[15px] font-medium hover:bg-[#111111] hover:text-[#F5F4F0] transition-colors"
+          >
+            View Archive <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+          {products.slice(0, 8).map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LookbookSpread() {
+  return (
+    <section className="section-py border-b border-[#D2CFC5] bg-[#EAE8E1]">
+      <div className="container-monolith grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-6 relative aspect-[4/5] bg-[#D2CFC5] overflow-hidden">
+          <SafeImage
+            src="/images/lookbook/linen-study.webp"
+            alt="Natural Linen Study"
+            fill
+            sizes="(min-width:1024px) 48vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div className="lg:col-span-6 space-y-8 lg:pl-8">
+          <p className="kicker text-[#C84B31]">05 / Editorial Monograph</p>
+          <h2 className="text-section-title text-[#111111]">
+            Woven for heat, cut for <span className="italic text-[#1B3B2B]">permanence</span>.
+          </h2>
+          <p className="text-editorial-lead">
+            Independent Bangladeshi mills and Dhaka pattern houses working in small runs of raw khadi, Belgian flax, and vegetable-dyed cotton.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/collections/shirts"
+              className="min-h-[52px] px-8 inline-flex items-center gap-2 bg-[#1B3B2B] text-[#F5F4F0] text-[15px] font-medium hover:bg-[#132B1F]"
+            >
+              Explore Linen Study <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/about"
+              className="min-h-[52px] px-8 inline-flex items-center border border-[#111111] text-[15px] font-medium hover:bg-[#111111] hover:text-[#F5F4F0]"
+            >
+              Read Manifesto
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {vendors.map((v, i) => (
-              <Link
-                key={v.id}
-                href={`/stores/${v.slug}`}
-                className="group border border-[#E7E5DF] bg-[#FAF9F6] p-6 hover:border-[#141416] transition-colors flex items-center justify-between"
-              >
-                <div>
-                  <span className="text-sm text-[#8C6239] tabular-nums">0{i + 1}</span>
-                  <p className="font-display text-xl font-semibold text-[#141416] group-hover:text-[#8C6239] transition-colors mt-1">
-                    {v.storeName}
-                  </p>
-                  <p className="text-sm text-[#71717A] mt-1">{v.city || 'Dhaka'}</p>
-                </div>
-                <ArrowRight className="h-5 w-5 text-[#71717A] group-hover:text-[#141416] transition-colors" />
-              </Link>
-            ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function VendorSpotlight({ vendors }: { vendors: HomeVendor[] }) {
+  const tickerItems = vendors.map((v) => `${v.storeName.toUpperCase()} — ${v.city || 'DHAKA'}`);
+
+  return (
+    <section className="border-b border-[#D2CFC5]">
+      <Marquee items={tickerItems.length ? tickerItems : ['SEREIN STUDIO', 'NOOR & LOOM', 'MONOLITH WEAR']} />
+      <div className="container-monolith section-py space-y-12">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="kicker text-[#1B3B2B]">06 / Independent Houses</p>
+            <h2 className="text-section-title mt-2">Featured Ateliers</h2>
           </div>
+          <Link
+            href="/vendors"
+            className="inline-flex items-center gap-2 text-[15px] font-medium text-[#1B3B2B] underline underline-offset-4"
+          >
+            All Verified Ateliers <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {vendors.slice(0, 3).map((v) => (
+            <Link
+              key={v.id}
+              href={`/stores/${v.slug}`}
+              data-cursor="EXPLORE"
+              className="group border border-[#D2CFC5] bg-[#FFFFFF] overflow-hidden flex flex-col"
+            >
+              <div className="relative aspect-[16/10] bg-[#EAE8E1] overflow-hidden">
+                <SafeImage
+                  src={v.bannerUrl || '/images/vendors/serein-cover.webp'}
+                  alt={v.storeName}
+                  fill
+                  sizes="(min-width:768px) 32vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="kicker text-[#C84B31]">{v.city || 'Dhaka'}</span>
+                    <span className="text-[14px] tabular-nums text-[#4A4A48]">
+                      Rating {Number(v.ratingAvg || 4.8).toFixed(1)}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-3xl text-[#111111] mt-2 group-hover:text-[#1B3B2B]">
+                    {v.storeName}
+                  </h3>
+                  <p className="text-[15px] text-[#4A4A48] mt-2 line-clamp-2">{v.bio}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 pt-4 text-[14px] font-medium text-[#1B3B2B]">
+                  Visit Studio <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

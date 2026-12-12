@@ -23,7 +23,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
     <StorefrontShell>
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 py-10">
         {/* Mobile Horizontal Tab Fallback */}
-        <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-minimal border-b border-[#E7E5DF] pb-3 mb-6">
+        <div className="flex lg:hidden items-center gap-2 overflow-x-auto scrollbar-minimal border-b border-[#D2CFC5] pb-3 mb-6">
           {NAV.map((item) => {
             const active = pathname === item.href;
             return (
@@ -31,7 +31,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={`px-3 py-1.5 text-xs whitespace-nowrap border ${
-                  active ? 'border-[#141416] bg-[#141416] text-white' : 'border-[#E7E5DF] bg-white text-[#52525B]'
+                  active ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D2CFC5] bg-white text-[#4A4A48]'
                 }`}
               >
                 {item.label}
@@ -43,8 +43,8 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Persistent Left Account Sidebar */}
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-28 border border-[#E7E5DF] bg-white p-6 space-y-6">
-              <p className="kicker text-[#8C6239]">Customer Account</p>
+            <div className="sticky top-28 border border-[#D2CFC5] bg-white p-6 space-y-6">
+              <p className="kicker text-[#1B3B2B]">Customer Account</p>
               <nav className="space-y-1.5">
                 {NAV.map((item) => {
                   const Icon = item.icon;
@@ -55,8 +55,8 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                       href={item.href}
                       className={`flex min-h-[48px] items-center gap-3.5 px-4 text-base transition-colors ${
                         active
-                          ? 'bg-[#141416] text-white font-medium'
-                          : 'text-[#52525B] hover:bg-[#F4F3EF] hover:text-[#141416]'
+                          ? 'bg-[#111111] text-white font-medium'
+                          : 'text-[#4A4A48] hover:bg-[#EAE8E1] hover:text-[#111111]'
                       }`}
                     >
                       <Icon className="h-5 w-5 shrink-0" />
@@ -65,7 +65,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                   );
                 })}
               </nav>
-              <div className="border-t border-[#E7E5DF] pt-4">
+              <div className="border-t border-[#D2CFC5] pt-4">
                 <LogoutButton className="text-base" />
               </div>
             </div>
