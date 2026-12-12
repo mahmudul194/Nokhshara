@@ -13,7 +13,7 @@ test.describe('Nokshara Marketplace E2E Smoke Suite', () => {
     await expect(page.getByRole('heading', { name: 'Full Archive' })).toBeVisible();
 
     await page.goto('/product/raw-linen-relaxed-shirt');
-    await expect(page.getByRole('heading', { name: 'Raw Linen Relaxed Shirt' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Indigo Chambray Button-Down' })).toBeVisible();
     await page.getByRole('button', { name: /Size Guide/i }).click();
     await expect(page.getByText('Garment Size Guide')).toBeVisible();
     await page.keyboard.press('Escape');

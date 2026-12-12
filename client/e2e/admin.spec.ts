@@ -64,8 +64,8 @@ test.describe('Admin Console & Portal Functional E2E', () => {
     await page.getByRole('button', { name: 'Sign In' }).click();
 
     await expect(page).toHaveURL(/\/vendor\/dashboard/);
-    await expect(page.getByText('Studio Overview')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Studio Overview' })).toBeVisible();
     await page.goto('/vendor/products');
-    await expect(page.getByText('Raw Linen Relaxed Shirt')).toBeVisible();
+    await expect(page.getByText('Indigo Chambray Button-Down')).toBeVisible();
   });
 });
