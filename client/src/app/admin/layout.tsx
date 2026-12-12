@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { m } from 'framer-motion';
+import { DURATION } from '@/lib/motion';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Bell, Layers, Menu, Search, ShieldAlert, Users, X } from 'lucide-react';
 import { LogoutButton } from '@/components/layout/LogoutButton';
@@ -176,7 +178,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className="p-6 sm:p-10 max-w-[1440px] w-full">{children}</main>
+        <main className="p-6 sm:p-10 max-w-[1440px] w-full">
+          <m.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: DURATION.micro }}
+          >
+            {children}
+          </m.div>
+        </main>
       </div>
     </div>
   );

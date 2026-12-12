@@ -1,49 +1,169 @@
+'use client';
+
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Transition, Variants } from 'framer-motion';
 
-export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
+export const EDITORIAL_EASE = EASE_OUT_EXPO;
+
+export const SOFT_SPRING: Transition = {
+  type: 'spring',
+  stiffness: 320,
+  damping: 28,
+  mass: 0.8,
+};
+
+export const DURATION = {
+  micro: 0.15,
+  ui: 0.3,
+  section: 0.6,
+  hero: 0.95,
+  page: 0.45,
+} as const;
+
+export const STAGGER = {
+  list: 0.04,
+  lines: 0.08,
+} as const;
 
 export const MOTION_DURATION = {
-  fast: 0.18,
-  drawer: 0.22,
-  medium: 0.42,
-  slow: 0.68,
+  fast: DURATION.micro,
+  drawer: DURATION.ui,
+  medium: DURATION.section,
+  slow: DURATION.hero,
 } as const;
 
 export const editorialTransition: Transition = {
-  duration: MOTION_DURATION.medium,
-  ease: EDITORIAL_EASE,
+  duration: DURATION.section,
+  ease: EASE_OUT_EXPO,
 };
 
 export const drawerTransition: Transition = {
-  duration: MOTION_DURATION.drawer,
-  ease: 'easeOut',
+  duration: DURATION.ui,
+  ease: EASE_OUT_EXPO,
 };
 
-export const fadeUpVariant: Variants = {
-  hidden: { opacity: 0, y: 18 },
+export const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 28 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: MOTION_DURATION.medium, ease: EDITORIAL_EASE },
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
   },
 };
 
-export const staggerContainerVariant: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.04,
-    },
-  },
-};
-
-export const clipRevealVariant: Variants = {
-  hidden: { opacity: 0, clipPath: 'inset(6% 0% 0% 0%)' },
+export const maskReveal: Variants = {
+  hidden: { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' },
   visible: {
     opacity: 1,
     clipPath: 'inset(0% 0% 0% 0%)',
-    transition: { duration: MOTION_DURATION.slow, ease: EDITORIAL_EASE },
+    transition: { duration: DURATION.section, ease: EASE_OUT_EXPO },
   },
 };
+
+export const lineReveal: Variants = {
+  hidden: { opacity: 0, y: '100%' },
+  visible: {
+    opacity: 1,
+    y: '0%',
+    transition: { duration: DURATION.hero, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const scaleIn: Variants = {
+  hidden: { opacity: 0, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: DURATION.ui, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const staggerContainer = (staggerChildren = STAGGER.list, delayChildren = 0.04): Variants => ({
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren, delayChildren },
+  },
+});
+
+export const fadeUpVariant = fadeUp;
+export const clipRevealVariant = maskReveal;
+export const staggerContainerVariant = staggerContainer();
+
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return reduced;
+}
+
+export function useIsTouchDevice(): boolean {
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  return isTouch;
+}
+
+// Single shared IntersectionObserver registry across the page
+const observerCallbacks = new WeakMap<Element, () => void>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function getSharedObserver(): IntersectionObserver | null {
+  if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return null;
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const cb = observerCallbacks.get(entry.target);
+            if (cb) {
+              cb();
+              observerCallbacks.delete(entry.target);
+              sharedObserver?.unobserve(entry.target);
+            }
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+  }
+  return sharedObserver;
+}
+
+export function useSharedInView<T extends HTMLElement>(): {
+  ref: RefObject<T | null>;
+  inView: boolean;
+} {
+  const ref = useRef<T | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || inView) return;
+    const obs = getSharedObserver();
+    if (!obs) {
+      setInView(true);
+      return;
+    }
+    observerCallbacks.set(el, () => setInView(true));
+    obs.observe(el);
+    return () => {
+      observerCallbacks.delete(el);
+      obs.unobserve(el);
+    };
+  }, [inView]);
+
+  return { ref, inView };
+}

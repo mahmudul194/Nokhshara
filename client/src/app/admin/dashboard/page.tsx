@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api';
 import { Price } from '@/components/ui/Price';
 import { DataTable } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
+import { CountUp } from '@/components/motion/MotionPrimitives';
 
 const ChartWrapper = dynamic(
   () => import('@/components/ui/ChartWrapper').then((m) => m.ChartWrapper),
@@ -57,15 +58,21 @@ export default function AdminDashboardPage() {
         </div>
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-2">
           <p className="kicker text-[#686865]">Active Vendors</p>
-          <p className="font-display text-3xl font-semibold tabular-nums">{data?.kpis.activeVendors ?? 0}</p>
+          <p className="font-display text-3xl font-semibold tabular-nums">
+            <CountUp value={data?.kpis.activeVendors ?? 0} />
+          </p>
         </div>
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-2">
           <p className="kicker text-[#686865]">Active SKUs</p>
-          <p className="font-display text-3xl font-semibold tabular-nums">{data?.kpis.activeSkus ?? 0}</p>
+          <p className="font-display text-3xl font-semibold tabular-nums">
+            <CountUp value={data?.kpis.activeSkus ?? 0} />
+          </p>
         </div>
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-2">
           <p className="kicker text-[#B71C1C]">Open Disputes</p>
-          <p className="font-display text-3xl font-semibold tabular-nums">{data?.kpis.openDisputes ?? 0}</p>
+          <p className="font-display text-3xl font-semibold tabular-nums">
+            <CountUp value={data?.kpis.openDisputes ?? 0} />
+          </p>
         </div>
       </div>
 

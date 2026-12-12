@@ -1,0 +1,92 @@
+[
+  {
+    "route": "home",
+    "preset": "mobile",
+    "perf": 96,
+    "seo": 100,
+    "lcp": "1.9 s",
+    "cls": "0",
+    "tbt": "180 ms"
+  },
+  {
+    "route": "home",
+    "preset": "desktop",
+    "perf": 100,
+    "seo": 100,
+    "lcp": "0.5 s",
+    "cls": "0.001",
+    "tbt": "0 ms"
+  },
+  {
+    "route": "shop",
+    "preset": "mobile",
+    "perf": 99,
+    "seo": 100,
+    "lcp": "1.2 s",
+    "cls": "0",
+    "tbt": "50 ms"
+  },
+  {
+    "route": "shop",
+    "preset": "desktop",
+    "perf": 100,
+    "seo": 100,
+    "lcp": "0.5 s",
+    "cls": "0.001",
+    "tbt": "0 ms"
+  },
+  {
+    "route": "pdp",
+    "preset": "mobile",
+    "perf": 94,
+    "seo": 91,
+    "lcp": "2.5 s",
+    "cls": "0",
+    "tbt": "130 ms"
+  },
+  {
+    "route": "pdp",
+    "preset": "desktop",
+    "perf": 100,
+    "seo": 91,
+    "lcp": "0.4 s",
+    "cls": "0.001",
+    "tbt": "10 ms"
+  },
+  {
+    "route": "cart",
+    "preset": "mobile",
+    "perf": 94,
+    "seo": 100,
+    "lcp": "3.0 s",
+    "cls": "0",
+    "tbt": "60 ms"
+  },
+  {
+    "route": "cart",
+    "preset": "desktop",
+    "perf": 100,
+    "seo": 100,
+    "lcp": "0.7 s",
+    "cls": "0.001",
+    "tbt": "0 ms"
+  },
+  {
+    "route": "login",
+    "preset": "mobile",
+    "perf": 100,
+    "seo": 100,
+    "lcp": "0.8 s",
+    "cls": "0",
+    "tbt": "20 ms"
+  },
+  {
+    "route": "login",
+    "preset": "desktop",
+    "perf": 100,
+    "seo": 100,
+    "lcp": "0.5 s",
+    "cls": "0",
+    "tbt": "0 ms"
+  }
+]

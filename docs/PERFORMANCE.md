@@ -70,4 +70,22 @@ Measured on production build (`NEXT_DIST_DIR=.next-v4 npm run build` + `npx next
 | `/admin/dashboard` | Build | — | — | — | — | — | 120 kB |
 | `/vendor/dashboard` | Build | — | — | — | — | — | 120 kB |
 
+## 4. Motion Layer (Post-Motion Audit on `.next-motion`)
+
+Measured on production build (`NEXT_DIST_DIR=.next-motion npm run build` + `npx next start -p 3006`, headless Microsoft Edge).
+
+| Route | Preset | Performance | SEO | LCP | CLS | TBT | First Load JS |
+|---|---|---|---|---|---|---|---|
+| `/` (Home) | Mobile | 96 | 100 | 1.9 s | 0 | 180 ms | 147 kB |
+| `/` (Home) | Desktop | 100 | 100 | 0.5 s | 0.001 | 0 ms | 147 kB |
+| `/shop` | Mobile | 99 | 100 | 1.2 s | 0 | 50 ms | 147 kB |
+| `/shop` | Desktop | 100 | 100 | 0.5 s | 0.001 | 0 ms | 147 kB |
+| `/product/[slug]` | Mobile | 94 | 91 | 2.5 s | 0 | 130 ms | 149 kB |
+| `/product/[slug]` | Desktop | 100 | 91 | 0.4 s | 0.001 | 10 ms | 149 kB |
+| `/cart` | Mobile | 94 | 100 | 3.0 s | 0 | 60 ms | 145 kB |
+| `/cart` | Desktop | 100 | 100 | 0.7 s | 0.001 | 0 ms | 145 kB |
+| `/login` | Mobile | 100 | 100 | 0.8 s | 0 | 20 ms | 134 kB |
+| `/login` | Desktop | 100 | 100 | 0.5 s | 0 | 0 ms | 134 kB |
+
+
 

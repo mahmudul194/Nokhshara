@@ -1,10 +1,25 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
-import { CustomCursor } from '@/components/ui/CustomCursor';
+
+const CustomCursor = dynamic(
+  () => import('@/components/ui/CustomCursor').then((m) => m.CustomCursor),
+  { ssr: false },
+);
+
+const BrandedIntro = dynamic(
+  () => import('@/components/motion/MotionPrimitives').then((m) => m.BrandedIntro),
+  { ssr: false },
+);
+
+const FlyToBagOverlay = dynamic(
+  () => import('@/components/motion/MotionPrimitives').then((m) => m.FlyToBagOverlay),
+  { ssr: false },
+);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -47,8 +62,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
+          <BrandedIntro />
           {children}
           <CustomCursor />
+          <FlyToBagOverlay />
         </MotionConfig>
       </LazyMotion>
     </QueryClientProvider>

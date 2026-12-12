@@ -1,17 +1,22 @@
+'use client';
+
 import Link from 'next/link';
+import { Reveal } from '@/components/motion/MotionPrimitives';
 
 export function SiteFooter() {
   return (
     <footer className="bg-[#161A18] text-[#F5F4F0] border-t border-[#2A302C]">
       <div className="container-monolith py-16 lg:py-24 space-y-16">
-        <div className="border-b border-[#2A302C] pb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <p className="font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.88] tracking-[-0.04em] text-[#F5F4F0]">
-            ROSHER
-          </p>
-          <p className="max-w-md text-[16px] text-[#C5C3BA] leading-relaxed">
-            Independent fashion houses, breathable natural textiles, and direct studio fulfillment across Bangladesh.
-          </p>
-        </div>
+        <Reveal>
+          <div className="border-b border-[#2A302C] pb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <p className="font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.88] tracking-[-0.04em] text-[#F5F4F0]">
+              ROSHER
+            </p>
+            <p className="max-w-md text-[16px] text-[#C5C3BA] leading-relaxed">
+              Independent fashion houses, breathable natural textiles, and direct studio fulfillment across Bangladesh.
+            </p>
+          </div>
+        </Reveal>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
           <div className="space-y-4">

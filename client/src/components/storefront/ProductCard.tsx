@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { m } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { Price } from '@/components/ui/Price';
 import { Badge } from '@/components/ui/Badge';
@@ -9,6 +10,8 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { apiFetch } from '@/lib/api';
+import { SOFT_SPRING } from '@/lib/motion';
+import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
 
 export interface ProductCardData {
   id: string;
@@ -62,9 +65,14 @@ export function ProductCard({
     ).values(),
   ).slice(0, 5);
 
-  const handleQuickAdd = (variant: ProductCardData['variants'][number]) => {
+  const handleQuickAdd = (
+    e: React.MouseEvent,
+    variant: ProductCardData['variants'][number],
+  ) => {
+    e.preventDefault();
     const avail = Math.max(0, variant.stockQty - variant.reservedQty);
     if (avail <= 0) return;
+    dispatchFlyToBag(e.clientX, e.clientY);
     addItem({
       variantId: variant.id,
       productId: product.id,
@@ -106,16 +114,18 @@ export function ProductCard({
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE8E1]">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
-          <SafeImage
-            src={primaryImg}
-            alt={product.title}
-            fill
-            priority={priority}
-            sizes="(min-width:1280px) 24vw, (min-width:768px) 33vw, 50vw"
-            className={`object-cover transition-transform duration-700 ease-out ${
-              hovered ? 'scale-[1.03]' : 'scale-100'
-            }`}
-          />
+          <m.div layoutId={`product-image-${product.slug}`} className="relative h-full w-full">
+            <SafeImage
+              src={primaryImg}
+              alt={product.title}
+              fill
+              priority={priority}
+              sizes="(min-width:1280px) 24vw, (min-width:768px) 33vw, 50vw"
+              className={`object-cover transition-transform duration-700 ease-out ${
+                hovered ? 'scale-[1.04]' : 'scale-100'
+              }`}
+            />
+          </m.div>
           {secondaryImg !== primaryImg && (
             <SafeImage
               src={secondaryImg}
@@ -129,22 +139,23 @@ export function ProductCard({
           )}
         </Link>
 
-        {/* Max 2 Badges */}
         <div className="absolute left-3 top-3 flex flex-col gap-1.5 pointer-events-none">
           {discountPct && <Badge variant="terracotta">-{discountPct}%</Badge>}
           {product.isFeatured && !discountPct && <Badge variant="pine">Archive</Badge>}
         </div>
 
-        <button
+        <m.button
           type="button"
           onClick={toggleWishlist}
           aria-label="Save to wishlist"
+          whileTap={{ scale: 0.85 }}
+          animate={wishlisted ? { scale: [1, 1.22, 1] } : { scale: 1 }}
+          transition={SOFT_SPRING}
           className="absolute right-3 top-3 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#F5F4F0]/90 text-[#111111] hover:text-[#C84B31] transition-colors cursor-pointer"
         >
           <Heart className={`h-4 w-4 ${wishlisted ? 'fill-[#C84B31] text-[#C84B31]' : ''}`} />
-        </button>
+        </m.button>
 
-        {/* Quick Size Add Bar (desktop hover, zero layout shift) */}
         {uniqueSizes.length > 0 && (
           <div
             data-cursor="QUICK ADD"
@@ -157,10 +168,7 @@ export function ProductCard({
                 key={variant.id}
                 type="button"
                 disabled={avail <= 0}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleQuickAdd(variant);
-                }}
+                onClick={(e) => handleQuickAdd(e, variant)}
                 className="min-h-[36px] min-w-[38px] px-2 text-[12px] font-medium border border-[#3B423D] hover:bg-[#C84B31] hover:border-[#C84B31] disabled:opacity-35 transition-colors cursor-pointer"
               >
                 {variant.sizeLabel}

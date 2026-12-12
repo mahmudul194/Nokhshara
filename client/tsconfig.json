@@ -33,9 +33,10 @@
     "**/*.tsx",
     ".next-after/types/**/*.ts",
     ".next-baseline/types/**/*.ts",
+    ".next-v4/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-v4/types/**/*.ts"
+    ".next-motion/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

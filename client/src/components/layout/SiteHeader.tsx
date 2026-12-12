@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, m } from 'framer-motion';
 import { ArrowUpRight, Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
@@ -9,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { LogoutButton } from './LogoutButton';
+import { DURATION, EASE_OUT_EXPO, SOFT_SPRING, STAGGER } from '@/lib/motion';
 
 const NAV_CATEGORIES = [
   {
@@ -68,9 +70,13 @@ const NAV_CATEGORIES = [
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [cartBounce, setCartBounce] = useState(false);
 
   const user = useAuthStore((s) => s.user);
   const cartItems = useCartStore((s) => s.items);
@@ -78,8 +84,36 @@ export function SiteHeader() {
   const openSearch = useUiStore((s) => s.openSearch);
 
   const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
-  const activeCategory = NAV_CATEGORIES.find((c) => c.label === hoveredCat);
+  const prevCount = useRef(cartCount);
+  const lastY = useRef(0);
 
+  useEffect(() => {
+    if (cartCount > prevCount.current) {
+      setCartBounce(true);
+      const t = setTimeout(() => setCartBounce(false), 380);
+      prevCount.current = cartCount;
+      return () => clearTimeout(t);
+    }
+    prevCount.current = cartCount;
+  }, [cartCount]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (y > 140 && y > lastY.current + 6) {
+        setHidden(true);
+        setHoveredCat(null);
+      } else if (y < lastY.current - 6 || y < 80) {
+        setHidden(false);
+      }
+      lastY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const activeCategory = NAV_CATEGORIES.find((c) => c.label === hoveredCat);
   const portalHref =
     user?.role === 'admin'
       ? '/admin/dashboard'
@@ -88,12 +122,16 @@ export function SiteHeader() {
         : '/account';
 
   return (
-    <header
+    <m.header
+      initial={false}
+      animate={{ y: hidden ? '-100%' : '0%' }}
+      transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
       onMouseLeave={() => setHoveredCat(null)}
-      className="sticky top-0 z-40 border-b border-[#D2CFC5] bg-[#F5F4F0]/95 backdrop-blur-md"
+      className={`sticky top-0 z-40 border-b border-[#D2CFC5] transition-colors duration-200 ${
+        scrolled ? 'bg-[#F5F4F0]/98 backdrop-blur-md' : 'bg-[#F5F4F0]/95 backdrop-blur-md'
+      }`}
     >
       <div className="container-monolith flex h-[76px] items-center justify-between gap-4">
-        {/* Left: Index Menu Trigger + Oversized Serif Wordmark */}
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -111,10 +149,9 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        {/* Center: Architectural Hairline-Divided Navigation */}
         <nav className="hidden lg:flex items-center divide-x divide-[#D2CFC5] border-x border-[#D2CFC5] h-full">
           {NAV_CATEGORIES.map((cat) => {
-            const active = hoveredCat === cat.label;
+            const active = hoveredCat === cat.label || pathname.startsWith(cat.href.split('?')[0]);
             return (
               <Link
                 key={cat.label}
@@ -131,7 +168,11 @@ export function SiteHeader() {
                 <span className="text-[11px] tabular-nums text-[#686865]">{cat.index}</span>
                 <span>{cat.label}</span>
                 {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]" />
+                  <m.span
+                    layoutId="header-active-bar"
+                    transition={SOFT_SPRING}
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]"
+                  />
                 )}
               </Link>
             );
@@ -139,14 +180,22 @@ export function SiteHeader() {
           <Link
             href="/vendors"
             onMouseEnter={() => setHoveredCat(null)}
-            className="flex items-center gap-2 px-5 h-full text-[15px] font-medium text-[#4A4A48] hover:text-[#1B3B2B] transition-colors"
+            className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
+              pathname.startsWith('/vendors') ? 'text-[#1B3B2B]' : 'text-[#4A4A48] hover:text-[#1B3B2B]'
+            }`}
           >
             <span className="text-[11px] tabular-nums text-[#686865]">06</span>
             <span>Ateliers</span>
+            {pathname.startsWith('/vendors') && (
+              <m.span
+                layoutId="header-active-bar"
+                transition={SOFT_SPRING}
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-[#C84B31]"
+              />
+            )}
           </Link>
         </nav>
 
-        {/* Right: Search, Wishlist, Account, Bag */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
@@ -181,77 +230,97 @@ export function SiteHeader() {
               )}
             </button>
 
-            {accountOpen && (
-              <div
-                onMouseLeave={() => setAccountOpen(false)}
-                className="absolute right-0 mt-2 w-64 border border-[#D2CFC5] bg-[#FFFFFF] p-5 space-y-3 z-50"
-              >
-                {user ? (
-                  <>
-                    <div className="border-b border-[#D2CFC5] pb-3">
-                      <p className="text-[16px] font-medium text-[#111111] truncate">{user.fullName}</p>
-                      <p className="kicker text-[#1B3B2B] mt-1">{user.role}</p>
-                    </div>
-                    <Link
-                      href={portalHref}
-                      onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#111111] hover:text-[#C84B31]"
-                    >
-                      Open Dashboard
-                    </Link>
-                    <Link
-                      href="/account/orders"
-                      onClick={() => setAccountOpen(false)}
-                      className="block py-1.5 text-[15px] text-[#4A4A48] hover:text-[#111111]"
-                    >
-                      Orders & Returns
-                    </Link>
-                    <div className="border-t border-[#D2CFC5] pt-2">
-                      <LogoutButton className="w-full text-left py-1.5 text-[15px] text-[#B71C1C]" />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-[48px] w-full items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px] font-medium"
-                    >
-                      Sign In
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex min-h-[48px] w-full items-center justify-center border border-[#D2CFC5] text-[#111111] text-[15px] font-medium hover:border-[#111111]"
-                    >
-                      Create Account
-                    </Link>
-                  </>
-                )}
-              </div>
-            )}
+            <AnimatePresence>
+              {accountOpen && (
+                <m.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: DURATION.micro, ease: EASE_OUT_EXPO }}
+                  onMouseLeave={() => setAccountOpen(false)}
+                  className="absolute right-0 mt-2 w-64 border border-[#D2CFC5] bg-[#FFFFFF] p-5 space-y-3 z-50"
+                >
+                  {user ? (
+                    <>
+                      <div className="border-b border-[#D2CFC5] pb-3">
+                        <p className="text-[16px] font-medium text-[#111111] truncate">{user.fullName}</p>
+                        <p className="kicker text-[#1B3B2B] mt-1">{user.role}</p>
+                      </div>
+                      <Link
+                        href={portalHref}
+                        onClick={() => setAccountOpen(false)}
+                        className="block py-1.5 text-[15px] text-[#111111] hover:text-[#C84B31]"
+                      >
+                        Open Dashboard
+                      </Link>
+                      <Link
+                        href="/account/orders"
+                        onClick={() => setAccountOpen(false)}
+                        className="block py-1.5 text-[15px] text-[#4A4A48] hover:text-[#111111]"
+                      >
+                        Orders & Returns
+                      </Link>
+                      <div className="border-t border-[#D2CFC5] pt-2">
+                        <LogoutButton className="w-full text-left py-1.5 text-[15px] text-[#B71C1C]" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex min-h-[48px] w-full items-center justify-center bg-[#1B3B2B] text-[#F5F4F0] text-[15px] font-medium"
+                      >
+                        Sign In
+                      </Link>
+                      <Link
+                        href="/register"
+                        onClick={() => setAccountOpen(false)}
+                        className="flex min-h-[48px] w-full items-center justify-center border border-[#D2CFC5] text-[#111111] text-[15px] font-medium hover:border-[#111111]"
+                      >
+                        Create Account
+                      </Link>
+                    </>
+                  )}
+                </m.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <button
+          <m.button
             type="button"
+            data-cart-target
             onClick={openCart}
             aria-label="Open bag"
-            className="flex min-h-[44px] items-center gap-2 bg-[#1B3B2B] px-3 sm:px-4 text-[#F5F4F0] hover:bg-[#132B1F] transition-colors cursor-pointer"
+            animate={cartBounce ? { scale: [1, 1.16, 1] } : { scale: 1 }}
+            transition={SOFT_SPRING}
+            className="flex min-h-[44px] items-center gap-2 bg-[#1B3B2B] px-3 sm:px-4 text-[#F5F4F0] hover:bg-[#132B1F] transition-colors cursor-pointer overflow-hidden"
           >
             <ShoppingBag className="h-4 w-4" />
-            <span className="text-[14px] font-medium tabular-nums">({cartCount})</span>
-          </button>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <m.span
+                key={cartCount}
+                initial={{ y: -12, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 12, opacity: 0 }}
+                transition={{ duration: DURATION.micro }}
+                className="text-[14px] font-medium tabular-nums inline-block"
+              >
+                ({cartCount})
+              </m.span>
+            </AnimatePresence>
+          </m.button>
         </div>
       </div>
 
-      {/* Desktop Mega-Menu */}
+      {/* Desktop Mega-Menu with Staggered Links & Cross-fade Image */}
       <AnimatePresence>
         {activeCategory && (
           <m.div
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
             className="hidden lg:block border-t border-[#D2CFC5] bg-[#FFFFFF]"
           >
             <div className="container-monolith py-10 grid grid-cols-12 gap-8 items-center">
@@ -267,25 +336,42 @@ export function SiteHeader() {
                 </Link>
               </div>
               <div className="col-span-5 grid grid-cols-2 gap-4">
-                {activeCategory.subcats.map((sub) => (
-                  <Link
+                {activeCategory.subcats.map((sub, i) => (
+                  <m.div
                     key={sub.label}
-                    href={sub.href}
-                    onClick={() => setHoveredCat(null)}
-                    className="border-b border-[#D2CFC5] py-3 text-[16px] text-[#111111] hover:text-[#C84B31] hover:border-[#C84B31] transition-colors"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: DURATION.ui, delay: i * STAGGER.list, ease: EASE_OUT_EXPO }}
                   >
-                    {sub.label}
-                  </Link>
+                    <Link
+                      href={sub.href}
+                      onClick={() => setHoveredCat(null)}
+                      className="block border-b border-[#D2CFC5] py-3 text-[16px] text-[#111111] hover:text-[#C84B31] hover:border-[#C84B31] transition-colors"
+                    >
+                      {sub.label}
+                    </Link>
+                  </m.div>
                 ))}
               </div>
               <div className="col-span-4 relative aspect-[4/3] overflow-hidden bg-[#EAE8E1]">
-                <SafeImage
-                  src={activeCategory.image}
-                  alt={activeCategory.label}
-                  fill
-                  sizes="400px"
-                  className="object-cover"
-                />
+                <AnimatePresence mode="wait">
+                  <m.div
+                    key={activeCategory.image}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
+                    className="relative h-full w-full"
+                  >
+                    <SafeImage
+                      src={activeCategory.image}
+                      alt={activeCategory.label}
+                      fill
+                      sizes="400px"
+                      className="object-cover"
+                    />
+                  </m.div>
+                </AnimatePresence>
               </div>
             </div>
           </m.div>
@@ -296,7 +382,11 @@ export function SiteHeader() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div
+            <m.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: DURATION.ui }}
               onClick={() => setMobileMenuOpen(false)}
               className="fixed inset-0 bg-[#161A18]/50"
             />
@@ -304,7 +394,7 @@ export function SiteHeader() {
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
               className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-[#F5F4F0] p-6 overflow-y-auto"
             >
               <div className="flex items-center justify-between border-b border-[#D2CFC5] pb-4">
@@ -319,16 +409,22 @@ export function SiteHeader() {
                 </button>
               </div>
               <div className="divide-y divide-[#D2CFC5] py-4">
-                {NAV_CATEGORIES.map((cat) => (
-                  <Link
+                {NAV_CATEGORIES.map((cat, idx) => (
+                  <m.div
                     key={cat.label}
-                    href={cat.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between py-4 text-[18px] font-medium text-[#111111]"
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * STAGGER.list, duration: DURATION.ui, ease: EASE_OUT_EXPO }}
                   >
-                    <span>{cat.label}</span>
-                    <span className="text-[12px] tabular-nums text-[#686865]">{cat.index}</span>
-                  </Link>
+                    <Link
+                      href={cat.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between py-4 text-[18px] font-medium text-[#111111]"
+                    >
+                      <span>{cat.label}</span>
+                      <span className="text-[12px] tabular-nums text-[#686865]">{cat.index}</span>
+                    </Link>
+                  </m.div>
                 ))}
                 <Link
                   href="/vendors"
@@ -366,6 +462,6 @@ export function SiteHeader() {
           </div>
         )}
       </AnimatePresence>
-    </header>
+    </m.header>
   );
 }

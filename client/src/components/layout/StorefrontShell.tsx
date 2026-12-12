@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { UtilityBar } from './UtilityBar';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { RouteTransition } from '@/components/motion/MotionPrimitives';
 
 const CartDrawer = dynamic(() => import('@/components/cart/CartDrawer').then((m) => m.CartDrawer), {
   ssr: false,
@@ -20,7 +21,9 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#111111]">
       <UtilityBar />
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <RouteTransition>{children}</RouteTransition>
+      </main>
       <SiteFooter />
       <CartDrawer />
       <PredictiveSearchDrawer />

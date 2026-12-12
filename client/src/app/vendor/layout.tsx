@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { m } from 'framer-motion';
+import { DURATION } from '@/lib/motion';
 import { BarChart3, Boxes, CreditCard, Megaphone, PackageCheck, Settings } from 'lucide-react';
 import { LogoutButton } from '@/components/layout/LogoutButton';
 
@@ -84,7 +86,16 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
           ))}
         </div>
 
-        <main className="p-5 sm:p-8 max-w-[1320px]">{children}</main>
+        <main className="p-5 sm:p-8 max-w-[1320px]">
+          <m.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: DURATION.micro }}
+          >
+            {children}
+          </m.div>
+        </main>
       </div>
     </div>
   );

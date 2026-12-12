@@ -1,6 +1,10 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { m } from 'framer-motion';
 import { SafeImage } from '@/components/ui/SafeImage';
+import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
 
 export function AuthSplitLayout({
   kicker,
@@ -43,7 +47,12 @@ export function AuthSplitLayout({
       </div>
 
       <div className="lg:col-span-6 flex flex-col justify-center px-6 py-12 sm:px-14 lg:px-20">
-        <div className="w-full max-w-[460px] mx-auto space-y-8">
+        <m.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.section, ease: EASE_OUT_EXPO }}
+          className="w-full max-w-[460px] mx-auto space-y-8"
+        >
           <div className="lg:hidden border-b border-[#D2CFC5] pb-4">
             <Link href="/" className="font-display text-3xl text-[#111111]">
               ROSHER
@@ -57,7 +66,7 @@ export function AuthSplitLayout({
           </div>
 
           {children}
-        </div>
+        </m.div>
       </div>
     </div>
   );

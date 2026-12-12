@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, m } from 'framer-motion';
 import { LayoutGrid, SlidersHorizontal, X } from 'lucide-react';
+import { DURATION, EASE_OUT_EXPO, STAGGER } from '@/lib/motion';
 import { ProductCard } from '@/components/storefront/ProductCard';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
@@ -222,16 +224,22 @@ export function CatalogClient({
           >
             <SlidersHorizontal className="h-4 w-4" /> Filters
           </Button>
-          {activeChips.map((chip) => (
-            <button
-              key={chip.label}
-              type="button"
-              onClick={chip.clear}
-              className="min-h-[40px] px-3 bg-[#1B3B2B] text-[#F5F4F0] text-[13px] inline-flex items-center gap-2 cursor-pointer"
-            >
-              {chip.label} <X className="h-3.5 w-3.5" />
-            </button>
-          ))}
+          <AnimatePresence>
+            {activeChips.map((chip) => (
+              <m.button
+                key={chip.label}
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: DURATION.micro }}
+                onClick={chip.clear}
+                className="min-h-[40px] px-3 bg-[#1B3B2B] text-[#F5F4F0] text-[13px] inline-flex items-center gap-2 cursor-pointer"
+              >
+                {chip.label} <X className="h-3.5 w-3.5" />
+              </m.button>
+            ))}
+          </AnimatePresence>
         </div>
 
         <div className="flex items-center gap-3 ml-auto">
@@ -303,8 +311,16 @@ export function CatalogClient({
               }`}
             >
               {filtered.map((product, idx) => (
-                <div
+                <m.div
                   key={product.id}
+                  layout
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: DURATION.ui,
+                    delay: idx < 8 ? idx * STAGGER.list : 0,
+                    ease: EASE_OUT_EXPO,
+                  }}
                   className={idx > 0 && idx % 6 === 5 && density === 4 ? 'md:col-span-2' : ''}
                 >
                   {idx > 0 && idx % 6 === 5 && density === 4 ? (
@@ -334,7 +350,7 @@ export function CatalogClient({
                   ) : (
                     <ProductCard product={product} priority={idx < 2} />
                   )}
-                </div>
+                </m.div>
               ))}
             </div>
           )}

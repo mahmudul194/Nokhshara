@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AnimatePresence, m } from 'framer-motion';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
@@ -8,6 +9,7 @@ import { Price } from '@/components/ui/Price';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
+import { DURATION, EASE_OUT_EXPO, STAGGER } from '@/lib/motion';
 
 const FREE_SHIPPING_THRESHOLD = 3500;
 
@@ -36,9 +38,12 @@ export function CartDrawer() {
               <span className="tabular-nums text-[#1B3B2B]">{progress}%</span>
             </div>
             <div className="h-1.5 w-full bg-[#EAE8E1] overflow-hidden">
-              <div
-                style={{ width: `${progress}%` }}
-                className="h-full bg-[#1B3B2B] transition-all duration-300"
+              <m.div
+                initial={false}
+                animate={{ scaleX: progress / 100 }}
+                transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
+                style={{ transformOrigin: 'left' }}
+                className="h-full w-full bg-[#1B3B2B]"
               />
             </div>
           </div>
@@ -55,66 +60,80 @@ export function CartDrawer() {
             </div>
           ) : (
             <div className="divide-y divide-[#D2CFC5]">
-              {items.map((item) => (
-                <div key={item.variantId} className="py-4 flex gap-4">
-                  <div className="relative w-20 aspect-[3/4] bg-[#EAE8E1] shrink-0 overflow-hidden">
-                    <SafeImage
-                      src={item.imageUrl}
-                      alt={item.title}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div>
-                      <p className="kicker text-[#4A4A48] truncate">{item.vendorName}</p>
-                      <Link
-                        href={`/product/${item.productSlug}`}
-                        onClick={closeCart}
-                        className="text-[16px] font-medium text-[#111111] hover:text-[#1B3B2B] line-clamp-1"
-                      >
-                        {item.title}
-                      </Link>
-                      <p className="text-[14px] text-[#4A4A48] mt-0.5">
-                        {item.colorName} / Size {item.sizeLabel}
-                      </p>
+              <AnimatePresence initial={false}>
+                {items.map((item, idx) => (
+                  <m.div
+                    key={item.variantId}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: 24 }}
+                    transition={{
+                      duration: DURATION.ui,
+                      delay: Math.min(idx, 6) * STAGGER.list,
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    className="py-4 flex gap-4"
+                  >
+                    <div className="relative w-20 aspect-[3/4] bg-[#EAE8E1] shrink-0 overflow-hidden">
+                      <SafeImage
+                        src={item.imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
                     </div>
-                    <div className="flex items-center justify-between mt-3">
-                      <div className="inline-flex items-center border border-[#D2CFC5] bg-[#FFFFFF]">
-                        <button
-                          type="button"
-                          onClick={() => updateQty(item.variantId, item.quantity - 1)}
-                          aria-label="Decrease quantity"
-                          className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1]"
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div>
+                        <p className="kicker text-[#4A4A48] truncate">{item.vendorName}</p>
+                        <Link
+                          href={`/product/${item.productSlug}`}
+                          onClick={closeCart}
+                          className="text-[16px] font-medium text-[#111111] hover:text-[#1B3B2B] line-clamp-1"
                         >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="w-8 text-center text-[14px] tabular-nums">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => updateQty(item.variantId, item.quantity + 1)}
-                          aria-label="Increase quantity"
-                          className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1]"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
+                          {item.title}
+                        </Link>
+                        <p className="text-[14px] text-[#4A4A48] mt-0.5">
+                          {item.colorName} / Size {item.sizeLabel}
+                        </p>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <Price amount={item.unitPrice * item.quantity} className="text-[16px] font-medium" />
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.variantId)}
-                          aria-label="Remove item"
-                          className="text-[#686865] hover:text-[#B71C1C]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                      <div className="flex items-center justify-between mt-3">
+                        <div className="inline-flex items-center border border-[#D2CFC5] bg-[#FFFFFF]">
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.variantId, item.quantity - 1)}
+                            aria-label="Decrease quantity"
+                            className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1] cursor-pointer"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-8 text-center text-[14px] tabular-nums">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.variantId, item.quantity + 1)}
+                            aria-label="Increase quantity"
+                            className="h-9 w-9 flex items-center justify-center hover:bg-[#EAE8E1] cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Price amount={item.unitPrice * item.quantity} className="text-[16px] font-medium" />
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.variantId)}
+                            aria-label="Remove item"
+                            className="text-[#686865] hover:text-[#B71C1C] cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              ))}
+                  </m.div>
+                ))}
+              </AnimatePresence>
             </div>
           )}
         </div>

@@ -4,7 +4,10 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, m } from 'framer-motion';
 import { Heart, Minus, Plus, Ruler, Star } from 'lucide-react';
+import { DURATION, EASE_OUT_EXPO, SOFT_SPRING, useSharedInView } from '@/lib/motion';
+import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
 import { Accordion } from '@/components/ui/Accordion';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -73,6 +76,9 @@ export function ProductDetailClient({
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [unit, setUnit] = useState<'cm' | 'in'>('cm');
   const [wishlisted, setWishlisted] = useState(false);
+  const [shakeSize, setShakeSize] = useState(false);
+  const [sizeWarning, setSizeWarning] = useState(false);
+  const { ref: fitRef, inView: fitInView } = useSharedInView<HTMLDivElement>();
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewBody, setReviewBody] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
@@ -88,8 +94,17 @@ export function ProductDetailClient({
     ? product.images
     : [{ url: '/images/products/shirt-1.webp', altText: product.title }];
 
-  const handleAdd = (goCheckout = false) => {
-    if (!activeVariant || available <= 0) return;
+  const handleAdd = (e: React.MouseEvent, goCheckout = false) => {
+    if (!activeVariant) {
+      setShakeSize(true);
+      setSizeWarning(true);
+      setTimeout(() => setShakeSize(false), 450);
+      return;
+    }
+    if (available <= 0) return;
+    if (!goCheckout) {
+      dispatchFlyToBag(e.clientX, e.clientY);
+    }
     addItem({
       variantId: activeVariant.id,
       productId: product.id,
@@ -161,14 +176,25 @@ export function ProductDetailClient({
         <div className="lg:col-span-7 space-y-6">
           <div className="lg:hidden space-y-3">
             <div className="relative aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
-              <SafeImage
-                src={images[mobileImageIdx]?.url || images[0].url}
-                alt={product.title}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-              />
+              <AnimatePresence mode="wait">
+                <m.div
+                  key={images[mobileImageIdx]?.url || images[0].url}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: DURATION.ui }}
+                  className="relative h-full w-full"
+                >
+                  <SafeImage
+                    src={images[mobileImageIdx]?.url || images[0].url}
+                    alt={product.title}
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover"
+                  />
+                </m.div>
+              </AnimatePresence>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {images.map((img, i) => (
@@ -188,16 +214,20 @@ export function ProductDetailClient({
 
           <div className="hidden lg:grid grid-cols-1 gap-6">
             {images.map((img, i) => (
-              <div key={`${img.url}-${i}`} className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden">
+              <m.div
+                key={`${img.url}-${i}`}
+                layoutId={i === 0 ? `product-image-${product.slug}` : undefined}
+                className="relative aspect-[4/5] bg-[#EAE8E1] overflow-hidden group"
+              >
                 <SafeImage
                   src={img.url}
                   alt={img.altText || `${product.title} plate ${i + 1}`}
                   fill
                   priority={i === 0}
                   sizes="55vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
-              </div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -262,7 +292,11 @@ export function ProductDetailClient({
                 <Ruler className="h-4 w-4" /> Size Guide
               </button>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <m.div
+              animate={shakeSize ? { x: [-6, 6, -4, 4, 0] } : { x: 0 }}
+              transition={{ duration: 0.35 }}
+              className="grid grid-cols-4 gap-2"
+            >
               {variantsForColor.map((v) => {
                 const avail = Math.max(0, v.stockQty - v.reservedQty);
                 const selected = v.id === activeVariant?.id;
@@ -271,7 +305,10 @@ export function ProductDetailClient({
                     key={v.id}
                     type="button"
                     disabled={avail <= 0}
-                    onClick={() => setSelectedVariantId(v.id)}
+                    onClick={() => {
+                      setSelectedVariantId(v.id);
+                      setSizeWarning(false);
+                    }}
                     className={`min-h-[48px] border text-[15px] font-medium transition-colors cursor-pointer ${
                       selected
                         ? 'border-[#1B3B2B] bg-[#1B3B2B] text-[#F5F4F0]'
@@ -282,7 +319,8 @@ export function ProductDetailClient({
                   </button>
                 );
               })}
-            </div>
+            </m.div>
+            {sizeWarning && <p className="text-[14px] text-[#B71C1C]">Please select a size first.</p>}
             <p className="text-[14px] text-[#4A4A48]">
               {available > 0 ? `${available} available in studio stock` : 'Currently out of stock'}
             </p>
@@ -314,24 +352,27 @@ export function ProductDetailClient({
                 variant="primary"
                 className="flex-1"
                 disabled={available <= 0}
-                onClick={() => handleAdd(false)}
+                onClick={(e) => handleAdd(e, false)}
               >
                 Add to Bag
               </Button>
-              <button
+              <m.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
+                animate={wishlisted ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+                transition={SOFT_SPRING}
                 onClick={() => setWishlisted((w) => !w)}
                 aria-label="Wishlist"
                 className="min-h-[48px] min-w-[48px] border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
               >
                 <Heart className={`h-5 w-5 ${wishlisted ? 'fill-[#C84B31] text-[#C84B31]' : ''}`} />
-              </button>
+              </m.button>
             </div>
             <Button
               variant="outline"
               className="w-full"
               disabled={available <= 0}
-              onClick={() => handleAdd(true)}
+              onClick={(e) => handleAdd(e, true)}
             >
               Buy Now
             </Button>
@@ -383,7 +424,7 @@ export function ProductDetailClient({
             <h2 className="font-display text-4xl mt-2">Fit & Reviews</h2>
           </div>
 
-          <div className="border border-[#D2CFC5] bg-[#FFFFFF] p-6 space-y-4">
+          <div ref={fitRef} className="border border-[#D2CFC5] bg-[#FFFFFF] p-6 space-y-4">
             <p className="kicker text-[#4A4A48]">Fit Consensus</p>
             {[
               { label: 'Runs Small', count: fitCounts.runs_small },
@@ -397,10 +438,13 @@ export function ProductDetailClient({
                     {Math.round((row.count / totalFit) * 100)}%
                   </span>
                 </div>
-                <div className="h-1.5 bg-[#EAE8E1]">
-                  <div
-                    className="h-full bg-[#1B3B2B]"
-                    style={{ width: `${Math.round((row.count / totalFit) * 100)}%` }}
+                <div className="h-1.5 bg-[#EAE8E1] overflow-hidden">
+                  <m.div
+                    initial={{ scaleX: 0 }}
+                    animate={fitInView ? { scaleX: row.count / totalFit } : { scaleX: 0 }}
+                    transition={{ duration: DURATION.section, ease: EASE_OUT_EXPO }}
+                    style={{ transformOrigin: 'left' }}
+                    className="h-full w-full bg-[#1B3B2B]"
                   />
                 </div>
               </div>
@@ -486,7 +530,7 @@ export function ProductDetailClient({
           <p className="text-[13px] text-[#4A4A48] truncate max-w-[140px]">{product.title}</p>
           <Price amount={activePrice} className="text-[17px] font-semibold text-[#1B3B2B]" />
         </div>
-        <Button variant="primary" disabled={available <= 0} onClick={() => handleAdd(false)}>
+        <Button variant="primary" disabled={available <= 0} onClick={(e) => handleAdd(e, false)}>
           Add to Bag
         </Button>
       </div>
