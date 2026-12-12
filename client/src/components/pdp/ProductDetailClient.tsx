@@ -375,7 +375,7 @@ export function ProductDetailClient({
                 type="button"
                 whileTap={{ scale: 0.85 }}
                 animate={wishlisted ? { scale: [1, 1.2, 1] } : { scale: 1 }}
-                transition={SOFT_SPRING}
+                transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
                 onClick={() => setWishlisted((w) => !w)}
                 aria-label="Wishlist"
                 className="min-h-[48px] min-w-[48px] border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"

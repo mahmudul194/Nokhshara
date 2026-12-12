@@ -298,7 +298,7 @@ export function SiteHeader() {
             onClick={openCart}
             aria-label="Open bag"
             animate={cartBounce ? { scale: [1, 1.16, 1] } : { scale: 1 }}
-            transition={SOFT_SPRING}
+            transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
             className="flex min-h-[44px] items-center gap-2 bg-[#1B3B2B] px-3 sm:px-4 text-[#F5F4F0] hover:bg-[#132B1F] transition-colors cursor-pointer overflow-hidden"
           >
             <ShoppingBag className="h-4 w-4" />

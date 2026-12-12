@@ -10,7 +10,7 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { useCartStore } from '@/stores/cartStore';
 import { useUiStore } from '@/stores/uiStore';
 import { apiFetch } from '@/lib/api';
-import { SOFT_SPRING } from '@/lib/motion';
+import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
 import { dispatchFlyToBag } from '@/components/motion/MotionPrimitives';
 import { CurtainLink } from '@/components/motion/CurtainTransition';
 
@@ -153,7 +153,7 @@ export function ProductCard({
           aria-label="Save to wishlist"
           whileTap={{ scale: 0.85 }}
           animate={wishlisted ? { scale: [1, 1.22, 1] } : { scale: 1 }}
-          transition={SOFT_SPRING}
+          transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
           className="absolute right-3 top-3 min-h-[44px] min-w-[44px] flex items-center justify-center bg-[#F5F4F0]/90 text-[#111111] hover:text-[#C84B31] transition-colors cursor-pointer"
         >
           <Heart className={`h-4 w-4 ${wishlisted ? 'fill-[#C84B31] text-[#C84B31]' : ''}`} />
