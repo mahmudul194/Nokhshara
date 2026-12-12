@@ -407,14 +407,27 @@ export class AdminService {
     return payout;
   }
 
-  async getCatalogAndCms() {
-    const [categories, sizeCharts, pendingProducts, campaigns, nominations, attrRow] = await Promise.all([
+  async getCatalogAndCms(q?: string, status?: string, page = 1, limit = 12) {
+    const skip = (Math.max(1, page) - 1) * limit;
+    const productWhere: Prisma.ProductWhereInput = {
+      ...(q ? { title: { contains: q, mode: 'insensitive' } } : {}),
+      ...(status && status !== 'all' ? { status: status as ProductStatus } : {}),
+    };
+    const [categories, sizeCharts, pendingProducts, products, totalProducts, campaigns, nominations, attrRow] = await Promise.all([
       this.prisma.category.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
       this.prisma.sizeChart.findMany(),
       this.prisma.product.findMany({
         where: { status: ProductStatus.pending },
         include: { vendor: { select: { storeName: true } }, category: { select: { name: true } } },
       }),
+      this.prisma.product.findMany({
+        where: productWhere,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: { vendor: { select: { storeName: true } }, category: { select: { id: true, name: true } } },
+      }),
+      this.prisma.product.count({ where: productWhere }),
       this.prisma.campaign.findMany({ orderBy: [{ type: 'asc' }, { sortOrder: 'asc' }] }),
       this.prisma.flashSaleItem.findMany({
         include: {
@@ -434,7 +447,16 @@ export class AdminService {
         { name: 'Terracotta', hex: '#C84B31' },
       ],
     };
-    return { categories, sizeCharts, pendingProducts, campaigns, nominations, attributes };
+    return {
+      categories,
+      sizeCharts,
+      pendingProducts,
+      products,
+      productsPagination: { page, limit, total: totalProducts, totalPages: Math.max(1, Math.ceil(totalProducts / limit)) },
+      campaigns,
+      nominations,
+      attributes,
+    };
   }
 
   async createCategory(
@@ -464,13 +486,14 @@ export class AdminService {
   async updateCategory(
     actorId: string,
     id: string,
-    body: { name?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
+    body: { name?: string; slug?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
     ip?: string,
   ) {
     const cat = await this.prisma.category.update({
       where: { id },
       data: {
         ...(body.name !== undefined ? { name: body.name.trim() } : {}),
+        ...(body.slug !== undefined ? { slug: body.slug.trim().toLowerCase() } : {}),
         ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
         ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
         ...(body.parentId !== undefined ? { parentId: body.parentId || null } : {}),
@@ -513,6 +536,33 @@ export class AdminService {
       ipAddress: ip,
     });
     return chart;
+  }
+
+  async updateProductByAdmin(
+    actorId: string,
+    productId: string,
+    body: { title?: string; basePrice?: number; categoryId?: string; status?: ProductStatus; isFeatured?: boolean },
+    ip?: string,
+  ) {
+    const prod = await this.prisma.product.update({
+      where: { id: productId },
+      data: {
+        ...(body.title !== undefined ? { title: body.title.trim() } : {}),
+        ...(body.basePrice !== undefined ? { basePrice: Number(body.basePrice) } : {}),
+        ...(body.categoryId !== undefined ? { categoryId: body.categoryId } : {}),
+        ...(body.status !== undefined ? { status: body.status } : {}),
+        ...(body.isFeatured !== undefined ? { isFeatured: Boolean(body.isFeatured) } : {}),
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'PRODUCT_UPDATED_BY_ADMIN',
+      entityType: 'product',
+      entityId: productId,
+      metadata: body,
+      ipAddress: ip,
+    });
+    return prod;
   }
 
   async moderateProduct(
@@ -790,8 +840,12 @@ export class AdminController {
   }
 
   @Get('catalog')
-  catalog() {
-    return this.service.getCatalogAndCms();
+  catalog(
+    @Query('q') q?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
+  ) {
+    return this.service.getCatalogAndCms(q, status, Number(page || 1), 12);
   }
 
   @Post('categories')
@@ -807,10 +861,20 @@ export class AdminController {
   updateCategory(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body() body: { name?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
+    @Body() body: { name?: string; slug?: string; sortOrder?: number; isActive?: boolean; parentId?: string | null },
     @Req() req: Request,
   ) {
     return this.service.updateCategory(user.sub, id, body, req.ip);
+  }
+
+  @Patch('products/:id')
+  updateProduct(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: { title?: string; basePrice?: number; categoryId?: string; status?: ProductStatus; isFeatured?: boolean },
+    @Req() req: Request,
+  ) {
+    return this.service.updateProductByAdmin(user.sub, id, body, req.ip);
   }
 
   @Post('size-charts')

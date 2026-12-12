@@ -2,40 +2,41 @@
 
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
+import { Price } from '@/components/ui/Price';
 import { DataTable } from '@/components/ui/Table';
 import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
 
+interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+interface CatalogProductItem {
+  id: string;
+  title: string;
+  basePrice: string;
+  status: 'draft' | 'pending' | 'published' | 'archived';
+  isFeatured: boolean;
+  vendor: { storeName: string };
+  category: { id: string; name: string };
+}
+
 interface AdminCatalogResponse {
-  categories: Array<{
-    id: string;
-    name: string;
-    slug: string;
-    parentId?: string | null;
-    sortOrder: number;
-    isActive: boolean;
-  }>;
+  categories: CategoryItem[];
   sizeCharts: Array<{ id: string; name: string; categoryHint?: string | null }>;
   pendingProducts: Array<{ id: string; title: string; vendor: { storeName: string }; category: { name: string } }>;
-  campaigns: Array<{
-    id: string;
-    type: string;
-    title: string;
-    imageUrl?: string | null;
-    startsAt?: string | null;
-    endsAt?: string | null;
-    isActive: boolean;
-  }>;
-  nominations: Array<{
-    id: string;
-    discountPct: number;
-    isApproved: boolean;
-    product: { title: string };
-    vendor: { storeName: string };
-  }>;
+  products: CatalogProductItem[];
+  productsPagination: { page: number; total: number; totalPages: number };
   attributes?: {
     fabricTags?: string[];
     colorSwatches?: Array<{ name: string; hex: string }>;
@@ -44,14 +45,24 @@ interface AdminCatalogResponse {
 
 export default function AdminCatalogPage() {
   const queryClient = useQueryClient();
+  const [prodQ, setProdQ] = useState('');
+  const [prodStatus, setProdStatus] = useState('all');
+  const [prodPage, setProdPage] = useState(1);
+
   const { data } = useQuery({
-    queryKey: ['admin-catalog'],
-    queryFn: () => apiFetch<AdminCatalogResponse>('/admin/catalog'),
+    queryKey: ['admin-catalog', prodQ, prodStatus, prodPage],
+    queryFn: () =>
+      apiFetch<AdminCatalogResponse>(
+        `/admin/catalog?q=${encodeURIComponent(prodQ)}&status=${prodStatus}&page=${prodPage}`,
+      ),
   });
 
   const [catName, setCatName] = useState('');
   const [catSlug, setCatSlug] = useState('');
   const [catParentId, setCatParentId] = useState('');
+  const [editCat, setEditCat] = useState<CategoryItem | null>(null);
+  const [editProd, setEditProd] = useState<CatalogProductItem | null>(null);
+
   const [chartName, setChartName] = useState('');
   const [chartHint, setChartHint] = useState('');
   const [fabricInput, setFabricInput] = useState('');
@@ -88,7 +99,10 @@ export default function AdminCatalogPage() {
     }
   };
 
-  const updateCategory = async (id: string, patch: { isActive?: boolean; sortOrder?: number }) => {
+  const updateCategory = async (
+    id: string,
+    patch: { name?: string; slug?: string; parentId?: string | null; isActive?: boolean; sortOrder?: number },
+  ) => {
     try {
       await apiFetch(`/admin/categories/${id}`, {
         method: 'PATCH',
@@ -98,6 +112,40 @@ export default function AdminCatalogPage() {
       notify('success', 'Category updated');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Failed to update category');
+    }
+  };
+
+  const handleSaveEditCategory = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editCat) return;
+    await updateCategory(editCat.id, {
+      name: editCat.name,
+      slug: editCat.slug,
+      parentId: editCat.parentId || null,
+      isActive: editCat.isActive,
+    });
+    setEditCat(null);
+  };
+
+  const handleSaveEditProduct = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editProd) return;
+    try {
+      await apiFetch(`/admin/products/${editProd.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: editProd.title,
+          basePrice: Number(editProd.basePrice),
+          categoryId: editProd.category.id,
+          status: editProd.status,
+          isFeatured: editProd.isFeatured,
+        }),
+      });
+      setEditProd(null);
+      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
+      notify('success', 'Product catalog entry updated');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to update product');
     }
   };
 
@@ -189,6 +237,14 @@ export default function AdminCatalogPage() {
                   <span className="ml-2 text-sm text-[#686865]">({c.slug})</span>
                 </div>
                 <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={`Edit ${c.name}`}
+                    onClick={() => setEditCat({ ...c })}
+                    className="h-9 w-9 border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
                   <button
                     type="button"
                     aria-label={`Move ${c.name} up`}
@@ -347,6 +403,196 @@ export default function AdminCatalogPage() {
           ))}
         </DataTable>
       </section>
+
+      {/* S4: All Marketplace Products Catalog Editor */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="kicker text-[#4A4A48]">04 / All Marketplace Products ({data?.productsPagination?.total ?? 0})</h2>
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="text"
+              value={prodQ}
+              onChange={(e) => {
+                setProdQ(e.target.value);
+                setProdPage(1);
+              }}
+              placeholder="Search product title..."
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
+            />
+            <select
+              value={prodStatus}
+              onChange={(e) => {
+                setProdStatus(e.target.value);
+                setProdPage(1);
+              }}
+              className="min-h-[44px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
+            >
+              <option value="all">All Statuses</option>
+              <option value="published">Published</option>
+              <option value="pending">Pending</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+        </div>
+
+        <DataTable headers={['Title', 'Vendor', 'Category', 'Base Price', 'Status', 'Action']}>
+          {(data?.products || []).map((p) => (
+            <tr key={p.id}>
+              <td>
+                <p className="font-medium text-[#111111]">{p.title}</p>
+                {p.isFeatured && <span className="text-[12px] uppercase tracking-[0.1em] text-[#1B3B2B]">Featured</span>}
+              </td>
+              <td>{p.vendor.storeName}</td>
+              <td>{p.category.name}</td>
+              <td className="tabular-nums"><Price amount={p.basePrice} /></td>
+              <td>
+                <Badge tone={p.status === 'published' ? 'success' : p.status === 'archived' ? 'danger' : 'warning'}>
+                  {p.status}
+                </Badge>
+              </td>
+              <td>
+                <Button size="sm" variant="outline" onClick={() => setEditProd({ ...p })}>
+                  Edit
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+
+        {data?.productsPagination && data.productsPagination.totalPages > 1 && (
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="outline" size="sm" disabled={prodPage <= 1} onClick={() => setProdPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <span className="text-[14px] tabular-nums text-[#4A4A48]">
+              Page {prodPage} of {data.productsPagination.totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={prodPage >= data.productsPagination.totalPages}
+              onClick={() => setProdPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </section>
+
+      <Modal open={Boolean(editCat)} onClose={() => setEditCat(null)} title={`Edit Category — ${editCat?.name}`}>
+        {editCat && (
+          <form onSubmit={handleSaveEditCategory} className="space-y-4">
+            <Input
+              label="Category Name"
+              required
+              value={editCat.name}
+              onChange={(e) => setEditCat({ ...editCat, name: e.target.value })}
+            />
+            <Input
+              label="Slug"
+              required
+              value={editCat.slug}
+              onChange={(e) => setEditCat({ ...editCat, slug: e.target.value })}
+            />
+            <div className="space-y-2">
+              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                Parent Category
+              </label>
+              <select
+                value={editCat.parentId || ''}
+                onChange={(e) => setEditCat({ ...editCat, parentId: e.target.value || null })}
+                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+              >
+                <option value="">Top-Level Category</option>
+                {(data?.categories || [])
+                  .filter((c) => c.id !== editCat.id)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+              </select>
+            </div>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editCat.isActive}
+                onChange={(e) => setEditCat({ ...editCat, isActive: e.target.checked })}
+                className="h-4 w-4 accent-[#1B3B2B]"
+              />
+              <span className="text-[15px]">Category Active</span>
+            </label>
+            <Button type="submit" className="w-full">Save Category</Button>
+          </form>
+        )}
+      </Modal>
+
+      <Modal open={Boolean(editProd)} onClose={() => setEditProd(null)} title={`Edit Product — ${editProd?.title}`}>
+        {editProd && (
+          <form onSubmit={handleSaveEditProduct} className="space-y-4">
+            <Input
+              label="Product Title"
+              required
+              value={editProd.title}
+              onChange={(e) => setEditProd({ ...editProd, title: e.target.value })}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Base Price (BDT)"
+                type="number"
+                required
+                value={editProd.basePrice}
+                onChange={(e) => setEditProd({ ...editProd, basePrice: e.target.value })}
+              />
+              <div className="space-y-2">
+                <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                  Category
+                </label>
+                <select
+                  value={editProd.category.id}
+                  onChange={(e) =>
+                    setEditProd({
+                      ...editProd,
+                      category: { id: e.target.value, name: catLookup[e.target.value] || editProd.category.name },
+                    })
+                  }
+                  className="min-h-[52px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                >
+                  {(data?.categories || []).map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div className="space-y-2">
+                <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
+                  Status
+                </label>
+                <select
+                  value={editProd.status}
+                  onChange={(e) => setEditProd({ ...editProd, status: e.target.value as CatalogProductItem['status'] })}
+                  className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                >
+                  <option value="published">Published</option>
+                  <option value="pending">Pending</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </div>
+              <label className="flex items-center gap-3 pt-6 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editProd.isFeatured}
+                  onChange={(e) => setEditProd({ ...editProd, isFeatured: e.target.checked })}
+                  className="h-4 w-4 accent-[#1B3B2B]"
+                />
+                <span className="text-[15px]">Featured on Storefront</span>
+              </label>
+            </div>
+            <Button type="submit" className="w-full">Save Product Changes</Button>
+          </form>
+        )}
+      </Modal>
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
