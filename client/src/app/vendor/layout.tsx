@@ -26,7 +26,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F5F4F0] flex flex-col lg:flex-row">
-      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col justify-between border-r border-[#D2CFC5] bg-white p-6">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto w-[264px] shrink-0 flex-col justify-between border-r border-[#D2CFC5] bg-white p-6">
         <div className="space-y-8">
           <div>
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-[#111111]">
