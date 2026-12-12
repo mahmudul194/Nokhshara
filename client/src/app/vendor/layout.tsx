@@ -75,7 +75,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`px-3 py-1 text-xs whitespace-nowrap border ${
+              className={`min-h-[44px] flex items-center px-3.5 text-[13px] whitespace-nowrap border ${
                 pathname.startsWith(item.href)
                   ? 'border-[#111111] bg-[#111111] text-white'
                   : 'border-[#D2CFC5] text-[#4A4A48]'
@@ -86,7 +86,7 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
           ))}
         </div>
 
-        <main className="p-5 sm:p-8 max-w-[1320px]">
+        <main className="p-4 sm:p-8 max-w-[1320px]">
           <m.div
             key={pathname}
             initial={{ opacity: 0 }}

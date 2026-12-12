@@ -31,7 +31,7 @@ export function DataTable<T>({
               {headers.map((h) => (
                 <th
                   key={h}
-                  className="px-5 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#4A4A48]"
+                  className="px-4 sm:px-5 py-3.5 sm:py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#4A4A48] whitespace-nowrap"
                 >
                   {h}
                 </th>
@@ -57,7 +57,7 @@ export function DataTable<T>({
             {cols.map((col) => (
               <th
                 key={col.key}
-                className={`px-5 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#4A4A48] ${
+                className={`px-4 sm:px-5 py-3.5 sm:py-4 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#4A4A48] whitespace-nowrap ${
                   col.align === 'right' ? 'text-right' : 'text-left'
                 }`}
               >

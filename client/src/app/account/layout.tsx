@@ -71,7 +71,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
-          <div className="lg:col-span-9">{children}</div>
+          <div className="lg:col-span-9 min-w-0">{children}</div>
         </div>
       </div>
     </StorefrontShell>

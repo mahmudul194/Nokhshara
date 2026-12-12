@@ -120,8 +120,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <div className="text-sm text-[#686865] truncate">
-              <span>Admin</span>
-              <span className="mx-2">/</span>
+              <span className="hidden sm:inline">Admin</span>
+              <span className="hidden sm:inline mx-2">/</span>
               <span className="font-medium text-[#111111]">{currentNav.label}</span>
             </div>
           </div>
@@ -156,7 +156,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               {notifOpen && (
                 <div
                   onMouseLeave={() => setNotifOpen(false)}
-                  className="absolute right-0 mt-2 w-72 border border-[#D2CFC5] bg-white p-4 space-y-3 z-50"
+                  className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] border border-[#D2CFC5] bg-white p-4 space-y-3 z-50"
                 >
                   <p className="kicker text-[#1B3B2B]">Action Required ({pendingTotal})</p>
                   <div className="divide-y divide-[#D2CFC5] text-[14px]">

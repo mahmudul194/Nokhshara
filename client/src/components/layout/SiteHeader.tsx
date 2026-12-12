@@ -160,7 +160,7 @@ export function SiteHeader() {
                 href={cat.href}
                 label={cat.label}
                 onMouseEnter={() => setHoveredCat(cat.label)}
-                className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
+                className={`relative flex items-center gap-2 px-3.5 xl:px-5 h-full text-[15px] font-medium transition-colors ${
                   cat.label === 'Sale'
                     ? 'text-[#C84B31]'
                     : active
@@ -184,7 +184,7 @@ export function SiteHeader() {
             href="/vendors"
             label="Ateliers"
             onMouseEnter={() => setHoveredCat(null)}
-            className={`relative flex items-center gap-2 px-5 h-full text-[15px] font-medium transition-colors ${
+            className={`relative flex items-center gap-2 px-3.5 xl:px-5 h-full text-[15px] font-medium transition-colors ${
               pathname.startsWith('/vendors') ? 'text-[#1B3B2B]' : 'text-[#4A4A48] hover:text-[#1B3B2B]'
             }`}
           >
@@ -242,7 +242,7 @@ export function SiteHeader() {
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: DURATION.micro, ease: EASE_OUT_EXPO }}
                   onMouseLeave={() => setAccountOpen(false)}
-                  className="absolute right-0 mt-2 w-64 border border-[#D2CFC5] bg-[#FFFFFF] p-5 space-y-3 z-50"
+                  className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] border border-[#D2CFC5] bg-[#FFFFFF] p-5 space-y-3 z-50"
                 >
                   {user ? (
                     <>
