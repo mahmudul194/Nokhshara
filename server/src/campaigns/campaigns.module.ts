@@ -9,11 +9,34 @@ class SubscribeNewsletterDto {
   email!: string;
 }
 
-const PRODUCT_CARD_INCLUDE = {
+const PRODUCT_CARD_SELECT = {
+  id: true,
+  slug: true,
+  title: true,
+  basePrice: true,
+  gender: true,
+  isFeatured: true,
+  status: true,
+  salesCount: true,
   vendor: { select: { id: true, storeName: true, slug: true, ratingAvg: true } },
   category: { select: { id: true, name: true, slug: true } },
-  images: { orderBy: { sortOrder: 'asc' as const } },
-  variants: true,
+  images: {
+    take: 2,
+    orderBy: { sortOrder: 'asc' as const },
+    select: { id: true, url: true, colorName: true },
+  },
+  variants: {
+    select: {
+      id: true,
+      colorName: true,
+      colorHex: true,
+      sizeLabel: true,
+      price: true,
+      salePrice: true,
+      stockQty: true,
+      reservedQty: true,
+    },
+  },
 };
 
 @Injectable()
@@ -64,7 +87,7 @@ export class CampaignsService {
             take: 8,
             include: {
               product: {
-                include: PRODUCT_CARD_INCLUDE,
+                select: PRODUCT_CARD_SELECT,
               },
             },
           },
@@ -74,13 +97,13 @@ export class CampaignsService {
         where: { status: ProductStatus.published },
         orderBy: [{ createdAt: 'desc' }],
         take: 8,
-        include: PRODUCT_CARD_INCLUDE,
+        select: PRODUCT_CARD_SELECT,
       }),
       this.prisma.product.findMany({
         where: { status: ProductStatus.published },
         orderBy: [{ salesCount: 'desc' }, { createdAt: 'desc' }],
         take: 8,
-        include: PRODUCT_CARD_INCLUDE,
+        select: PRODUCT_CARD_SELECT,
       }),
     ]);
 
@@ -96,7 +119,7 @@ export class CampaignsService {
         },
         orderBy: { salesCount: 'desc' },
         take: 4,
-        include: PRODUCT_CARD_INCLUDE,
+        select: PRODUCT_CARD_SELECT,
       });
     }
 
