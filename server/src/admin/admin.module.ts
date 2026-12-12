@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -13,6 +14,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import * as argon2 from 'argon2';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import {
   CampaignType,
@@ -191,6 +193,180 @@ export class AdminService {
       ipAddress: ip,
     });
     return vendor;
+  }
+
+  async getUsers(q?: string, role?: string, page = 1, limit = 15) {
+    const skip = (Math.max(1, page) - 1) * limit;
+    const where: Prisma.UserWhereInput = {
+      ...(q
+        ? {
+            OR: [
+              { fullName: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+              { phone: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+      ...(role && role !== 'all' ? { role: role as UserRole } : {}),
+    };
+
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          role: true,
+          emailVerified: true,
+          isActive: true,
+          createdAt: true,
+          vendor: { select: { id: true, storeName: true, slug: true, status: true } },
+          _count: { select: { orders: true, reviews: true } },
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return {
+      users,
+      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    };
+  }
+
+  async updateUser(
+    actorId: string,
+    userId: string,
+    body: { role?: UserRole; isActive?: boolean; emailVerified?: boolean },
+    ip?: string,
+  ) {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(body.role !== undefined ? { role: body.role } : {}),
+        ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
+        ...(body.emailVerified !== undefined ? { emailVerified: Boolean(body.emailVerified) } : {}),
+      },
+      select: { id: true, email: true, role: true, isActive: true, emailVerified: true },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'USER_UPDATED',
+      entityType: 'user',
+      entityId: userId,
+      metadata: body,
+      ipAddress: ip,
+    });
+    return user;
+  }
+
+  async createVendorByAdmin(
+    actorId: string,
+    body: {
+      ownerName: string;
+      email: string;
+      phone?: string;
+      password?: string;
+      storeName: string;
+      slug: string;
+      city?: string;
+      niche?: string;
+      bio?: string;
+      commissionPct?: number;
+    },
+    ip?: string,
+  ) {
+    const cleanSlug = body.slug
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (!cleanSlug || !body.storeName?.trim() || !body.email?.trim()) {
+      throw new BadRequestException('Store name, slug, and owner email are required');
+    }
+
+    const existingSlug = await this.prisma.vendor.findUnique({ where: { slug: cleanSlug } });
+    if (existingSlug) {
+      throw new BadRequestException(`Store slug "${cleanSlug}" is already taken`);
+    }
+
+    let owner = await this.prisma.user.findUnique({ where: { email: body.email.trim().toLowerCase() } });
+    if (!owner) {
+      const passwordHash = await argon2.hash(body.password || 'Vendor@12345');
+      owner = await this.prisma.user.create({
+        data: {
+          email: body.email.trim().toLowerCase(),
+          phone: body.phone?.trim() || null,
+          fullName: body.ownerName?.trim() || body.storeName.trim(),
+          passwordHash,
+          role: UserRole.vendor,
+          emailVerified: true,
+        },
+      });
+    } else {
+      const existingVendorForOwner = await this.prisma.vendor.findUnique({ where: { ownerId: owner.id } });
+      if (existingVendorForOwner) {
+        throw new BadRequestException('This user already owns a vendor store');
+      }
+      if (owner.role === UserRole.customer) {
+        owner = await this.prisma.user.update({
+          where: { id: owner.id },
+          data: { role: UserRole.vendor },
+        });
+      }
+    }
+
+    const vendor = await this.prisma.vendor.create({
+      data: {
+        ownerId: owner.id,
+        storeName: body.storeName.trim(),
+        slug: cleanSlug,
+        city: body.city?.trim() || 'Dhaka',
+        niche: body.niche?.trim() || 'Minimalist Apparel',
+        bio: body.bio?.trim() || 'Curated independent fashion house on Rosher.',
+        logoUrl: '/images/vendors/serein-logo.webp',
+        bannerUrl: '/images/vendors/serein-cover.webp',
+        status: VendorStatus.approved,
+        commissionPct: body.commissionPct ?? 10,
+      },
+    });
+
+    await this.audit.log({
+      actorId,
+      action: 'VENDOR_CREATED_BY_ADMIN',
+      entityType: 'vendor',
+      entityId: vendor.id,
+      metadata: { storeName: vendor.storeName, slug: vendor.slug, email: owner.email },
+      ipAddress: ip,
+    });
+
+    return vendor;
+  }
+
+  async getPayouts(status?: string, page = 1, limit = 15) {
+    const skip = (Math.max(1, page) - 1) * limit;
+    const where: Prisma.VendorPayoutWhereInput =
+      status && status !== 'all' ? { status: status as PayoutStatus } : {};
+
+    const [payouts, total] = await Promise.all([
+      this.prisma.vendorPayout.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: { vendor: { select: { id: true, storeName: true, slug: true } } },
+      }),
+      this.prisma.vendorPayout.count({ where }),
+    ]);
+
+    return {
+      payouts,
+      pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    };
   }
 
   async overrideCommission(actorId: string, vendorId: string, commissionPct: number, ip?: string) {
@@ -729,6 +905,51 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.service.updateSetting(user.sub, key, value, req.ip);
+  }
+
+  @Get('users')
+  users(
+    @Query('q') q?: string,
+    @Query('role') role?: string,
+    @Query('page') page?: string,
+  ) {
+    return this.service.getUsers(q, role, Number(page || 1), 15);
+  }
+
+  @Patch('users/:id')
+  updateUser(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: { role?: UserRole; isActive?: boolean; emailVerified?: boolean },
+    @Req() req: Request,
+  ) {
+    return this.service.updateUser(user.sub, id, body, req.ip);
+  }
+
+  @Post('vendors')
+  createVendor(
+    @CurrentUser() user: AuthUser,
+    @Body()
+    body: {
+      ownerName: string;
+      email: string;
+      phone?: string;
+      password?: string;
+      storeName: string;
+      slug: string;
+      city?: string;
+      niche?: string;
+      bio?: string;
+      commissionPct?: number;
+    },
+    @Req() req: Request,
+  ) {
+    return this.service.createVendorByAdmin(user.sub, body, req.ip);
+  }
+
+  @Get('payouts')
+  payouts(@Query('status') status?: string, @Query('page') page?: string) {
+    return this.service.getPayouts(status, Number(page || 1), 15);
   }
 }
 

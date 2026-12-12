@@ -6,15 +6,30 @@ import { usePathname, useRouter } from 'next/navigation';
 import { m } from 'framer-motion';
 import { DURATION } from '@/lib/motion';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Bell, Layers, Menu, Search, ShieldAlert, Users, X } from 'lucide-react';
+import {
+  Activity,
+  Bell,
+  Image as ImageIcon,
+  Layers,
+  Menu,
+  Search,
+  ShieldAlert,
+  Store,
+  UserCheck,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { LogoutButton } from '@/components/layout/LogoutButton';
 import { useAuthStore } from '@/stores/authStore';
 import { apiFetch } from '@/lib/api';
 
 const NAV = [
   { href: '/admin/dashboard', label: 'Command Center', icon: Activity },
-  { href: '/admin/vendors', label: 'Vendors & Payouts', icon: Users },
-  { href: '/admin/catalog', label: 'Catalog & CMS', icon: Layers },
+  { href: '/admin/users', label: 'User Directory', icon: UserCheck },
+  { href: '/admin/vendors', label: 'Vendors & KYC', icon: Store },
+  { href: '/admin/payouts', label: 'Vendor Payouts', icon: Wallet },
+  { href: '/admin/catalog', label: 'Catalog & Attributes', icon: Layers },
+  { href: '/admin/campaigns', label: 'CMS & Campaigns', icon: ImageIcon },
   { href: '/admin/operations', label: 'Orders & Gateways', icon: ShieldAlert },
 ];
 
@@ -161,7 +176,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       <span className="font-semibold tabular-nums">{overview?.queues?.pendingProducts?.length ?? 0}</span>
                     </Link>
                     <Link
-                      href="/admin/vendors"
+                      href="/admin/payouts"
                       onClick={() => setNotifOpen(false)}
                       className="flex justify-between py-2.5 hover:text-[#1B3B2B]"
                     >

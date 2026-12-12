@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
         <div className="border border-[#D2CFC5] bg-white p-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="kicker text-[#4A4A48]">Pending Payouts</p>
-            <Link href="/admin/vendors" className="text-sm underline font-medium">Settle</Link>
+            <Link href="/admin/payouts" className="text-sm underline font-medium">Settle</Link>
           </div>
           {(data?.queues.pendingPayouts || []).map((po) => (
             <div key={po.id} className="flex items-center justify-between text-[15px] border-b border-[#D2CFC5] pb-3">

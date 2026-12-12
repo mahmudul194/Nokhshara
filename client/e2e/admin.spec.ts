@@ -12,15 +12,25 @@ test.describe('Admin Console & Portal Functional E2E', () => {
     await expect(page.getByText('Total GMV')).toBeVisible();
     await expect(page.getByText('Serein Studio').first()).toBeVisible({ timeout: 10000 });
 
+    await page.goto('/admin/users');
+    await expect(page.getByRole('heading', { name: 'User Directory' })).toBeVisible();
+
     await page.goto('/admin/vendors');
-    await expect(page.getByRole('heading', { name: 'Vendors & Payout Control' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Vendors & KYC Control' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '+ Add Vendor' })).toBeVisible();
     await expect(page.getByText('01 / Vendor KYC Applications Queue')).toBeVisible();
 
+    await page.goto('/admin/payouts');
+    await expect(page.getByRole('heading', { name: 'Vendor Payouts' })).toBeVisible();
+
     await page.goto('/admin/catalog');
-    await expect(page.getByRole('heading', { name: 'Catalog, Banners & Campaigns' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Catalog, Categories & Attributes' })).toBeVisible();
     await expect(page.getByText('01 / Category Tree Manager')).toBeVisible();
     await expect(page.getByText('Fabric Tags Registry')).toBeVisible();
     await expect(page.getByText('Color Swatch Registry')).toBeVisible();
+
+    await page.goto('/admin/campaigns');
+    await expect(page.getByRole('heading', { name: 'Banners, Lookbooks & Flash Sales' })).toBeVisible();
 
     await page.goto('/admin/operations');
     await expect(page.getByRole('heading', { name: 'Global Orders, Gateways & Audit' })).toBeVisible();

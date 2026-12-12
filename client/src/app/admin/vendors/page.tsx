@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Price } from '@/components/ui/Price';
+import { Input } from '@/components/ui/Input';
 import { DataTable } from '@/components/ui/Table';
 import { Modal } from '@/components/ui/Modal';
 import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
@@ -46,10 +46,21 @@ export default function AdminVendorsPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [commInputs, setCommInputs] = useState<Record<string, string>>({});
-  const [refInputs, setRefInputs] = useState<Record<string, string>>({});
   const [kycPreviewUrl, setKycPreviewUrl] = useState<string | null>(null);
   const [infoModal, setInfoModal] = useState<{ id: string; storeName: string } | null>(null);
   const [infoNote, setInfoNote] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
+  const [newVendor, setNewVendor] = useState({
+    ownerName: '',
+    email: '',
+    phone: '',
+    password: '',
+    storeName: '',
+    slug: '',
+    city: 'Dhaka',
+    niche: 'Minimalist Apparel',
+    commissionPct: '10',
+  });
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = (tone: 'success' | 'error', text: string) =>
@@ -95,26 +106,45 @@ export default function AdminVendorsPage() {
     }
   };
 
-  const handlePayout = async (id: string, status: 'paid' | 'rejected') => {
+  const handleCreateVendor = async (e: FormEvent) => {
+    e.preventDefault();
     try {
-      await apiFetch(`/admin/payouts/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status, refNo: refInputs[id] || `TX-${Date.now()}` }),
+      await apiFetch('/admin/vendors', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...newVendor,
+          commissionPct: Number(newVendor.commissionPct || 10),
+        }),
+      });
+      setAddOpen(false);
+      setNewVendor({
+        ownerName: '',
+        email: '',
+        phone: '',
+        password: '',
+        storeName: '',
+        slug: '',
+        city: 'Dhaka',
+        niche: 'Minimalist Apparel',
+        commissionPct: '10',
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
-      notify('success', `Payout marked ${status}`);
+      notify('success', 'Vendor created and approved');
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Payout update failed');
+      notify('error', err instanceof Error ? err.message : 'Failed to create vendor');
     }
   };
 
   return (
     <div className="space-y-12">
-      <div className="border-b border-[#D2CFC5] pb-5">
-        <p className="kicker text-[#1B3B2B]">SELLER GOVERNANCE</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-          Vendors &amp; Payout Control
-        </h1>
+      <div className="border-b border-[#D2CFC5] pb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="kicker text-[#1B3B2B]">SELLER GOVERNANCE</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
+            Vendors &amp; KYC Control
+          </h1>
+        </div>
+        <Button onClick={() => setAddOpen(true)}>+ Add Vendor</Button>
       </div>
 
       {/* S1: Vendor Applications Queue */}
@@ -239,45 +269,83 @@ export default function AdminVendorsPage() {
         )}
       </section>
 
-      {/* S3: Payout Withdrawal Queue */}
-      <section className="space-y-4">
-        <h2 className="kicker text-[#4A4A48]">03 / Payout Withdrawal Queue</h2>
-        <DataTable headers={['Vendor', 'Amount', 'Target', 'Status', 'Bank/Tx Ref', 'Action']}>
-          {(data?.payouts || []).map((p) => (
-            <tr key={p.id}>
-              <td className="font-medium">{p.vendor.storeName}</td>
-              <td><Price amount={p.amount} /></td>
-              <td>{p.method.toUpperCase()} ({p.target})</td>
-              <td>
-                <Badge tone={p.status === 'paid' ? 'sage' : p.status === 'rejected' ? 'crimson' : 'amber'}>
-                  {p.status}
-                </Badge>
-              </td>
-              <td>
-                {p.status === 'requested' ? (
-                  <input
-                    type="text"
-                    placeholder="Bank Ref #"
-                    value={refInputs[p.id] ?? ''}
-                    onChange={(e) => setRefInputs({ ...refInputs, [p.id]: e.target.value })}
-                    className="min-h-[44px] w-36 border border-[#D2CFC5] px-3 text-[15px]"
-                  />
-                ) : (
-                  <span>{p.refNo || '-'}</span>
-                )}
-              </td>
-              <td>
-                {p.status === 'requested' && (
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => handlePayout(p.id, 'paid')}>Mark Paid</Button>
-                    <Button size="sm" variant="danger" onClick={() => handlePayout(p.id, 'rejected')}>Reject</Button>
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      </section>
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Approved Vendor">
+        <form onSubmit={handleCreateVendor} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Store Name"
+              required
+              value={newVendor.storeName}
+              onChange={(e) => {
+                const storeName = e.target.value;
+                const autoSlug = storeName
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-|-$/g, '');
+                setNewVendor((prev) => ({
+                  ...prev,
+                  storeName,
+                  slug: prev.slug ? prev.slug : autoSlug,
+                }));
+              }}
+            />
+            <Input
+              label="Store Slug"
+              required
+              value={newVendor.slug}
+              onChange={(e) => setNewVendor({ ...newVendor, slug: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Owner Full Name"
+              required
+              value={newVendor.ownerName}
+              onChange={(e) => setNewVendor({ ...newVendor, ownerName: e.target.value })}
+            />
+            <Input
+              label="Owner Email"
+              type="email"
+              required
+              value={newVendor.email}
+              onChange={(e) => setNewVendor({ ...newVendor, email: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Phone (Optional)"
+              value={newVendor.phone}
+              onChange={(e) => setNewVendor({ ...newVendor, phone: e.target.value })}
+            />
+            <Input
+              label="Initial Password (if new user)"
+              type="password"
+              placeholder="Default: Vendor@12345"
+              value={newVendor.password}
+              onChange={(e) => setNewVendor({ ...newVendor, password: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Input
+              label="City"
+              value={newVendor.city}
+              onChange={(e) => setNewVendor({ ...newVendor, city: e.target.value })}
+            />
+            <Input
+              label="Niche"
+              value={newVendor.niche}
+              onChange={(e) => setNewVendor({ ...newVendor, niche: e.target.value })}
+            />
+            <Input
+              label="Commission %"
+              type="number"
+              value={newVendor.commissionPct}
+              onChange={(e) => setNewVendor({ ...newVendor, commissionPct: e.target.value })}
+            />
+          </div>
+          <Button type="submit" className="w-full">Create &amp; Approve Vendor</Button>
+        </form>
+      </Modal>
 
       <Modal open={Boolean(kycPreviewUrl)} onClose={() => setKycPreviewUrl(null)} title="KYC Signed Document">
         <div className="space-y-4 text-base">
