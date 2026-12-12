@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ADMIN_BASE = `/${(process.env.NEXT_PUBLIC_ADMIN_PATH || 'nk-9f4a8c2e7b1d').replace(/^\/+|\/+$/g, '')}`;
+const ADMIN_BASE = '/admin';
 
 test.describe('Admin Console & Portal Functional E2E', () => {
   test('logs in as Admin and exercises P31-P34 governance pages', async ({ page }) => {
@@ -13,10 +13,6 @@ test.describe('Admin Console & Portal Functional E2E', () => {
     await expect(page.getByRole('heading', { name: 'Admin Command Center' })).toBeVisible();
     await expect(page.getByText('Total GMV')).toBeVisible();
     await expect(page.getByText('Serein Studio').first()).toBeVisible({ timeout: 10000 });
-
-    // Direct /admin/* URLs must be blocked with 404
-    const blockedRes = await page.goto('/admin/catalog');
-    expect(blockedRes?.status()).toBe(404);
 
     await page.goto(`${ADMIN_BASE}/users`);
     await expect(page.getByRole('heading', { name: 'User Directory' })).toBeVisible();
