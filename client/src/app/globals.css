@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #FFFFFF;
+  --alabaster: #FAF9F6;
+  --surface: #F4F3EF;
+  --ink: #141416;
+  --ink-soft: #18181B;
+  --muted: #52525B;
+  --muted-light: #71717A;
+  --accent-bronze: #8C6239;
+  --accent-sand: #D6C3A5;
+  --hairline: #E7E5DF;
+  --semantic-sage: #166534;
+  --semantic-crimson: #9F1239;
+  --semantic-amber: #92400E;
+}
+
+@layer base {
+  html {
+    background-color: var(--alabaster);
+    color: var(--ink);
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.kicker {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Custom 4px minimal scrollbars */
+.scrollbar-minimal::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 22, 0.22);
+  border-radius: 2px;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 20, 22, 0.4);
+}
+
+/* Shimmer placeholder */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #F4F3EF 25%, #ECEAE3 50%, #F4F3EF 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
