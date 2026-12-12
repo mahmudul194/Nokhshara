@@ -11,12 +11,7 @@ import {
   type HomeVendor,
 } from '@/components/home/HomeSections';
 import type { ProductCardData } from '@/components/storefront/ProductCard';
-import {
-  FALLBACK_CATEGORIES,
-  FALLBACK_PRODUCTS,
-  FALLBACK_VENDORS,
-  serverApiGet,
-} from '@/lib/storefront-data';
+import { serverApiGet } from '@/lib/storefront-data';
 
 export const revalidate = 60;
 
@@ -36,21 +31,19 @@ export default async function HomePage() {
     heroSlides: [],
     sidePromos: [],
     flashSales: [],
-    categories: FALLBACK_CATEGORIES,
-    newArrivals: FALLBACK_PRODUCTS,
-    bestSellers: FALLBACK_PRODUCTS,
-    flashDeals: FALLBACK_PRODUCTS.slice(0, 4),
-    featuredVendors: FALLBACK_VENDORS,
+    categories: [],
+    newArrivals: [],
+    bestSellers: [],
+    flashDeals: [],
+    featuredVendors: [],
   });
 
   return (
     <StorefrontShell>
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
-      <CategoryCarousel
-        categories={homeData.categories?.length ? homeData.categories : FALLBACK_CATEGORIES}
-      />
+      <CategoryCarousel categories={homeData.categories ?? []} />
       <FlashDealsSection
-        products={homeData.flashDeals?.length ? homeData.flashDeals : FALLBACK_PRODUCTS.slice(0, 4)}
+        products={homeData.flashDeals ?? []}
         endsAt={homeData.flashSales?.[0]?.endsAt}
       />
       <EditorialProductGrid
@@ -58,7 +51,7 @@ export default async function HomePage() {
         title="New Arrivals"
         href="/shop?sort=newest"
         variant="new"
-        products={homeData.newArrivals?.length ? homeData.newArrivals : FALLBACK_PRODUCTS}
+        products={homeData.newArrivals ?? []}
       />
       <LookbookSpread />
       <EditorialProductGrid
@@ -66,11 +59,9 @@ export default async function HomePage() {
         title="Best Sellers"
         href="/shop?sort=best_selling"
         variant="best"
-        products={homeData.bestSellers?.length ? homeData.bestSellers : FALLBACK_PRODUCTS}
+        products={homeData.bestSellers ?? []}
       />
-      <VendorSpotlight
-        vendors={homeData.featuredVendors?.length ? homeData.featuredVendors : FALLBACK_VENDORS}
-      />
+      <VendorSpotlight vendors={homeData.featuredVendors ?? []} />
     </StorefrontShell>
   );
 }

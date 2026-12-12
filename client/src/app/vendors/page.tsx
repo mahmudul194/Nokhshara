@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { VendorsDirectoryClient } from '@/components/vendor-store/VendorsDirectoryClient';
-import { FALLBACK_VENDORS, serverApiGet } from '@/lib/storefront-data';
+import { serverApiGet, type FALLBACK_VENDORS } from '@/lib/storefront-data';
 
 export const metadata: Metadata = {
   title: 'Partner Fashion Houses',
@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default async function VendorsPage() {
-  const vendors = await serverApiGet<typeof FALLBACK_VENDORS>('/vendors', FALLBACK_VENDORS);
+  const vendors = await serverApiGet<typeof FALLBACK_VENDORS>('/vendors', []);
   return (
     <StorefrontShell>
-      <VendorsDirectoryClient vendors={vendors.length ? vendors : FALLBACK_VENDORS} />
+      <VendorsDirectoryClient vendors={vendors} />
     </StorefrontShell>
   );
 }

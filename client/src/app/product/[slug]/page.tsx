@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { ProductDetailClient } from '@/components/pdp/ProductDetailClient';
-import { FALLBACK_PRODUCTS, serverApiGet } from '@/lib/storefront-data';
+import { serverApiGet, type FALLBACK_PRODUCTS } from '@/lib/storefront-data';
 
 export async function generateMetadata({
   params,
@@ -10,10 +10,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const fallback = FALLBACK_PRODUCTS.find((p) => p.slug === slug) || FALLBACK_PRODUCTS[0];
-  const data = await serverApiGet<{ product: typeof fallback }>(`/catalog/products/${slug}`, {
-    product: fallback,
-  });
+  const data = await serverApiGet<{ product: (typeof FALLBACK_PRODUCTS)[0] } | null>(
+    `/catalog/products/${slug}`,
+    null,
+  );
+  if (!data?.product) {
+    return { title: 'Product Not Found' };
+  }
   return {
     title: data.product.title,
     description: `${data.product.title} by ${data.product.vendor.storeName}. ${data.product.fabricSpec || ''}`,
@@ -31,7 +34,6 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const fallbackProd = FALLBACK_PRODUCTS.find((p) => p.slug === slug);
 
   const data = await serverApiGet<{
     product: (typeof FALLBACK_PRODUCTS)[0] & {
@@ -41,16 +43,7 @@ export default async function ProductDetailPage({
     fitCounts: { runs_small: number; true_to_size: number; runs_large: number };
     completeTheLook: typeof FALLBACK_PRODUCTS;
     related: typeof FALLBACK_PRODUCTS;
-  } | null>(`/catalog/products/${slug}`, fallbackProd ? {
-    product: {
-      ...fallbackProd,
-      description: `Crafted in small batches by ${fallbackProd.vendor.storeName}.`,
-      reviews: [],
-    },
-    fitCounts: { runs_small: 1, true_to_size: 8, runs_large: 1 },
-    completeTheLook: FALLBACK_PRODUCTS.slice(1, 5),
-    related: FALLBACK_PRODUCTS.slice(0, 4),
-  } : null);
+  } | null>(`/catalog/products/${slug}`, null);
 
   if (!data) {
     notFound();

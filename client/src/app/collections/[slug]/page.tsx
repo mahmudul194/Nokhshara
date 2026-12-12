@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { CatalogClient } from '@/components/catalog/CatalogClient';
-import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS, serverApiGet } from '@/lib/storefront-data';
+import { serverApiGet } from '@/lib/storefront-data';
 import type { ProductSummary } from '@/types/api';
 
 export async function generateMetadata({
@@ -27,10 +27,9 @@ export default async function CollectionPage({
   const label = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   const data = await serverApiGet<{ items: ProductSummary[] }>(
     `/catalog/products?category=${encodeURIComponent(slug)}&limit=48`,
-    { items: FALLBACK_PRODUCTS },
+    { items: [] },
   );
-  const products = data.items?.length ? data.items : FALLBACK_PRODUCTS;
-  const matchedCat = FALLBACK_CATEGORIES.find((c) => c.slug === slug);
+  const products = data.items ?? [];
 
   return (
     <StorefrontShell>
@@ -39,7 +38,7 @@ export default async function CollectionPage({
         description={`Focused ${label.toLowerCase()} edit crafted with traceable natural fibers and restrained tailoring.`}
         initialProducts={products}
         initialCategory={slug}
-        heroImage={matchedCat?.imageUrl || '/images/lookbook/tailoring.webp'}
+        heroImage="/images/lookbook/tailoring.webp"
       />
     </StorefrontShell>
   );

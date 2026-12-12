@@ -429,7 +429,7 @@ export function VendorSpotlight({ vendors }: { vendors: HomeVendor[] }) {
 
   return (
     <section className="border-b border-[#D2CFC5]">
-      <Marquee items={tickerItems.length ? tickerItems : ['SEREIN STUDIO', 'NOOR & LOOM', 'MONOLITH WEAR']} />
+      <Marquee items={tickerItems.length ? tickerItems : ['NOKSHARA ATELIER COLLECTIVE', 'VERIFIED DESIGN HOUSES', 'CURATED APPAREL ARCHIVE']} />
       <div className="container-monolith section-py space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <MaskWipe wipeColor="#1B3B2B">

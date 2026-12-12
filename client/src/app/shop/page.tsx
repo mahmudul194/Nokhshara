@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { CatalogClient } from '@/components/catalog/CatalogClient';
-import { FALLBACK_PRODUCTS, serverApiGet } from '@/lib/storefront-data';
+import { serverApiGet } from '@/lib/storefront-data';
 import type { ProductSummary } from '@/types/api';
 
 export const metadata: Metadata = {
@@ -17,9 +17,9 @@ export default async function ShopPage({
 }) {
   const sp = await searchParams;
   const data = await serverApiGet<{ items: ProductSummary[] }>('/catalog/products?limit=48', {
-    items: FALLBACK_PRODUCTS,
+    items: [],
   });
-  const products = data.items?.length ? data.items : FALLBACK_PRODUCTS;
+  const products = data.items ?? [];
 
   return (
     <StorefrontShell>
