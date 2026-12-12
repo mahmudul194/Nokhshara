@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -176,7 +177,7 @@ export function ExpandTransitionProvider({ children }: { children: ReactNode }) 
           };
           lastTargetRectRef.current = measured;
           setActive((curr) => {
-            if (!curr || curr.mode !== 'expand' || curr.href !== href) return curr;
+            if (!curr || curr.mode !== 'expand' || curr.href !== href || curr.settled) return curr;
             return { ...curr, toRect: measured, settled: true };
           });
         }
@@ -269,15 +270,18 @@ export function ExpandTransitionProvider({ children }: { children: ReactNode }) 
 
   const durationSec = isTouch ? 0.42 : 0.52;
 
+  const contextValue = useMemo<ExpandContextValue>(
+    () => ({
+      isTransitioning: Boolean(active),
+      activeHref: active?.href || null,
+      startExpand,
+      registerTarget,
+    }),
+    [active, registerTarget, startExpand],
+  );
+
   return (
-    <ExpandContext.Provider
-      value={{
-        isTransitioning: Boolean(active),
-        activeHref: active?.href || null,
-        startExpand,
-        registerTarget,
-      }}
-    >
+    <ExpandContext.Provider value={contextValue}>
       {children}
 
       <AnimatePresence>
@@ -438,13 +442,14 @@ export function ExpandTarget({
   className?: string;
 }) {
   const ctx = useExpandTransition();
+  const registerTarget = ctx?.registerTarget;
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!ctx || !ref.current) return;
-    ctx.registerTarget(href, ref.current);
-    return () => ctx.registerTarget(href, null);
-  }, [ctx, href]);
+    if (!registerTarget || !ref.current) return;
+    registerTarget(href, ref.current);
+    return () => registerTarget(href, null);
+  }, [registerTarget, href]);
 
   return (
     <div ref={ref} data-expand-target={href} className={className}>
