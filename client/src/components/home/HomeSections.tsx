@@ -386,6 +386,60 @@ export function HeroBento({
   );
 }
 
+const GENDER_SPLIT_ITEMS = [
+  {
+    title: 'WOMEN',
+    href: '/collections/women',
+    image: '/images/women.avif',
+    description: 'Quiet strength, careful detail, and a silhouette drawn for the way you actually dress.',
+  },
+  {
+    title: 'MEN',
+    href: '/collections/men',
+    image: '/images/men.avif',
+    description: 'Clean lines, easy confidence, and hard-wearing pieces built for the way you live.',
+  },
+];
+
+export function MenWomenSplit() {
+  return (
+    <section aria-label="Shop Women and Men" className="w-full bg-[#FFFFFF] py-1.5 px-0">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 w-full">
+        {GENDER_SPLIT_ITEMS.map((item, idx) => (
+          <ClipUp key={item.title} delay={idx * 0.08} className="w-full">
+            <CurtainLink
+              href={item.href}
+              label={item.title}
+              data-cursor="EXPLORE"
+              className="group relative block w-full aspect-[4/3] sm:aspect-[5/4] md:aspect-[4/3] min-h-[360px] lg:min-h-[540px] max-h-[760px] overflow-hidden bg-[#141414]"
+            >
+              <SafeImage
+                src={item.image}
+                alt={item.title}
+                fill
+                sizes="(min-width:768px) 50vw, 100vw"
+                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0E0D]/92 via-[#0B0E0D]/30 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-8 sm:p-10 lg:p-12 flex flex-col items-center text-center text-[#FFFFFF]">
+                <h2 className="font-display font-normal text-[clamp(2.25rem,3.6vw,3.5rem)] leading-none tracking-[0.06em] uppercase">
+                  {item.title}
+                </h2>
+                <p className="mt-3 max-w-sm text-[15px] leading-[1.45] text-[#FFFFFF]/88 text-balance">
+                  {item.description}
+                </p>
+              </div>
+            </CurtainLink>
+          </ClipUp>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function CategoryCarousel({ categories }: { categories: HomeCategory[] }) {
   return (
     <section className="section-py border-b border-[#D2CFC5]">

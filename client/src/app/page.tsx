@@ -1,10 +1,10 @@
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import {
-  CategoryCarousel,
   EditorialProductGrid,
   FlashDealsSection,
   HeroBento,
   LookbookSpread,
+  MenWomenSplit,
   type HomeCampaignSlide,
   type HomeCategory,
   type HomeVendor,
@@ -40,7 +40,7 @@ export default async function HomePage() {
   return (
     <StorefrontShell>
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
-      <CategoryCarousel categories={homeData.categories ?? []} />
+      <MenWomenSplit />
       <FlashDealsSection
         products={homeData.flashDeals ?? []}
         endsAt={homeData.flashSales?.[0]?.endsAt}
