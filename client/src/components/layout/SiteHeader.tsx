@@ -97,6 +97,7 @@ export function SiteHeader() {
       }
       lastY.current = y;
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -149,11 +150,7 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <nav
-          className={`hidden lg:flex items-center h-full transition-colors ${
-            overlayHero ? 'gap-1' : 'divide-x divide-[#D2CFC5] border-x border-[#D2CFC5]'
-          }`}
-        >
+        <nav className="hidden lg:flex items-center gap-2 h-full">
           {NAV_CATEGORIES.map((cat) => {
             const active = hoveredCat === cat.label || pathname.startsWith(cat.href.split('?')[0]);
             return (
@@ -162,23 +159,20 @@ export function SiteHeader() {
                 href={cat.href}
                 label={cat.label}
                 onMouseEnter={() => setHoveredCat(cat.label)}
-                className={`relative flex items-center gap-2 px-3.5 xl:px-5 h-full text-[15px] font-medium transition-colors ${
+                className={`relative flex items-center px-4 h-full text-[15px] font-medium transition-colors ${
                   overlayHero
                     ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
                     : active
-                      ? 'text-[#1B3B2B] bg-[#EAE8E1]/60'
-                      : 'text-[#111111] hover:text-[#1B3B2B]'
+                      ? 'text-[#1B3B2B]'
+                      : 'text-[#111111]/85 hover:text-[#1B3B2B]'
                 }`}
               >
-                {!overlayHero && (
-                  <span className="text-[11px] tabular-nums text-[#686865]">{cat.index}</span>
-                )}
                 <span>{cat.label}</span>
                 {active && (
                   <m.span
                     layoutId="header-active-bar"
                     transition={SOFT_SPRING}
-                    className={`absolute inset-x-0 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#C84B31]'}`}
+                    className={`absolute inset-x-4 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#1B3B2B]'}`}
                   />
                 )}
               </CurtainLink>
@@ -191,10 +185,10 @@ export function SiteHeader() {
             type="button"
             onClick={openSearch}
             aria-label="Search catalog"
-            className={`flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 sm:px-4 text-[14px] transition-colors cursor-pointer ${
+            className={`flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 sm:rounded-full sm:px-4 text-[14px] transition-colors cursor-pointer ${
               overlayHero
-                ? 'sm:rounded-full sm:border sm:border-white/25 sm:bg-white/10 sm:backdrop-blur-md text-[#FFFFFF] hover:bg-white/20'
-                : 'sm:border sm:border-[#D2CFC5] sm:bg-[#FFFFFF] text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111]'
+                ? 'sm:border sm:border-white/25 sm:bg-white/10 sm:backdrop-blur-md text-[#FFFFFF] hover:bg-white/20'
+                : 'sm:border sm:border-[#D2CFC5] sm:bg-[#EAE8E1]/60 text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111]'
             }`}
           >
             <Search className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -292,9 +286,9 @@ export function SiteHeader() {
             aria-label="Open bag"
             animate={cartBounce ? { scale: [1, 1.16, 1] } : { scale: 1 }}
             transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
-            className={`flex min-h-[44px] items-center gap-2 px-3 sm:px-4 transition-colors cursor-pointer overflow-hidden ${
+            className={`flex min-h-[42px] items-center gap-2 rounded-full px-3.5 sm:px-4 transition-colors cursor-pointer overflow-hidden ${
               overlayHero
-                ? 'rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[#FFFFFF] hover:bg-white/25'
+                ? 'bg-white/15 backdrop-blur-md border border-white/25 text-[#FFFFFF] hover:bg-white/25'
                 : 'bg-[#1B3B2B] text-[#F5F4F0] hover:bg-[#132B1F]'
             }`}
           >

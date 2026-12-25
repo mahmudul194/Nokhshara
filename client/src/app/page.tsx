@@ -5,7 +5,6 @@ import {
   FlashDealsSection,
   HeroBento,
   LookbookSpread,
-  VendorSpotlight,
   type HomeCampaignSlide,
   type HomeCategory,
   type HomeVendor,
@@ -54,14 +53,6 @@ export default async function HomePage() {
         products={homeData.newArrivals ?? []}
       />
       <LookbookSpread />
-      <EditorialProductGrid
-        kicker="06 / Client Favorites"
-        title="Best Sellers"
-        href="/shop?sort=best_selling"
-        variant="best"
-        products={homeData.bestSellers ?? []}
-      />
-      <VendorSpotlight vendors={homeData.featuredVendors ?? []} />
     </StorefrontShell>
   );
 }
