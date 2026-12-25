@@ -531,37 +531,61 @@ export function RethinkWardrobeSection() {
 
 const PINNED_COLLECTIONS = [
   {
-    kicker: '01 — Outerwear & Coats',
-    title: 'Warmth, cut with restraint',
+    index: '01',
+    kicker: 'Outerwear & Coats',
+    meta: 'Double-Faced Wool / Limited Run',
+    title: 'Warmth, cut with restraint.',
     description:
-      'Structured double-faced wool and relaxed wrap silhouettes crafted for shifting seasons without bulk.',
+      'Architectural wrap silhouettes and structured wool layers tailored for shifting seasons without bulk.',
     cta: 'Shop Outerwear',
     href: '/collections/outerwear',
     image: '/images/products/coat-1.webp',
-    bg: '#6E5239',
     alt: 'Camel belted wool wrap overcoat',
+    bg: '#EAE5DC',
+    fg: '#141416',
+    muted: '#4B4740',
+    rule: 'rgba(20, 20, 22, 0.14)',
+    indexColor: 'rgba(20, 20, 22, 0.08)',
+    btnClass: 'bg-[#141416] text-[#F5F4F0] hover:bg-[#1B3B2B]',
+    reverse: false,
   },
   {
-    kicker: '02 — Knitwear & Layers',
-    title: 'Soft, never shapeless',
+    index: '02',
+    kicker: 'Knitwear & Layers',
+    meta: 'Hand-Finished Cotton / Neutral Palette',
+    title: 'Soft, never shapeless.',
     description:
-      'Breathable hand-finished textures in quiet neutral tones that drape effortlessly from day to evening.',
+      'Open-weave textures and breathable natural fibers designed to drape cleanly from morning to night.',
     cta: 'Shop Women',
     href: '/collections/women',
     image: '/images/products/knit-2.webp',
-    bg: '#2A4236',
     alt: 'Ivory hand-knitted crochet fringe poncho',
+    bg: '#161A18',
+    fg: '#F5F4F0',
+    muted: '#C8C5BC',
+    rule: 'rgba(245, 244, 240, 0.16)',
+    indexColor: 'rgba(245, 244, 240, 0.09)',
+    btnClass: 'bg-[#F5F4F0] text-[#141416] hover:bg-[#EAE5DC]',
+    reverse: true,
   },
   {
-    kicker: '03 — Tailoring & Shirts',
-    title: 'Sharp, never rigid',
+    index: '03',
+    kicker: 'Tailoring & Shirts',
+    meta: 'Supima Oxford / Everyday Structure',
+    title: 'Sharp, never rigid.',
     description:
-      'Crisp Supima cotton shirting and softened shoulders built to hold their line through long hours.',
+      'Crisp shirting and softened shoulders engineered to hold their line effortlessly through long hours.',
     cta: 'Shop Menswear',
     href: '/collections/men',
     image: '/images/products/shirt-2.webp',
-    bg: '#1E252D',
     alt: 'Tailored blue striped oxford dress shirt',
+    bg: '#D8D1C4',
+    fg: '#141416',
+    muted: '#4A463E',
+    rule: 'rgba(20, 20, 22, 0.16)',
+    indexColor: 'rgba(20, 20, 22, 0.08)',
+    btnClass: 'bg-[#141416] text-[#F5F4F0] hover:bg-[#1B3B2B]',
+    reverse: false,
   },
 ];
 
@@ -569,48 +593,85 @@ export function PinnedCollectionsSection() {
   return (
     <section aria-label="Featured collections" className="relative w-full">
       {PINNED_COLLECTIONS.map((item) => (
-        <div
-          key={item.kicker}
-          style={{ backgroundColor: item.bg }}
-          className="sticky top-0 min-h-[88svh] sm:h-screen w-full border-t border-white/10 overflow-hidden flex items-center"
+        <article
+          key={item.index}
+          style={{ backgroundColor: item.bg, color: item.fg, borderColor: item.rule }}
+          className="sticky top-0 min-h-[100svh] sm:h-screen w-full border-t overflow-hidden grid grid-cols-1 lg:grid-cols-12 grid-rows-[42svh_1fr] lg:grid-rows-1"
         >
-          <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 py-14 sm:py-16 grid grid-cols-1 md:grid-cols-12 items-center gap-10 lg:gap-12">
-            {/* Left editorial typography */}
-            <div className="md:col-span-6 space-y-5 max-w-[540px] order-2 md:order-1">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#FFFFFF]/75">
-                {item.kicker}
-              </p>
-              <h2 className="font-display font-normal text-[clamp(2.6rem,5.2vw,5rem)] leading-[1.02] tracking-[-0.03em] text-[#FFFFFF]">
-                {item.title}
-              </h2>
-              <p className="text-[15px] sm:text-[17px] leading-[1.6] text-[#FFFFFF]/85 max-w-[440px]">
-                {item.description}
-              </p>
-              <div className="pt-2">
-                <CurtainLink
-                  href={item.href}
-                  label={item.title}
-                  className="inline-flex h-[50px] items-center justify-center bg-[#FFFFFF] px-8 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#FFFFFF]"
-                >
-                  {item.cta}
-                </CurtainLink>
-              </div>
+          {/* Text Half — print-lookbook composition with ghost numeral & hairline chrome */}
+          <div
+            className={`relative z-10 flex flex-col justify-between p-6 sm:p-10 lg:p-14 xl:p-16 lg:col-span-6 order-2 ${
+              item.reverse ? 'lg:order-2' : 'lg:order-1'
+            }`}
+          >
+            {/* Top hairline meta row */}
+            <div
+              style={{ borderColor: item.rule }}
+              className="flex items-center justify-between border-b pb-4 text-[12px] uppercase tracking-[0.18em]"
+            >
+              <span className="font-semibold">{item.index} / {item.kicker}</span>
+              <span style={{ color: item.muted }} className="hidden sm:inline">
+                Archive 04
+              </span>
             </div>
 
-            {/* Right crisp framed 3:4 portrait — never over-scaled or smeared */}
-            <div className="md:col-span-6 flex justify-center md:justify-end order-1 md:order-2">
-              <div className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[460px] aspect-[3/4] max-h-[48vh] md:max-h-[76vh] bg-black/15 overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]">
-                <SafeImage
-                  src={item.image}
-                  alt={item.alt}
-                  fill
-                  sizes="(min-width:1024px) 460px, (min-width:768px) 360px, 300px"
-                  className="object-cover object-top"
-                />
-              </div>
+            {/* Center display moment */}
+            <div className="relative py-6 lg:py-0 space-y-5">
+              <span
+                aria-hidden="true"
+                style={{ color: item.indexColor }}
+                className="hidden lg:block pointer-events-none select-none font-display leading-none text-[clamp(5.5rem,12vw,10.5rem)] tracking-[-0.04em] -mb-12"
+              >
+                {item.index}
+              </span>
+              <h2 className="relative font-display font-normal text-[clamp(2.5rem,5.2vw,4.75rem)] leading-[0.98] tracking-[-0.03em] max-w-[13ch]">
+                {item.title}
+              </h2>
+              <p
+                style={{ color: item.muted }}
+                className="text-[15px] sm:text-[17px] leading-[1.6] max-w-[400px]"
+              >
+                {item.description}
+              </p>
+            </div>
+
+            {/* Bottom hairline action bar */}
+            <div
+              style={{ borderColor: item.rule }}
+              className="flex flex-wrap items-center justify-between gap-4 border-t pt-5"
+            >
+              <span
+                style={{ color: item.muted }}
+                className="text-[12px] uppercase tracking-[0.15em]"
+              >
+                {item.meta}
+              </span>
+              <CurtainLink
+                href={item.href}
+                label={item.kicker}
+                className={`group inline-flex h-[48px] items-center gap-3 px-7 text-[13px] font-semibold uppercase tracking-[0.1em] transition-colors duration-200 ${item.btnClass}`}
+              >
+                <span>{item.cta}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </CurtainLink>
             </div>
           </div>
-        </div>
+
+          {/* Image Half — crisp full-bleed 50% panel matching 3:4 portrait density */}
+          <div
+            className={`relative w-full h-full lg:col-span-6 overflow-hidden order-1 ${
+              item.reverse ? 'lg:order-1' : 'lg:order-2'
+            }`}
+          >
+            <SafeImage
+              src={item.image}
+              alt={item.alt}
+              fill
+              sizes="(min-width:1024px) 50vw, 100vw"
+              className="object-cover object-top"
+            />
+          </div>
+        </article>
       ))}
     </section>
   );
