@@ -177,8 +177,9 @@ export function HeroBento({
         onBlur={() => setPaused(false)}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        data-hero-section
         onKeyDown={handleKeyDown}
-        className="relative w-full h-[78svh] sm:h-[calc(100svh-112px)] min-h-[540px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
+        className="relative w-full h-[80svh] sm:h-[calc(100svh-36px)] min-h-[580px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
       >
         {/* Permanently mounted horizontal filmstrip — all slides preloaded for zero-lag transitions */}
         <div className="absolute inset-0 overflow-hidden">
