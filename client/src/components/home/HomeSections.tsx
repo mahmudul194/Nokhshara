@@ -154,125 +154,198 @@ export function HeroBento({
     if (e.key === 'ArrowLeft') prevSlide();
   };
 
+  const ctaLabel = (href?: string) => {
+    if (!href) return 'Shop collection';
+    if (href.includes('men') && !href.includes('women')) return 'Shop menswear';
+    if (href.includes('women')) return 'Shop womenswear';
+    if (href.includes('footwear')) return 'Shop footwear';
+    if (href.includes('accessories')) return 'Shop accessories';
+    return 'Shop collection';
+  };
+
+  const words = current.title.split(' ');
+
   return (
-    <section
-      tabIndex={0}
-      aria-roledescription="carousel"
-      aria-label="Featured seasonal collections"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onKeyDown={handleKeyDown}
-      className="relative w-full h-[76svh] min-h-[540px] max-h-[900px] overflow-hidden bg-[#161A18] border-b border-[#2A302C] outline-none select-none"
-    >
-      {/* Full-bleed sliding photography */}
-      <div className="absolute inset-0 overflow-hidden">
-        <AnimatePresence initial={false} custom={direction} mode="sync">
-          <m.div
-            key={current.id}
-            custom={direction}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.9, scale: 1.04 }
-            }
-            animate={{ x: '0%', opacity: 1, scale: 1 }}
-            exit={
-              reduced
-                ? { opacity: 0 }
-                : { x: direction >= 0 ? '-28%' : '28%', opacity: 0.25, scale: 1.02 }
-            }
-            transition={{
-              duration: reduced ? 0.2 : 0.9,
-              ease: SLIDE_EASE,
-            }}
-            className="absolute inset-0 will-change-transform"
-          >
-            <SafeImage
-              src={current.imageUrl}
-              alt={current.title}
-              fill
-              priority={safeIndex === 0}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </m.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Editorial gradient scrim for contrast across light and dark slides */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#161A18]/35 via-[#161A18]/25 to-[#161A18]/82"
-      />
-
-      {/* Low-opacity oversized NOKSHARA brand watermark layered across the slides */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] flex items-start justify-center overflow-hidden px-4 pt-[26%] sm:items-center sm:pt-0 sm:pb-[18%] lg:pb-[14%]"
+    <div className="w-full">
+      <section
+        tabIndex={0}
+        aria-roledescription="carousel"
+        aria-label="Featured seasonal collections"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onKeyDown={handleKeyDown}
+        className="relative w-full h-[80svh] sm:h-[calc(100svh-36px)] min-h-[580px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
       >
-        <span className="font-display font-normal uppercase text-[clamp(4.2rem,19.5vw,21.5rem)] leading-[0.82] tracking-[-0.03em] text-[#F5F4F0]/[0.20] whitespace-nowrap">
-          NOKSHARA
-        </span>
-      </div>
-
-      {/* Foreground caption, CTA, and slide controls */}
-      <div className="relative z-10 h-full flex flex-col justify-between">
-        <div className="container-monolith pt-6 lg:pt-8 flex items-center justify-between text-[#F5F4F0]/85">
-          <p className="kicker text-[#F5F4F0]/90">Autumn / Winter Archive 04</p>
-          <p className="text-[13px] tracking-[0.18em] tabular-nums text-[#F5F4F0]/85">
-            {String(safeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-          </p>
+        {/* Full-bleed edge-to-edge sliding photography */}
+        <div className="absolute inset-0 overflow-hidden">
+          <AnimatePresence initial={false} custom={direction} mode="sync">
+            <m.div
+              key={current.id}
+              custom={direction}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.92, scale: 1.04 }
+              }
+              animate={{ x: '0%', opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : { x: direction >= 0 ? '-24%' : '24%', opacity: 0.35, scale: 1.02 }
+              }
+              transition={{
+                duration: reduced ? 0.2 : 0.85,
+                ease: SLIDE_EASE,
+              }}
+              className="absolute inset-0 will-change-transform"
+            >
+              <SafeImage
+                src={current.imageUrl}
+                alt={current.title}
+                fill
+                priority={safeIndex === 0}
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            </m.div>
+          </AnimatePresence>
         </div>
 
-        <div className="container-monolith pb-8 lg:pb-12 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl min-h-[112px] sm:min-h-[124px] flex flex-col justify-end">
-              <AnimatePresence mode="wait">
+        {/* Clean editorial fade for header and left-aligned text legibility */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(20,20,20,0.48) 0%, rgba(20,20,20,0.14) 28%, rgba(20,20,20,0.18) 65%, rgba(20,20,20,0.52) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(20,20,20,0.48) 0%, rgba(20,20,20,0.18) 42%, rgba(20,20,20,0) 70%)',
+          }}
+        />
+
+        {/* Forgefit-inspired asymmetric layout: spacer -> mid-frame left copy/CTA -> bottom-left frosted controls */}
+        <div className="relative z-10 h-full w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-[76px] pb-6 flex flex-col gap-6">
+          <div className="flex-1" />
+
+          <div className="max-w-[440px]">
+            <AnimatePresence mode="wait">
+              <m.div
+                key={current.id}
+                initial={reduced ? { opacity: 0 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: reduced ? 0.15 : 0.25 }}
+                className="space-y-4"
+              >
+                <h1 className="font-display font-normal text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.98] tracking-[-0.025em] text-[#FFFFFF] text-balance">
+                  {words.map((word, idx) => (
+                    <span key={`${word}-${idx}`} className="inline-block overflow-hidden mr-[0.22em] last:mr-0 align-bottom">
+                      <m.span
+                        className="inline-block will-change-transform"
+                        initial={reduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
+                        animate={{ y: '0%', opacity: 1 }}
+                        transition={{
+                          duration: reduced ? 0.15 : DURATION.section,
+                          delay: reduced ? 0 : idx * 0.055,
+                          ease: EASE_OUT_EXPO,
+                        }}
+                      >
+                        {word}
+                      </m.span>
+                    </span>
+                  ))}
+                </h1>
+
+                {current.subtitle && (
+                  <m.p
+                    initial={reduced ? { opacity: 0 } : { y: 12, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
+                    className="text-[16px] leading-[1.45] text-[#FFFFFF]/82 max-w-[380px] text-balance"
+                  >
+                    {current.subtitle}
+                  </m.p>
+                )}
+
                 <m.div
-                  key={current.id}
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
-                  transition={{ duration: reduced ? 0.15 : DURATION.section, ease: EASE_OUT_EXPO }}
-                  className="space-y-2.5"
+                  initial={reduced ? { opacity: 0 } : { y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.2, ease: EASE_OUT_EXPO }}
+                  className="pt-2"
                 >
-                  <p className="kicker text-[#F5F4F0]/90">
-                    {String(safeIndex + 1).padStart(2, '0')} / Featured Edit
-                  </p>
-                  <h1 className="font-display text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[0.98] tracking-[-0.03em] text-[#F5F4F0]">
-                    {current.title}
-                  </h1>
-                  {current.subtitle && (
-                    <p className="text-[16px] sm:text-[17px] leading-relaxed text-[#EAE8E1]/90 max-w-xl">
-                      {current.subtitle}
-                    </p>
-                  )}
+                  <MagneticButton className="inline-block">
+                    <CurtainLink
+                      href={current.linkUrl || '/shop'}
+                      label={current.title}
+                      data-cursor="EXPLORE"
+                      className="group relative inline-flex h-[46px] items-center justify-center rounded-full border border-[#FFFFFF] bg-[#FFFFFF] px-7 text-[14px] font-semibold text-[#111111] transition-colors duration-300 hover:bg-transparent hover:text-[#FFFFFF] overflow-hidden"
+                    >
+                      <span className="relative inline-flex h-[20px] flex-col overflow-hidden leading-[20px]">
+                        <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
+                          {ctaLabel(current.linkUrl)}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
+                        >
+                          {ctaLabel(current.linkUrl)}
+                        </span>
+                      </span>
+                    </CurtainLink>
+                  </MagneticButton>
                 </m.div>
-              </AnimatePresence>
-            </div>
+              </m.div>
+            </AnimatePresence>
+          </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <MagneticButton>
-                <CurtainLink
-                  href={current.linkUrl || '/shop'}
-                  label={current.title}
-                  data-cursor="EXPLORE"
-                  className="inline-flex min-h-[50px] items-center justify-between gap-5 bg-[#F5F4F0] px-6 text-[15px] font-medium text-[#111111] hover:bg-[#EAE8E1] transition-colors active:scale-[0.97]"
-                >
-                  <span>Shop Collection</span>
-                  <ArrowRight className="h-4 w-4" />
-                </CurtainLink>
-              </MagneticButton>
+          <div className="flex-1 flex items-end justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              {/* Frosted glass progress pill */}
+              <div className="flex items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md px-3.5 py-2.5">
+                {heroSlides.map((slide, idx) => {
+                  const isActive = idx === safeIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => goTo(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
+                      className="relative h-[3px] w-8 sm:w-10 rounded-full bg-white/30 overflow-hidden cursor-pointer"
+                    >
+                      {isActive && (
+                        <m.span
+                          key={`${slide.id}-${safeIndex}-${paused ? 'p' : 'r'}`}
+                          initial={{ scaleX: paused || reduced ? 1 : 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{
+                            duration: paused || reduced ? 0.2 : SLIDE_INTERVAL_MS / 1000,
+                            ease: 'linear',
+                          }}
+                          style={{ transformOrigin: 'left center' }}
+                          className="absolute inset-0 rounded-full bg-[#FFFFFF]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
 
+              {/* Circular frosted arrow buttons */}
               <button
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous slide"
-                className="flex min-h-[50px] min-w-[50px] items-center justify-center border border-[#F5F4F0]/40 bg-[#161A18]/35 text-[#F5F4F0] hover:bg-[#F5F4F0] hover:text-[#111111] transition-colors cursor-pointer"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md text-[#FFFFFF] transition-colors hover:bg-white/25 cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -280,54 +353,36 @@ export function HeroBento({
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next slide"
-                className="flex min-h-[50px] min-w-[50px] items-center justify-center border border-[#F5F4F0]/40 bg-[#161A18]/35 text-[#F5F4F0] hover:bg-[#F5F4F0] hover:text-[#111111] transition-colors cursor-pointer"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md text-[#FFFFFF] transition-colors hover:bg-white/25 cursor-pointer"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Clickable slide indicator bars with auto-advance progress */}
-          <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
-            {heroSlides.map((slide, idx) => {
-              const isActive = idx === safeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => goTo(idx)}
-                  aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
-                  className="group flex flex-col gap-2 py-1 text-left cursor-pointer"
-                >
-                  <div className="relative h-[2px] w-full bg-[#F5F4F0]/25 overflow-hidden">
-                    {isActive && (
-                      <m.span
-                        key={`${slide.id}-${safeIndex}-${paused ? 'p' : 'r'}`}
-                        initial={{ scaleX: paused || reduced ? 1 : 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{
-                          duration: paused || reduced ? 0.2 : SLIDE_INTERVAL_MS / 1000,
-                          ease: 'linear',
-                        }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute inset-0 bg-[#F5F4F0]"
-                      />
-                    )}
-                  </div>
-                  <span
-                    className={`hidden sm:block text-[12px] uppercase tracking-[0.14em] truncate transition-colors ${
-                      isActive ? 'text-[#F5F4F0]' : 'text-[#F5F4F0]/50 group-hover:text-[#F5F4F0]/80'
-                    }`}
-                  >
-                    {String(idx + 1).padStart(2, '0')} — {slide.title}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      {/* Flush compact marquee bar immediately below hero */}
+      <div className="w-full overflow-hidden bg-[#4E4A42] text-[#F5F4F0] border-b border-[#3F3B34] py-2.5">
+        <div className="ticker-track">
+          {Array.from({ length: 8 }, () => [
+            '7-Day Easy Returns',
+            '14-Day Size Exchange',
+            'Verified Independent Ateliers',
+            'Express Dispatch Across Bangladesh',
+          ])
+            .flat()
+            .map((item, idx) => (
+              <div key={`${item}-${idx}`} className="flex items-center shrink-0">
+                <span className="px-6 text-[12px] font-medium tracking-[0.12em] uppercase whitespace-nowrap">
+                  {item}
+                </span>
+                <span className="text-[#F5F4F0]/40 text-[10px] select-none">•</span>
+              </div>
+            ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
