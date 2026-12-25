@@ -86,13 +86,23 @@ export function SiteHeader() {
   }, [cartCount]);
 
   useEffect(() => {
+    setHoveredCat(null);
+    setAccountOpen(false);
+    setMobileMenuOpen(false);
+    setHidden(false);
+    const y = window.scrollY;
+    lastY.current = y;
+    setScrolled(y > 24);
+  }, [pathname]);
+
+  useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      if (y > 140 && y > lastY.current + 6) {
+      if (y > 160 && y > lastY.current + 6) {
         setHidden(true);
         setHoveredCat(null);
-      } else if (y < lastY.current - 6 || y < 80) {
+      } else if (y < lastY.current - 6 || y < 100) {
         setHidden(false);
       }
       lastY.current = y;
@@ -101,9 +111,6 @@ export function SiteHeader() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const isHome = pathname === '/';
-  const overlayHero = isHome && !scrolled && !hoveredCat;
 
   const activeCategory = NAV_CATEGORIES.find((c) => c.label === hoveredCat);
   const portalHref =
@@ -120,12 +127,8 @@ export function SiteHeader() {
       animate={{ y: hidden ? '-100%' : '0%' }}
       transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
       onMouseLeave={() => setHoveredCat(null)}
-      className={`sticky top-0 z-40 transition-colors duration-300 ${isHome ? '-mb-[76px]' : ''} ${
-        overlayHero
-          ? 'border-b border-transparent bg-transparent text-[#FFFFFF]'
-          : scrolled
-            ? 'border-b border-[#D2CFC5] bg-[#F5F4F0]/98 backdrop-blur-md text-[#111111]'
-            : 'border-b border-[#D2CFC5] bg-[#F5F4F0]/95 backdrop-blur-md text-[#111111]'
+      className={`sticky top-0 z-40 border-b border-[#D2CFC5] text-[#111111] transition-colors duration-200 ${
+        scrolled ? 'bg-[#F5F4F0]/98 backdrop-blur-md' : 'bg-[#F5F4F0]'
       }`}
     >
       <div className="container-monolith flex h-[76px] items-center justify-between gap-4">
@@ -134,17 +137,13 @@ export function SiteHeader() {
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open archive menu"
-            className={`lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center transition-colors ${
-              overlayHero ? 'text-[#FFFFFF] hover:text-[#EAE8E1]' : 'text-[#111111] hover:text-[#1B3B2B]'
-            }`}
+            className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-[#111111] hover:text-[#1B3B2B] transition-colors"
           >
             <Menu className="h-5 w-5" />
           </button>
           <Link
             href="/"
-            className={`font-display text-3xl sm:text-4xl tracking-[-0.03em] leading-none shrink-0 transition-colors ${
-              overlayHero ? 'text-[#FFFFFF]' : 'text-[#111111]'
-            }`}
+            className="font-display text-3xl sm:text-4xl tracking-[-0.03em] leading-none shrink-0 text-[#111111]"
           >
             NOKSHARA
           </Link>
@@ -160,11 +159,7 @@ export function SiteHeader() {
                 label={cat.label}
                 onMouseEnter={() => setHoveredCat(cat.label)}
                 className={`relative flex items-center px-4 h-full text-[15px] font-medium transition-colors ${
-                  overlayHero
-                    ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
-                    : active
-                      ? 'text-[#1B3B2B]'
-                      : 'text-[#111111]/85 hover:text-[#1B3B2B]'
+                  active ? 'text-[#1B3B2B]' : 'text-[#111111]/85 hover:text-[#1B3B2B]'
                 }`}
               >
                 <span>{cat.label}</span>
@@ -172,7 +167,7 @@ export function SiteHeader() {
                   <m.span
                     layoutId="header-active-bar"
                     transition={SOFT_SPRING}
-                    className={`absolute inset-x-4 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#1B3B2B]'}`}
+                    className="absolute inset-x-4 bottom-0 h-[2px] bg-[#1B3B2B]"
                   />
                 )}
               </CurtainLink>
@@ -185,11 +180,7 @@ export function SiteHeader() {
             type="button"
             onClick={openSearch}
             aria-label="Search catalog"
-            className={`flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 sm:rounded-full sm:px-4 text-[14px] transition-colors cursor-pointer ${
-              overlayHero
-                ? 'sm:border sm:border-white/25 sm:bg-white/10 sm:backdrop-blur-md text-[#FFFFFF] hover:bg-white/20'
-                : 'sm:border sm:border-[#D2CFC5] sm:bg-[#EAE8E1]/60 text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111]'
-            }`}
+            className="flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 sm:rounded-full sm:border sm:border-[#D2CFC5] sm:bg-[#EAE8E1]/60 sm:px-4 text-[14px] text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111] transition-colors cursor-pointer"
           >
             <Search className="h-5 w-5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Search items...</span>
@@ -198,9 +189,7 @@ export function SiteHeader() {
           <Link
             href="/account/wishlist"
             aria-label="Wishlist"
-            className={`hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center transition-colors ${
-              overlayHero ? 'text-[#FFFFFF] hover:text-[#EAE8E1]' : 'text-[#111111] hover:text-[#1B3B2B]'
-            }`}
+            className="hidden sm:flex min-h-[44px] min-w-[44px] items-center justify-center text-[#111111] hover:text-[#1B3B2B] transition-colors"
           >
             <Heart className="h-5 w-5" />
           </Link>
@@ -210,9 +199,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => setAccountOpen((o) => !o)}
               aria-label="Account menu"
-              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-1.5 transition-colors cursor-pointer ${
-                overlayHero ? 'text-[#FFFFFF] hover:text-[#EAE8E1]' : 'text-[#111111] hover:text-[#1B3B2B]'
-              }`}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-1.5 text-[#111111] hover:text-[#1B3B2B] transition-colors cursor-pointer"
             >
               <User className="h-5 w-5" />
               {user && (
@@ -286,11 +273,7 @@ export function SiteHeader() {
             aria-label="Open bag"
             animate={cartBounce ? { scale: [1, 1.16, 1] } : { scale: 1 }}
             transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
-            className={`flex min-h-[42px] items-center gap-2 rounded-full px-3.5 sm:px-4 transition-colors cursor-pointer overflow-hidden ${
-              overlayHero
-                ? 'bg-white/15 backdrop-blur-md border border-white/25 text-[#FFFFFF] hover:bg-white/25'
-                : 'bg-[#1B3B2B] text-[#F5F4F0] hover:bg-[#132B1F]'
-            }`}
+            className="flex min-h-[42px] items-center gap-2 rounded-full bg-[#1B3B2B] px-3.5 sm:px-4 text-[#F5F4F0] hover:bg-[#132B1F] transition-colors cursor-pointer overflow-hidden"
           >
             <ShoppingBag className="h-4 w-4" />
             <AnimatePresence mode="popLayout" initial={false}>
