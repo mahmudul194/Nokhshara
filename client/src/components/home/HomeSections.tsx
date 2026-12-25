@@ -531,40 +531,37 @@ export function RethinkWardrobeSection() {
 
 const PINNED_COLLECTIONS = [
   {
-    kicker: '01 — Dresses & Separates',
-    title: 'Soft, but structured',
+    kicker: '01 — Outerwear & Coats',
+    title: 'Warmth, cut with restraint',
     description:
-      'Fluid shapes cut with intent. Pieces that travel with you and still fall cleanly at the end of a long day.',
-    cta: 'Shop Women',
-    href: '/collections/women',
-    image: '/images/products/dress-2.webp',
-    bg: '#9C7B52',
-    overlayBg: 'linear-gradient(90deg, #9C7B52 0%, #9C7B52 12%, rgba(156,123,82,0) 58%)',
-    mobileOverlay: 'rgba(110, 82, 48, 0.56)',
-  },
-  {
-    kicker: '02 — Jackets & Coats',
-    title: 'Made for the in-between',
-    description:
-      'Layers for shifting weather. Steady weight, honest cloth, and a cut that outlives the trend cycle.',
+      'Structured double-faced wool and relaxed wrap silhouettes crafted for shifting seasons without bulk.',
     cta: 'Shop Outerwear',
     href: '/collections/outerwear',
-    image: '/images/products/coat-2.webp',
-    bg: '#3B4D43',
-    overlayBg: 'linear-gradient(90deg, #3B4D43 0%, #3B4D43 12%, rgba(59,77,67,0) 58%)',
-    mobileOverlay: 'rgba(38, 52, 45, 0.56)',
+    image: '/images/products/coat-1.webp',
+    bg: '#6E5239',
+    alt: 'Camel belted wool wrap overcoat',
   },
   {
-    kicker: '03 — Tailoring & Suits',
+    kicker: '02 — Knitwear & Layers',
+    title: 'Soft, never shapeless',
+    description:
+      'Breathable hand-finished textures in quiet neutral tones that drape effortlessly from day to evening.',
+    cta: 'Shop Women',
+    href: '/collections/women',
+    image: '/images/products/knit-2.webp',
+    bg: '#2A4236',
+    alt: 'Ivory hand-knitted crochet fringe poncho',
+  },
+  {
+    kicker: '03 — Tailoring & Shirts',
     title: 'Sharp, never rigid',
     description:
-      'Tailoring with the stiffness taken out. Soft shoulders, easy drape, and finishing that rewards a closer look.',
+      'Crisp Supima cotton shirting and softened shoulders built to hold their line through long hours.',
     cta: 'Shop Menswear',
     href: '/collections/men',
-    image: '/images/products/blazer-3.webp',
-    bg: '#262F3B',
-    overlayBg: 'linear-gradient(90deg, #262F3B 0%, #262F3B 12%, rgba(38,47,59,0) 58%)',
-    mobileOverlay: 'rgba(28, 36, 46, 0.56)',
+    image: '/images/products/shirt-2.webp',
+    bg: '#1E252D',
+    alt: 'Tailored blue striped oxford dress shirt',
   },
 ];
 
@@ -575,58 +572,41 @@ export function PinnedCollectionsSection() {
         <div
           key={item.kicker}
           style={{ backgroundColor: item.bg }}
-          className="sticky top-0 h-[90svh] sm:h-screen w-full overflow-hidden flex items-center"
+          className="sticky top-0 min-h-[88svh] sm:h-screen w-full border-t border-white/10 overflow-hidden flex items-center"
         >
-          {/* Full-bleed right-side portrait on desktop, full background on mobile */}
-          <div className="absolute inset-0 md:left-auto md:right-0 md:w-[56%] lg:w-[54%] h-full">
-            <SafeImage
-              src={item.image}
-              alt={item.title}
-              fill
-              sizes="(min-width:768px) 55vw, 100vw"
-              className="object-cover object-top"
-            />
-            <div
-              aria-hidden="true"
-              className="hidden md:block pointer-events-none absolute inset-0"
-              style={{ background: item.overlayBg }}
-            />
-            <div
-              aria-hidden="true"
-              className="md:hidden pointer-events-none absolute inset-0"
-              style={{ backgroundColor: item.mobileOverlay }}
-            />
-          </div>
-
-          {/* Left-aligned editorial typography */}
-          <div className="relative z-10 w-full max-w-[1620px] mx-auto px-6 sm:px-12 lg:px-20">
-            <div className="max-w-[540px] space-y-5">
-              <p
-                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
-                className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#FFFFFF]/80"
-              >
+          <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-12 lg:px-20 py-14 sm:py-16 grid grid-cols-1 md:grid-cols-12 items-center gap-10 lg:gap-12">
+            {/* Left editorial typography */}
+            <div className="md:col-span-6 space-y-5 max-w-[540px] order-2 md:order-1">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#FFFFFF]/75">
                 {item.kicker}
               </p>
-              <h2
-                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
-                className="font-display font-normal text-[clamp(2.65rem,5.2vw,5rem)] leading-[1.03] tracking-[-0.03em] text-[#FFFFFF]"
-              >
+              <h2 className="font-display font-normal text-[clamp(2.6rem,5.2vw,5rem)] leading-[1.02] tracking-[-0.03em] text-[#FFFFFF]">
                 {item.title}
               </h2>
-              <p
-                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
-                className="text-[15px] sm:text-[16px] leading-[1.6] text-[#FFFFFF]/88 max-w-[440px]"
-              >
+              <p className="text-[15px] sm:text-[17px] leading-[1.6] text-[#FFFFFF]/85 max-w-[440px]">
                 {item.description}
               </p>
               <div className="pt-2">
                 <CurtainLink
                   href={item.href}
                   label={item.title}
-                  className="inline-flex h-[49px] items-center justify-center bg-[#FFFFFF] px-8 text-[13px] font-bold uppercase tracking-[0.08em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                  className="inline-flex h-[50px] items-center justify-center bg-[#FFFFFF] px-8 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#FFFFFF]"
                 >
                   {item.cta}
                 </CurtainLink>
+              </div>
+            </div>
+
+            {/* Right crisp framed 3:4 portrait — never over-scaled or smeared */}
+            <div className="md:col-span-6 flex justify-center md:justify-end order-1 md:order-2">
+              <div className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[460px] aspect-[3/4] max-h-[48vh] md:max-h-[76vh] bg-black/15 overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]">
+                <SafeImage
+                  src={item.image}
+                  alt={item.alt}
+                  fill
+                  sizes="(min-width:1024px) 460px, (min-width:768px) 360px, 300px"
+                  className="object-cover object-top"
+                />
               </div>
             </div>
           </div>
