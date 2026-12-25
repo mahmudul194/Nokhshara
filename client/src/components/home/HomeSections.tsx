@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, m } from 'framer-motion';
+import { AnimatePresence, m, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
@@ -386,67 +386,204 @@ export function HeroBento({
   );
 }
 
+const WARDROBE_CARDS = [
+  {
+    index: '01',
+    title: 'Camel Wrap Overcoat',
+    category: 'Outerwear',
+    image: '/images/products/coat-1.webp',
+    href: '/collections/outerwear',
+  },
+  {
+    index: '02',
+    title: 'Midnight Tailored Blazer',
+    category: 'Tailoring',
+    image: '/images/products/blazer-3.webp',
+    href: '/collections/blazers',
+  },
+  {
+    index: '03',
+    title: 'Sky Blue Wool Coat',
+    category: 'Women',
+    image: '/images/products/blazer-2.webp',
+    href: '/collections/women',
+  },
+  {
+    index: '04',
+    title: 'Ivory Crochet Poncho',
+    category: 'Knitwear',
+    image: '/images/products/knit-2.webp',
+    href: '/collections/knitwear',
+  },
+  {
+    index: '05',
+    title: 'Olive Utility Jacket',
+    category: 'Outerwear',
+    image: '/images/products/coat-2.webp',
+    href: '/collections/outerwear',
+  },
+  {
+    index: '06',
+    title: 'Indigo Chambray Shirt',
+    category: 'Shirts',
+    image: '/images/products/shirt-1.webp',
+    href: '/collections/shirts',
+  },
+];
+
 export function RethinkWardrobeSection() {
+  const reduced = usePrefersReducedMotion();
+  const runwayRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [maxShift, setMaxShift] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useEffect(() => {
+    const measure = () => {
+      if (!viewportRef.current || !trackRef.current) return;
+      const shift = Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
+      setMaxShift(shift);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  const x = useTransform(scrollYProgress, [0, 1], [0, -maxShift]);
+
   return (
     <section
+      ref={runwayRef}
       aria-label="Rethink your wardrobe"
-      className="w-full bg-[#FFFFFF] border-b border-[#E5E3DC] overflow-x-clip"
+      className={`relative w-full bg-[#FFFFFF] border-b border-[#E5E3DC] ${
+        reduced ? '' : 'lg:h-[260vh]'
+      }`}
     >
-      <div className="w-full max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 py-14 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-          {/* Left editorial copy column */}
-          <div className="lg:col-span-3 flex flex-col items-start gap-8 lg:gap-10">
-            <FadeRise className="space-y-4">
-              <h2 className="font-display font-normal uppercase text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.04] tracking-[-0.02em] text-[#1D2023]">
-                Rethink
-                <br />
-                Your
-                <br />
-                Wardrobe
-              </h2>
-              <p className="text-[16px] leading-[1.6] text-[#3A3D40] max-w-[330px]">
-                Made with care for the long run. Simple shapes, natural cloth, and pieces you will still reach for years from now.
-              </p>
-            </FadeRise>
+      <div
+        className={`w-full flex flex-col justify-between py-14 sm:py-16 lg:py-14 ${
+          reduced ? '' : 'lg:sticky lg:top-0 lg:h-screen lg:overflow-x-clip'
+        }`}
+      >
+        {/* Header row */}
+        <div className="container-monolith flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 lg:mb-10">
+          <div className="space-y-3 max-w-xl">
+            <h2 className="font-display font-normal uppercase text-[clamp(2.4rem,4.2vw,4rem)] leading-[0.98] tracking-[-0.025em] text-[#1D2023]">
+              Rethink Your Wardrobe
+            </h2>
+            <p className="text-[16px] leading-[1.55] text-[#4A4A48]">
+              Six enduring silhouettes built for daily wear. Scroll to move through the edit before continuing down.
+            </p>
+          </div>
+          <CurtainLink
+            href="/shop"
+            label="Full Archive"
+            className="inline-flex h-[46px] items-center justify-center bg-[#111111] px-7 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#FFFFFF] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#1B3B2B] shrink-0 self-start sm:self-auto"
+          >
+            Shop Now
+          </CurtainLink>
+        </div>
 
+        {/* Desktop pinned scroll-driven horizontal track */}
+        <div ref={viewportRef} className="hidden lg:block w-full overflow-hidden">
+          <m.div
+            ref={trackRef}
+            style={reduced ? undefined : { x }}
+            className="flex gap-6 pl-8 xl:pl-14 pr-14 w-max will-change-transform"
+          >
+            {WARDROBE_CARDS.map((card) => (
+              <CurtainLink
+                key={card.index}
+                href={card.href}
+                label={card.title}
+                data-cursor="VIEW"
+                className="group block w-[27vw] min-w-[300px] max-w-[400px] shrink-0 space-y-3.5"
+              >
+                <div className="relative w-full aspect-[3/4] max-h-[54vh] bg-[#EAE8E1] overflow-hidden">
+                  <SafeImage
+                    src={card.image}
+                    alt={card.title}
+                    fill
+                    sizes="28vw"
+                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute left-3.5 top-3.5 bg-[#FFFFFF]/92 px-2.5 py-1 text-[12px] font-medium tabular-nums text-[#111111]">
+                    {card.index}
+                  </span>
+                </div>
+                <div className="flex items-end justify-between gap-3 pt-1">
+                  <div>
+                    <p className="text-[12px] uppercase tracking-[0.14em] text-[#686865]">
+                      {card.category}
+                    </p>
+                    <p className="font-display text-[24px] leading-tight text-[#111111] mt-0.5">
+                      {card.title}
+                    </p>
+                  </div>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-[#4A4A48] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1B3B2B]" />
+                </div>
+              </CurtainLink>
+            ))}
+          </m.div>
+        </div>
+
+        {/* Mobile / tablet native swipe carousel */}
+        <div className="flex lg:hidden gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-6 pb-2 scrollbar-minimal">
+          {WARDROBE_CARDS.map((card) => (
             <CurtainLink
-              href="/shop"
-              label="Shop Archive"
-              className="inline-flex h-[46px] items-center justify-center bg-[#111111] px-7 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#FFFFFF] transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:bg-[#1B3B2B]"
+              key={card.index}
+              href={card.href}
+              label={card.title}
+              className="group block w-[74vw] sm:w-[44vw] shrink-0 snap-start space-y-3"
             >
-              Shop Now
-            </CurtainLink>
-          </div>
-
-          {/* Center dominant tall portrait */}
-          <div className="lg:col-span-6 flex justify-center">
-            <ClipUp className="w-full max-w-[520px]">
-              <div className="relative w-full aspect-[4/5] bg-[#EAE8E1] overflow-hidden">
+              <div className="relative w-full aspect-[3/4] bg-[#EAE8E1] overflow-hidden">
                 <SafeImage
-                  src="/images/products/coat-1.webp"
-                  alt="Camel belted wool wrap overcoat"
+                  src={card.image}
+                  alt={card.title}
                   fill
-                  sizes="(min-width:1024px) 40vw, 100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            </ClipUp>
-          </div>
-
-          {/* Right smaller vertically centered portrait */}
-          <div className="lg:col-span-3 flex justify-center">
-            <ScaleSettle delay={0.12} className="w-full max-w-[340px]">
-              <div className="relative w-full aspect-[7/8] bg-[#EAE8E1] overflow-hidden">
-                <SafeImage
-                  src="/images/products/coat-2.webp"
-                  alt="Olive utility field jacket"
-                  fill
-                  sizes="(min-width:1024px) 24vw, 100vw"
+                  sizes="(min-width:640px) 44vw, 74vw"
                   className="object-cover object-top"
                 />
+                <span className="absolute left-3 top-3 bg-[#FFFFFF]/92 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#111111]">
+                  {card.index}
+                </span>
               </div>
-            </ScaleSettle>
+              <div className="flex items-end justify-between gap-2">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-[#686865]">
+                    {card.category}
+                  </p>
+                  <p className="font-display text-[21px] leading-tight text-[#111111] mt-0.5">
+                    {card.title}
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#4A4A48]" />
+              </div>
+            </CurtainLink>
+          ))}
+        </div>
+
+        {/* Bottom horizontal scroll progress indicator */}
+        <div className="container-monolith mt-8 lg:mt-10 flex items-center gap-5">
+          <div className="relative h-[2px] flex-1 bg-[#E5E3DC] overflow-hidden">
+            <m.div
+              style={reduced ? { scaleX: 1 } : { scaleX: scrollYProgress, transformOrigin: 'left center' }}
+              className="absolute inset-0 bg-[#1B3B2B]"
+            />
           </div>
+          <span className="text-[12px] uppercase tracking-[0.14em] text-[#686865] whitespace-nowrap">
+            01 — 06
+          </span>
         </div>
       </div>
     </section>
