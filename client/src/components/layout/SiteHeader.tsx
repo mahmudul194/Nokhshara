@@ -17,6 +17,22 @@ import { CurtainLink } from '@/components/motion/CurtainTransition';
 const NAV_CATEGORIES = [
   {
     index: '01',
+    label: 'Category',
+    href: '/shop',
+    image: '/images/lookbook/handloom.webp',
+    subcats: [
+      { label: 'Footwear', href: '/collections/footwear' },
+      { label: 'Accessories', href: '/collections/accessories' },
+      { label: 'Outerwear', href: '/collections/outerwear' },
+      { label: 'Ethnic & Festive', href: '/collections/ethnic-festive' },
+      { label: 'Kids', href: '/collections/kids' },
+      { label: 'Flash Deals & Sale', href: '/shop?minDiscount=10' },
+      { label: 'Verified Ateliers', href: '/vendors' },
+      { label: 'All Products', href: '/shop' },
+    ],
+  },
+  {
+    index: '02',
     label: 'Men',
     href: '/collections/men',
     image: '/images/categories/men.webp',
@@ -28,7 +44,7 @@ const NAV_CATEGORIES = [
     ],
   },
   {
-    index: '02',
+    index: '03',
     label: 'Women',
     href: '/collections/women',
     image: '/images/categories/women.webp',
@@ -37,36 +53,6 @@ const NAV_CATEGORIES = [
       { label: 'Knitwear', href: '/collections/knitwear' },
       { label: 'Dresses & Separates', href: '/collections/women' },
       { label: 'All Womenswear', href: '/shop?gender=Women' },
-    ],
-  },
-  {
-    index: '03',
-    label: 'Footwear',
-    href: '/collections/footwear',
-    image: '/images/categories/footwear.webp',
-    subcats: [
-      { label: 'Leather Derbies', href: '/collections/footwear' },
-      { label: 'Boots & Loafers', href: '/shop?category=footwear' },
-    ],
-  },
-  {
-    index: '04',
-    label: 'Accessories',
-    href: '/collections/accessories',
-    image: '/images/categories/accessories.webp',
-    subcats: [
-      { label: 'Bags & Totes', href: '/collections/accessories' },
-      { label: 'Scarves & Belts', href: '/shop?category=accessories' },
-    ],
-  },
-  {
-    index: '05',
-    label: 'Sale',
-    href: '/shop?minDiscount=10',
-    image: '/images/lookbook/tailoring.webp',
-    subcats: [
-      { label: 'Flash Deals', href: '/shop?minDiscount=10' },
-      { label: 'Under BDT 3,500', href: '/shop?maxPrice=3500' },
     ],
   },
 ];
@@ -179,11 +165,9 @@ export function SiteHeader() {
                 className={`relative flex items-center gap-2 px-3.5 xl:px-5 h-full text-[15px] font-medium transition-colors ${
                   overlayHero
                     ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
-                    : cat.label === 'Sale'
-                      ? 'text-[#C84B31]'
-                      : active
-                        ? 'text-[#1B3B2B] bg-[#EAE8E1]/60'
-                        : 'text-[#111111] hover:text-[#1B3B2B]'
+                    : active
+                      ? 'text-[#1B3B2B] bg-[#EAE8E1]/60'
+                      : 'text-[#111111] hover:text-[#1B3B2B]'
                 }`}
               >
                 {!overlayHero && (
@@ -200,30 +184,6 @@ export function SiteHeader() {
               </CurtainLink>
             );
           })}
-          <CurtainLink
-            href="/vendors"
-            label="Ateliers"
-            onMouseEnter={() => setHoveredCat(null)}
-            className={`relative flex items-center gap-2 px-3.5 xl:px-5 h-full text-[15px] font-medium transition-colors ${
-              overlayHero
-                ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
-                : pathname.startsWith('/vendors')
-                  ? 'text-[#1B3B2B]'
-                  : 'text-[#4A4A48] hover:text-[#1B3B2B]'
-            }`}
-          >
-            {!overlayHero && (
-              <span className="text-[11px] tabular-nums text-[#686865]">06</span>
-            )}
-            <span>Ateliers</span>
-            {pathname.startsWith('/vendors') && (
-              <m.span
-                layoutId="header-active-bar"
-                transition={SOFT_SPRING}
-                className={`absolute inset-x-0 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#C84B31]'}`}
-              />
-            )}
-          </CurtainLink>
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -363,7 +323,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
-            className="hidden lg:block border-t border-[#D2CFC5] bg-[#FFFFFF]"
+            className="hidden lg:block absolute inset-x-0 top-full border-y border-[#D2CFC5] bg-[#FFFFFF]"
           >
             <div className="container-monolith py-10 grid grid-cols-12 gap-8 items-center">
               <div className="col-span-3 space-y-3">
@@ -469,14 +429,6 @@ export function SiteHeader() {
                     </Link>
                   </m.div>
                 ))}
-                <Link
-                  href="/vendors"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-4 text-[18px] font-medium text-[#111111]"
-                >
-                  <span>Ateliers</span>
-                  <span className="text-[12px] tabular-nums text-[#686865]">06</span>
-                </Link>
               </div>
               <div className="mt-auto space-y-3 pt-6 border-t border-[#D2CFC5]">
                 <Link
