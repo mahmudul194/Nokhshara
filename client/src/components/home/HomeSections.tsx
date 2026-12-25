@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, m } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
 import { Marquee } from '@/components/ui/Marquee';
+import { DURATION, EASE_OUT_EXPO, usePrefersReducedMotion } from '@/lib/motion';
 import {
   ClipSide,
   ClipUp,
   DrawLine,
   FadeRise,
-  LineReveal,
   MagneticButton,
   MaskWipe,
   ParallaxFrame,
@@ -24,10 +24,39 @@ import {
 } from '@/components/motion/MotionPrimitives';
 import { CurtainLink } from '@/components/motion/CurtainTransition';
 
-const HeroWebGLBackdrop = dynamic(
-  () => import('./HeroWebGLBackdrop').then((m) => m.HeroWebGLBackdrop),
-  { ssr: false },
-);
+const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
+  {
+    id: 'editorial-hero-1',
+    title: 'Considered Tailoring',
+    subtitle: 'Small-batch architectural garments from independent fashion houses.',
+    imageUrl: '/images/banners/hero-2.webp',
+    linkUrl: '/shop',
+  },
+  {
+    id: 'editorial-hero-2',
+    title: 'Natural Fiber Edit',
+    subtitle: 'Breathable knitwear, raw linen, and hand-finished textures.',
+    imageUrl: '/images/lookbook/handloom.webp',
+    linkUrl: '/collections/women',
+  },
+  {
+    id: 'editorial-hero-3',
+    title: 'Structured Suiting',
+    subtitle: 'Precision-cut silhouettes built for movement and longevity.',
+    imageUrl: '/images/lookbook/tailoring.webp',
+    linkUrl: '/collections/men',
+  },
+  {
+    id: 'editorial-hero-4',
+    title: 'Everyday Archive',
+    subtitle: 'Neutral staples designed to layer seamlessly across seasons.',
+    imageUrl: '/images/banners/hero-1.webp',
+    linkUrl: '/shop?sort=newest',
+  },
+];
+
+const SLIDE_INTERVAL_MS = 5500;
+const SLIDE_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
 export interface HomeCampaignSlide {
   id: string;
@@ -57,111 +86,244 @@ export interface HomeVendor {
 
 export function HeroBento({
   slides,
-  promos,
+  promos: _promos,
 }: {
   slides: HomeCampaignSlide[];
-  promos: HomeCampaignSlide[];
+  promos?: HomeCampaignSlide[];
 }) {
-  const main = slides[0] || {
-    id: 'hero-1',
-    title: 'Considered Tailoring',
-    subtitle: 'Small-batch architectural garments from independent fashion houses.',
-    imageUrl: '/images/banners/hero-main.webp',
-    linkUrl: '/shop',
+  const reduced = usePrefersReducedMotion();
+
+  const heroSlides = useMemo(() => {
+    const validCms = (slides || []).filter((s) => Boolean(s?.imageUrl));
+    if (validCms.length >= 2) return validCms;
+    const seen = new Set(validCms.map((s) => s.imageUrl));
+    return [...validCms, ...DEFAULT_HERO_SLIDES.filter((d) => !seen.has(d.imageUrl))];
+  }, [slides]);
+
+  const [[activeIndex, direction], setSlide] = useState<[number, number]>([0, 1]);
+  const [paused, setPaused] = useState(false);
+  const pointerStartX = useRef<number | null>(null);
+
+  const count = heroSlides.length;
+  const safeIndex = ((activeIndex % count) + count) % count;
+  const current = heroSlides[safeIndex];
+
+  const goTo = useCallback(
+    (nextIndex: number, dir?: number) => {
+      setSlide(([prev]) => {
+        const normalized = ((nextIndex % count) + count) % count;
+        if (normalized === prev) return [prev, dir ?? 1];
+        return [normalized, dir ?? (normalized > prev ? 1 : -1)];
+      });
+    },
+    [count],
+  );
+
+  const nextSlide = useCallback(() => {
+    setSlide(([prev]) => [(prev + 1) % count, 1]);
+  }, [count]);
+
+  const prevSlide = useCallback(() => {
+    setSlide(([prev]) => [(prev - 1 + count) % count, -1]);
+  }, [count]);
+
+  useEffect(() => {
+    if (paused || reduced || count <= 1) return;
+    const timer = setInterval(() => {
+      setSlide(([prev]) => [(prev + 1) % count, 1]);
+    }, SLIDE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [paused, reduced, count, activeIndex]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    pointerStartX.current = e.clientX;
   };
 
-  const promo1 = promos[0] || {
-    id: 'promo-1',
-    title: 'The Linen Edit',
-    subtitle: 'CAPSULE 01',
-    imageUrl: '/images/banners/promo-linen.webp',
-    linkUrl: '/collections/shirts',
+  const handlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    if (pointerStartX.current === null) return;
+    const dx = e.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(dx) > 48) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
   };
 
-  const promo2 = promos[1] || {
-    id: 'promo-2',
-    title: 'Leather Footwear',
-    subtitle: 'CAPSULE 02',
-    imageUrl: '/images/banners/promo-footwear.webp',
-    linkUrl: '/collections/footwear',
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
   };
 
   return (
-    <section className="relative border-b border-[#D2CFC5] bg-[#F5F4F0] overflow-hidden">
-      <HeroWebGLBackdrop />
+    <section
+      tabIndex={0}
+      aria-roledescription="carousel"
+      aria-label="Featured seasonal collections"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onKeyDown={handleKeyDown}
+      className="relative w-full h-[76svh] min-h-[540px] max-h-[900px] overflow-hidden bg-[#161A18] border-b border-[#2A302C] outline-none select-none"
+    >
+      {/* Full-bleed sliding photography */}
+      <div className="absolute inset-0 overflow-hidden">
+        <AnimatePresence initial={false} custom={direction} mode="sync">
+          <m.div
+            key={current.id}
+            custom={direction}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.9, scale: 1.04 }
+            }
+            animate={{ x: '0%', opacity: 1, scale: 1 }}
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : { x: direction >= 0 ? '-28%' : '28%', opacity: 0.25, scale: 1.02 }
+            }
+            transition={{
+              duration: reduced ? 0.2 : 0.9,
+              ease: SLIDE_EASE,
+            }}
+            className="absolute inset-0 will-change-transform"
+          >
+            <SafeImage
+              src={current.imageUrl}
+              alt={current.title}
+              fill
+              priority={safeIndex === 0}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </m.div>
+        </AnimatePresence>
+      </div>
 
-      <div className="container-monolith relative z-10 py-10 lg:py-16 space-y-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-b border-[#D2CFC5] pb-8">
-          <div className="lg:col-span-9">
-            <p className="kicker text-[#C84B31] mb-4">Autumn / Winter Archive 04</p>
-            <h1 className="text-hero text-[#111111]">
-              <LineReveal text={main.title} italicLastWord />
-            </h1>
-          </div>
-          <div className="lg:col-span-3 space-y-5">
-            <FadeRise delay={0.12}>
-              <p className="text-[16px] leading-relaxed text-[#4A4A48]">{main.subtitle}</p>
-            </FadeRise>
-            <MagneticButton className="w-full">
-              <CurtainLink
-                href={main.linkUrl || '/shop'}
-                label="Shop Collection"
-                data-cursor="EXPLORE"
-                className="inline-flex min-h-[52px] w-full items-center justify-between bg-[#1B3B2B] px-6 text-[15px] font-medium text-[#F5F4F0] hover:bg-[#132B1F] transition-colors active:scale-[0.97]"
-              >
-                <span>Shop Collection</span>
-                <ArrowRight className="h-4 w-4" />
-              </CurtainLink>
-            </MagneticButton>
-          </div>
+      {/* Editorial gradient scrim for contrast across light and dark slides */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#161A18]/35 via-[#161A18]/25 to-[#161A18]/82"
+      />
+
+      {/* Low-opacity oversized NOKSHARA brand watermark layered across the slides */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] flex items-start justify-center overflow-hidden px-4 pt-[26%] sm:items-center sm:pt-0 sm:pb-[18%] lg:pb-[14%]"
+      >
+        <span className="font-display font-normal uppercase text-[clamp(4.2rem,19.5vw,21.5rem)] leading-[0.82] tracking-[-0.03em] text-[#F5F4F0]/[0.20] whitespace-nowrap">
+          NOKSHARA
+        </span>
+      </div>
+
+      {/* Foreground caption, CTA, and slide controls */}
+      <div className="relative z-10 h-full flex flex-col justify-between">
+        <div className="container-monolith pt-6 lg:pt-8 flex items-center justify-between text-[#F5F4F0]/85">
+          <p className="kicker text-[#F5F4F0]/90">Autumn / Winter Archive 04</p>
+          <p className="text-[13px] tracking-[0.18em] tabular-nums text-[#F5F4F0]/85">
+            {String(safeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <CurtainLink
-            href={main.linkUrl || '/shop'}
-            label={main.title}
-            data-cursor="VIEW"
-            className="lg:col-span-8 relative aspect-[4/3] lg:aspect-[16/10] bg-[#EAE8E1] overflow-hidden group"
-          >
-            <ParallaxFrame className="relative h-full w-full" intensity={22}>
-              <SafeImage
-                src={main.imageUrl}
-                alt={main.title}
-                fill
-                priority
-                sizes="(min-width:1280px) 66vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-            </ParallaxFrame>
-          </CurtainLink>
-
-          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
-            {[promo1, promo2].map((p, i) => (
-              <ClipUp key={p.id} immediate delay={i * 0.08} className="h-full">
-                <CurtainLink
-                  href={p.linkUrl || '/shop'}
-                  label={p.title}
-                  data-cursor="EXPLORE"
-                  className="relative block aspect-[16/10] lg:aspect-auto lg:h-full min-h-[210px] bg-[#161A18] overflow-hidden group"
+        <div className="container-monolith pb-8 lg:pb-12 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl min-h-[112px] sm:min-h-[124px] flex flex-col justify-end">
+              <AnimatePresence mode="wait">
+                <m.div
+                  key={current.id}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
+                  transition={{ duration: reduced ? 0.15 : DURATION.section, ease: EASE_OUT_EXPO }}
+                  className="space-y-2.5"
                 >
-                  <SafeImage
-                    src={p.imageUrl}
-                    alt={p.title}
-                    fill
-                    sizes="(min-width:1280px) 30vw, 50vw"
-                    className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.05]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#161A18]/85 via-[#161A18]/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between text-[#F5F4F0]">
-                    <div>
-                      <p className="kicker text-[#C84B31]">0{i + 1} / {p.subtitle || 'Capsule'}</p>
-                      <p className="font-display text-3xl mt-1">{p.title}</p>
-                    </div>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
+                  <p className="kicker text-[#F5F4F0]/90">
+                    {String(safeIndex + 1).padStart(2, '0')} / Featured Edit
+                  </p>
+                  <h1 className="font-display text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[0.98] tracking-[-0.03em] text-[#F5F4F0]">
+                    {current.title}
+                  </h1>
+                  {current.subtitle && (
+                    <p className="text-[16px] sm:text-[17px] leading-relaxed text-[#EAE8E1]/90 max-w-xl">
+                      {current.subtitle}
+                    </p>
+                  )}
+                </m.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <MagneticButton>
+                <CurtainLink
+                  href={current.linkUrl || '/shop'}
+                  label={current.title}
+                  data-cursor="EXPLORE"
+                  className="inline-flex min-h-[50px] items-center justify-between gap-5 bg-[#F5F4F0] px-6 text-[15px] font-medium text-[#111111] hover:bg-[#EAE8E1] transition-colors active:scale-[0.97]"
+                >
+                  <span>Shop Collection</span>
+                  <ArrowRight className="h-4 w-4" />
                 </CurtainLink>
-              </ClipUp>
-            ))}
+              </MagneticButton>
+
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous slide"
+                className="flex min-h-[50px] min-w-[50px] items-center justify-center border border-[#F5F4F0]/40 bg-[#161A18]/35 text-[#F5F4F0] hover:bg-[#F5F4F0] hover:text-[#111111] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next slide"
+                className="flex min-h-[50px] min-w-[50px] items-center justify-center border border-[#F5F4F0]/40 bg-[#161A18]/35 text-[#F5F4F0] hover:bg-[#F5F4F0] hover:text-[#111111] transition-colors cursor-pointer"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Clickable slide indicator bars with auto-advance progress */}
+          <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
+            {heroSlides.map((slide, idx) => {
+              const isActive = idx === safeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
+                  className="group flex flex-col gap-2 py-1 text-left cursor-pointer"
+                >
+                  <div className="relative h-[2px] w-full bg-[#F5F4F0]/25 overflow-hidden">
+                    {isActive && (
+                      <m.span
+                        key={`${slide.id}-${safeIndex}-${paused ? 'p' : 'r'}`}
+                        initial={{ scaleX: paused || reduced ? 1 : 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: paused || reduced ? 0.2 : SLIDE_INTERVAL_MS / 1000,
+                          ease: 'linear',
+                        }}
+                        style={{ transformOrigin: 'left center' }}
+                        className="absolute inset-0 bg-[#F5F4F0]"
+                      />
+                    )}
+                  </div>
+                  <span
+                    className={`hidden sm:block text-[12px] uppercase tracking-[0.14em] truncate transition-colors ${
+                      isActive ? 'text-[#F5F4F0]' : 'text-[#F5F4F0]/50 group-hover:text-[#F5F4F0]/80'
+                    }`}
+                  >
+                    {String(idx + 1).padStart(2, '0')} — {slide.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
