@@ -180,39 +180,31 @@ export function HeroBento({
         onKeyDown={handleKeyDown}
         className="relative w-full h-[80svh] sm:h-[calc(100svh-36px)] min-h-[580px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
       >
-        {/* Full-bleed edge-to-edge sliding photography */}
+        {/* Permanently mounted horizontal filmstrip — all slides preloaded for zero-lag transitions */}
         <div className="absolute inset-0 overflow-hidden">
-          <AnimatePresence initial={false} custom={direction} mode="sync">
-            <m.div
-              key={current.id}
-              custom={direction}
-              initial={
-                reduced
-                  ? { opacity: 0 }
-                  : { x: direction >= 0 ? '100%' : '-100%', opacity: 0.92, scale: 1.04 }
-              }
-              animate={{ x: '0%', opacity: 1, scale: 1 }}
-              exit={
-                reduced
-                  ? { opacity: 0 }
-                  : { x: direction >= 0 ? '-24%' : '24%', opacity: 0.35, scale: 1.02 }
-              }
-              transition={{
-                duration: reduced ? 0.2 : 0.85,
-                ease: SLIDE_EASE,
-              }}
-              className="absolute inset-0 will-change-transform"
-            >
-              <SafeImage
-                src={current.imageUrl}
-                alt={current.title}
-                fill
-                priority={safeIndex === 0}
-                sizes="100vw"
-                className="object-cover object-center"
-              />
-            </m.div>
-          </AnimatePresence>
+          <m.div
+            animate={{ x: `-${safeIndex * 100}%` }}
+            transition={{
+              duration: reduced ? 0.15 : 0.78,
+              ease: SLIDE_EASE,
+            }}
+            className="flex h-full w-full will-change-transform"
+          >
+            {heroSlides.map((slide, idx) => (
+              <div key={slide.id} className="relative h-full w-full shrink-0 overflow-hidden">
+                <SafeImage
+                  src={slide.imageUrl}
+                  alt={slide.title}
+                  fill
+                  priority={idx === 0}
+                  loading="eager"
+                  decoding="sync"
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            ))}
+          </m.div>
         </div>
 
         {/* Clean editorial fade for header and left-aligned text legibility */}
