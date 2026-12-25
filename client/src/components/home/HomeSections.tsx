@@ -386,6 +386,73 @@ export function HeroBento({
   );
 }
 
+export function RethinkWardrobeSection() {
+  return (
+    <section
+      aria-label="Rethink your wardrobe"
+      className="w-full bg-[#FFFFFF] border-b border-[#E5E3DC] overflow-x-clip"
+    >
+      <div className="w-full max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-10 py-14 sm:py-20 lg:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          {/* Left editorial copy column */}
+          <div className="lg:col-span-3 flex flex-col items-start gap-8 lg:gap-10">
+            <FadeRise className="space-y-4">
+              <h2 className="font-display font-normal uppercase text-[clamp(2.6rem,4.1vw,4rem)] leading-[1.04] tracking-[-0.02em] text-[#1D2023]">
+                Rethink
+                <br />
+                Your
+                <br />
+                Wardrobe
+              </h2>
+              <p className="text-[16px] leading-[1.6] text-[#3A3D40] max-w-[330px]">
+                Made with care for the long run. Simple shapes, natural cloth, and pieces you will still reach for years from now.
+              </p>
+            </FadeRise>
+
+            <CurtainLink
+              href="/shop"
+              label="Shop Archive"
+              className="inline-flex h-[46px] items-center justify-center bg-[#111111] px-7 text-[13px] font-semibold uppercase tracking-[0.1em] text-[#FFFFFF] transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:bg-[#1B3B2B]"
+            >
+              Shop Now
+            </CurtainLink>
+          </div>
+
+          {/* Center dominant tall portrait */}
+          <div className="lg:col-span-6 flex justify-center">
+            <ClipUp className="w-full max-w-[520px]">
+              <div className="relative w-full aspect-[4/5] bg-[#EAE8E1] overflow-hidden">
+                <SafeImage
+                  src="/images/products/coat-1.webp"
+                  alt="Camel belted wool wrap overcoat"
+                  fill
+                  sizes="(min-width:1024px) 40vw, 100vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            </ClipUp>
+          </div>
+
+          {/* Right smaller vertically centered portrait */}
+          <div className="lg:col-span-3 flex justify-center">
+            <ScaleSettle delay={0.12} className="w-full max-w-[340px]">
+              <div className="relative w-full aspect-[7/8] bg-[#EAE8E1] overflow-hidden">
+                <SafeImage
+                  src="/images/products/coat-2.webp"
+                  alt="Olive utility field jacket"
+                  fill
+                  sizes="(min-width:1024px) 24vw, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            </ScaleSettle>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const GENDER_SPLIT_ITEMS = [
   {
     title: 'WOMEN',

@@ -1,10 +1,10 @@
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import {
   EditorialProductGrid,
-  FlashDealsSection,
   HeroBento,
   LookbookSpread,
   MenWomenSplit,
+  RethinkWardrobeSection,
   type HomeCampaignSlide,
   type HomeCategory,
   type HomeVendor,
@@ -40,11 +40,8 @@ export default async function HomePage() {
   return (
     <StorefrontShell>
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
+      <RethinkWardrobeSection />
       <MenWomenSplit />
-      <FlashDealsSection
-        products={homeData.flashDeals ?? []}
-        endsAt={homeData.flashSales?.[0]?.endsAt}
-      />
       <EditorialProductGrid
         kicker="04 / Latest Release"
         title="New Arrivals"
