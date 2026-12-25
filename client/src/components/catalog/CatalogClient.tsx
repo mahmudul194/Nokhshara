@@ -59,6 +59,8 @@ export function CatalogClient({
         if (
           !p.title.toLowerCase().includes(q) &&
           !p.vendor.storeName.toLowerCase().includes(q) &&
+          !(p.category?.name || '').toLowerCase().includes(q) &&
+          !(p.gender || '').toLowerCase().includes(q) &&
           !(p.fabricSpec || '').toLowerCase().includes(q)
         ) {
           return false;
