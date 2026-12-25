@@ -141,7 +141,7 @@ export function SiteHeader() {
     };
   }, [isHome]);
 
-  const overlayHero = isHome && !scrolled && !hoveredCat;
+  const overlayHero = isHome && !hoveredCat;
 
   const activeCategory = NAV_CATEGORIES.find((c) => c.label === hoveredCat);
   const portalHref =
@@ -160,7 +160,9 @@ export function SiteHeader() {
       onMouseLeave={() => setHoveredCat(null)}
       className={`sticky top-0 z-40 transition-colors duration-200 ${isHome ? '-mb-[76px]' : ''} ${
         overlayHero
-          ? 'border-b border-transparent bg-transparent text-[#FFFFFF]'
+          ? scrolled
+            ? 'border-b border-white/15 bg-[#161A18]/55 backdrop-blur-md text-[#FFFFFF]'
+            : 'border-b border-transparent bg-transparent text-[#FFFFFF]'
           : scrolled
             ? 'border-b border-[#D2CFC5] bg-[#F5F4F0]/98 backdrop-blur-md text-[#111111]'
             : 'border-b border-[#D2CFC5] bg-[#F5F4F0]/95 backdrop-blur-md text-[#111111]'
