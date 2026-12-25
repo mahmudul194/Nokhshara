@@ -2,8 +2,8 @@ import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import {
   EditorialProductGrid,
   HeroBento,
-  LookbookSpread,
   MenWomenSplit,
+  PinnedCollectionsSection,
   RethinkWardrobeSection,
   type HomeCampaignSlide,
   type HomeCategory,
@@ -49,7 +49,7 @@ export default async function HomePage() {
         variant="new"
         products={homeData.newArrivals ?? []}
       />
-      <LookbookSpread />
+      <PinnedCollectionsSection />
     </StorefrontShell>
   );
 }

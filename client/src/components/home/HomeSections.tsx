@@ -308,57 +308,7 @@ export function HeroBento({
             </AnimatePresence>
           </div>
 
-          <div className="flex-1 flex items-end justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              {/* Frosted glass progress pill */}
-              <div className="flex items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md px-3.5 py-2.5">
-                {heroSlides.map((slide, idx) => {
-                  const isActive = idx === safeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      onClick={() => goTo(idx)}
-                      aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
-                      className="relative h-[3px] w-8 sm:w-10 rounded-full bg-white/30 overflow-hidden cursor-pointer"
-                    >
-                      {isActive && (
-                        <m.span
-                          key={`${slide.id}-${safeIndex}-${paused ? 'p' : 'r'}`}
-                          initial={{ scaleX: paused || reduced ? 1 : 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: paused || reduced ? 0.2 : SLIDE_INTERVAL_MS / 1000,
-                            ease: 'linear',
-                          }}
-                          style={{ transformOrigin: 'left center' }}
-                          className="absolute inset-0 rounded-full bg-[#FFFFFF]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Circular frosted arrow buttons */}
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous slide"
-                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md text-[#FFFFFF] transition-colors hover:bg-white/25 cursor-pointer"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next slide"
-                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.10] backdrop-blur-md text-[#FFFFFF] transition-colors hover:bg-white/25 cursor-pointer"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+          <div className="flex-1" />
         </div>
       </section>
 
@@ -573,19 +523,115 @@ export function RethinkWardrobeSection() {
           ))}
         </div>
 
-        {/* Bottom horizontal scroll progress indicator */}
-        <div className="container-monolith mt-8 lg:mt-10 flex items-center gap-5">
-          <div className="relative h-[2px] flex-1 bg-[#E5E3DC] overflow-hidden">
-            <m.div
-              style={reduced ? { scaleX: 1 } : { scaleX: scrollYProgress, transformOrigin: 'left center' }}
-              className="absolute inset-0 bg-[#1B3B2B]"
+        <div className="h-2 lg:h-4" />
+      </div>
+    </section>
+  );
+}
+
+const PINNED_COLLECTIONS = [
+  {
+    kicker: '01 — Dresses & Separates',
+    title: 'Soft, but structured',
+    description:
+      'Fluid shapes cut with intent. Pieces that travel with you and still fall cleanly at the end of a long day.',
+    cta: 'Shop Women',
+    href: '/collections/women',
+    image: '/images/products/dress-2.webp',
+    bg: '#9C7B52',
+    overlayBg: 'linear-gradient(90deg, #9C7B52 0%, #9C7B52 12%, rgba(156,123,82,0) 58%)',
+    mobileOverlay: 'rgba(110, 82, 48, 0.56)',
+  },
+  {
+    kicker: '02 — Jackets & Coats',
+    title: 'Made for the in-between',
+    description:
+      'Layers for shifting weather. Steady weight, honest cloth, and a cut that outlives the trend cycle.',
+    cta: 'Shop Outerwear',
+    href: '/collections/outerwear',
+    image: '/images/products/coat-2.webp',
+    bg: '#3B4D43',
+    overlayBg: 'linear-gradient(90deg, #3B4D43 0%, #3B4D43 12%, rgba(59,77,67,0) 58%)',
+    mobileOverlay: 'rgba(38, 52, 45, 0.56)',
+  },
+  {
+    kicker: '03 — Tailoring & Suits',
+    title: 'Sharp, never rigid',
+    description:
+      'Tailoring with the stiffness taken out. Soft shoulders, easy drape, and finishing that rewards a closer look.',
+    cta: 'Shop Menswear',
+    href: '/collections/men',
+    image: '/images/products/blazer-3.webp',
+    bg: '#262F3B',
+    overlayBg: 'linear-gradient(90deg, #262F3B 0%, #262F3B 12%, rgba(38,47,59,0) 58%)',
+    mobileOverlay: 'rgba(28, 36, 46, 0.56)',
+  },
+];
+
+export function PinnedCollectionsSection() {
+  return (
+    <section aria-label="Featured collections" className="relative w-full">
+      {PINNED_COLLECTIONS.map((item) => (
+        <div
+          key={item.kicker}
+          style={{ backgroundColor: item.bg }}
+          className="sticky top-0 h-[90svh] sm:h-screen w-full overflow-hidden flex items-center"
+        >
+          {/* Full-bleed right-side portrait on desktop, full background on mobile */}
+          <div className="absolute inset-0 md:left-auto md:right-0 md:w-[56%] lg:w-[54%] h-full">
+            <SafeImage
+              src={item.image}
+              alt={item.title}
+              fill
+              sizes="(min-width:768px) 55vw, 100vw"
+              className="object-cover object-top"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden md:block pointer-events-none absolute inset-0"
+              style={{ background: item.overlayBg }}
+            />
+            <div
+              aria-hidden="true"
+              className="md:hidden pointer-events-none absolute inset-0"
+              style={{ backgroundColor: item.mobileOverlay }}
             />
           </div>
-          <span className="text-[12px] uppercase tracking-[0.14em] text-[#686865] whitespace-nowrap">
-            01 — 06
-          </span>
+
+          {/* Left-aligned editorial typography */}
+          <div className="relative z-10 w-full max-w-[1620px] mx-auto px-6 sm:px-12 lg:px-20">
+            <div className="max-w-[540px] space-y-5">
+              <p
+                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
+                className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#FFFFFF]/80"
+              >
+                {item.kicker}
+              </p>
+              <h2
+                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
+                className="font-display font-normal text-[clamp(2.65rem,5.2vw,5rem)] leading-[1.03] tracking-[-0.03em] text-[#FFFFFF]"
+              >
+                {item.title}
+              </h2>
+              <p
+                style={{ textShadow: '0 2px 14px rgba(0,0,0,0.35)' }}
+                className="text-[15px] sm:text-[16px] leading-[1.6] text-[#FFFFFF]/88 max-w-[440px]"
+              >
+                {item.description}
+              </p>
+              <div className="pt-2">
+                <CurtainLink
+                  href={item.href}
+                  label={item.title}
+                  className="inline-flex h-[49px] items-center justify-center bg-[#FFFFFF] px-8 text-[13px] font-bold uppercase tracking-[0.08em] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#FFFFFF]"
+                >
+                  {item.cta}
+                </CurtainLink>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      ))}
     </section>
   );
 }
