@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
@@ -20,7 +20,7 @@ interface UserRow {
   _count: { orders: number; reviews: number };
 }
 
-export default function AdminUsersPage() {
+function AdminUsersInner() {
   const sp = useSearchParams();
   const queryClient = useQueryClient();
   const [q, setQ] = useState(sp.get('q') || '');
@@ -161,5 +161,13 @@ export default function AdminUsersPage() {
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+export default function AdminUsersPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-sm text-[#62625E]">Loading users...</div>}>
+      <AdminUsersInner />
+    </Suspense>
   );
 }

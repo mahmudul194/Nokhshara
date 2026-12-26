@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';
@@ -39,7 +39,7 @@ interface AdminVendorsPayload {
   pagination: { page: number; totalPages: number };
 }
 
-export default function AdminVendorsPage() {
+function AdminVendorsInner() {
   const sp = useSearchParams();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'apps' | 'all'>('all');
@@ -444,5 +444,13 @@ export default function AdminVendorsPage() {
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+export default function AdminVendorsPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-sm text-[#62625E]">Loading sellers...</div>}>
+      <AdminVendorsInner />
+    </Suspense>
   );
 }

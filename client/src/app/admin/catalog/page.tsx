@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, Trash2 } from 'lucide-react';
@@ -44,7 +44,7 @@ interface AdminCatalogPayload {
   vendors?: Array<{ id: string; storeName: string }>;
 }
 
-export default function AdminProductsPage() {
+function AdminProductsInner() {
   const sp = useSearchParams();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(sp.get('tab') || 'all');
@@ -578,5 +578,13 @@ export default function AdminProductsPage() {
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-sm text-[#62625E]">Loading products...</div>}>
+      <AdminProductsInner />
+    </Suspense>
   );
 }

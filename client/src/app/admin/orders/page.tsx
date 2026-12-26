@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
@@ -36,7 +36,7 @@ interface AdminOpsPayload {
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 
-export default function AdminOrdersPage() {
+function AdminOrdersInner() {
   const sp = useSearchParams();
   const queryClient = useQueryClient();
   const [q, setQ] = useState(sp.get('q') || '');
@@ -252,5 +252,13 @@ export default function AdminOrdersPage() {
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
+  );
+}
+
+export default function AdminOrdersPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-sm text-[#62625E]">Loading orders...</div>}>
+      <AdminOrdersInner />
+    </Suspense>
   );
 }
