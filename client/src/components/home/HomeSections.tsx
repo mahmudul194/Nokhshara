@@ -55,7 +55,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
   },
 ];
 
-const SLIDE_INTERVAL_MS = 5500;
+const SLIDE_INTERVAL_MS = 4500;
 const SLIDE_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
 export interface HomeCampaignSlide {
@@ -64,6 +64,8 @@ export interface HomeCampaignSlide {
   subtitle?: string;
   imageUrl: string;
   linkUrl?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
 }
 
 export interface HomeCategory {
@@ -100,40 +102,56 @@ export function HeroBento({
     return [...validCms, ...DEFAULT_HERO_SLIDES.filter((d) => !seen.has(d.imageUrl))];
   }, [slides]);
 
-  const [[activeIndex, direction], setSlide] = useState<[number, number]>([0, 1]);
-  const [paused, setPaused] = useState(false);
-  const pointerStartX = useRef<number | null>(null);
-
   const count = heroSlides.length;
-  const safeIndex = ((activeIndex % count) + count) % count;
-  const current = heroSlides[safeIndex];
-
-  const goTo = useCallback(
-    (nextIndex: number, dir?: number) => {
-      setSlide(([prev]) => {
-        const normalized = ((nextIndex % count) + count) % count;
-        if (normalized === prev) return [prev, dir ?? 1];
-        return [normalized, dir ?? (normalized > prev ? 1 : -1)];
-      });
-    },
-    [count],
+  // Append a clone of the first slide so advancing past the last slide loops forward seamlessly
+  const extendedSlides = useMemo(
+    () => (count > 1 ? [...heroSlides, { ...heroSlides[0], id: `${heroSlides[0].id}-clone` }] : heroSlides),
+    [heroSlides, count],
   );
 
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [instantReset, setInstantReset] = useState(false);
+  const pointerStartX = useRef<number | null>(null);
+
+  const safeIndex = count > 0 ? ((trackIndex % count) + count) % count : 0;
+  const current = heroSlides[safeIndex] || DEFAULT_HERO_SLIDES[0];
+
   const nextSlide = useCallback(() => {
-    setSlide(([prev]) => [(prev + 1) % count, 1]);
+    if (count <= 1) return;
+    setInstantReset(false);
+    setTrackIndex((prev) => (prev >= count ? 1 : prev + 1));
   }, [count]);
 
   const prevSlide = useCallback(() => {
-    setSlide(([prev]) => [(prev - 1 + count) % count, -1]);
+    if (count <= 1) return;
+    setInstantReset(false);
+    setTrackIndex((prev) => (prev <= 0 ? count - 1 : prev - 1));
   }, [count]);
 
+  // Continuous auto-slide — never paused by cursor resting on the full-viewport hero
   useEffect(() => {
-    if (paused || reduced || count <= 1) return;
+    if (count <= 1) return;
     const timer = setInterval(() => {
-      setSlide(([prev]) => [(prev + 1) % count, 1]);
+      if (document.hidden) return;
+      setInstantReset(false);
+      setTrackIndex((prev) => (prev >= count ? 1 : prev + 1));
     }, SLIDE_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [paused, reduced, count, activeIndex]);
+  }, [count]);
+
+  // Re-enable smooth animation on the next frame after snapping from clone back to index 0
+  useEffect(() => {
+    if (!instantReset) return;
+    const raf = requestAnimationFrame(() => setInstantReset(false));
+    return () => cancelAnimationFrame(raf);
+  }, [instantReset]);
+
+  const handleTrackComplete = () => {
+    if (count > 1 && trackIndex >= count) {
+      setInstantReset(true);
+      setTrackIndex(0);
+    }
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
     pointerStartX.current = e.clientX;
@@ -154,7 +172,9 @@ export function HeroBento({
     if (e.key === 'ArrowLeft') prevSlide();
   };
 
+  const slideHref = current.linkUrl || current.ctaHref || '/shop';
   const ctaLabel = (href?: string) => {
+    if (current.ctaLabel) return current.ctaLabel;
     if (!href) return 'Shop collection';
     if (href.includes('men') && !href.includes('women')) return 'Shop menswear';
     if (href.includes('women')) return 'Shop womenswear';
@@ -171,28 +191,26 @@ export function HeroBento({
         tabIndex={0}
         aria-roledescription="carousel"
         aria-label="Featured seasonal collections"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         data-hero-section
         onKeyDown={handleKeyDown}
         className="relative w-full h-[80svh] sm:h-[calc(100svh-36px)] min-h-[580px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
       >
-        {/* Permanently mounted horizontal filmstrip — all slides preloaded for zero-lag transitions */}
+        {/* Permanently mounted seamless horizontal filmstrip — all slides preloaded */}
         <div className="absolute inset-0 overflow-hidden">
           <m.div
-            animate={{ x: `-${safeIndex * 100}%` }}
-            transition={{
-              duration: reduced ? 0.15 : 0.78,
-              ease: SLIDE_EASE,
-            }}
+            animate={{ x: `-${trackIndex * 100}%` }}
+            transition={
+              instantReset
+                ? { duration: 0 }
+                : { duration: reduced ? 0.15 : 0.78, ease: SLIDE_EASE }
+            }
+            onAnimationComplete={handleTrackComplete}
             className="flex h-full w-full will-change-transform"
           >
-            {heroSlides.map((slide, idx) => (
-              <div key={slide.id} className="relative h-full w-full shrink-0 overflow-hidden">
+            {extendedSlides.map((slide, idx) => (
+              <div key={`${slide.id}-${idx}`} className="relative h-full w-full shrink-0 overflow-hidden">
                 <SafeImage
                   src={slide.imageUrl}
                   alt={slide.title}
@@ -278,20 +296,20 @@ export function HeroBento({
                 >
                   <MagneticButton className="inline-block">
                     <CurtainLink
-                      href={current.linkUrl || '/shop'}
+                      href={slideHref}
                       label={current.title}
                       data-cursor="EXPLORE"
                       className="group relative inline-flex h-[46px] items-center justify-center rounded-full border border-[#FFFFFF] bg-[#FFFFFF] px-7 text-[14px] font-semibold text-[#111111] transition-colors duration-300 hover:bg-transparent hover:text-[#FFFFFF] overflow-hidden"
                     >
                       <span className="relative inline-flex h-[20px] flex-col overflow-hidden leading-[20px]">
                         <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                          {ctaLabel(current.linkUrl)}
+                          {ctaLabel(slideHref)}
                         </span>
                         <span
                           aria-hidden="true"
                           className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
                         >
-                          {ctaLabel(current.linkUrl)}
+                          {ctaLabel(slideHref)}
                         </span>
                       </span>
                     </CurtainLink>
