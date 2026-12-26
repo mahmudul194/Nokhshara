@@ -9,7 +9,7 @@ import { DURATION, EASE_OUT_EXPO, STAGGER } from '@/lib/motion';
 
 function SuccessInner() {
   const params = useSearchParams();
-  const orderNumber = params.get('orderNumber') || 'RSH-2026-CONFIRMED';
+  const orderNumber = params.get('orderNumber') || 'NKS-2026-CONFIRMED';
   const gateway = params.get('gateway') || 'stripe';
 
   return (

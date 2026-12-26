@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Injectable,
   Logger,
   Module,
@@ -91,6 +92,14 @@ export class CreateCheckoutSessionDto {
   couponCode?: string;
 }
 
+export class ValidateCouponDto {
+  @IsString()
+  code!: string;
+
+  @IsOptional()
+  subtotal?: number;
+}
+
 interface LockedVariantRow {
   id: string;
   stock_qty: number;
@@ -106,6 +115,80 @@ export class CheckoutService {
     private readonly paymentsService: PaymentsService,
     private readonly notifications: NotificationsService,
   ) {}
+
+  async getCheckoutConfig() {
+    const [gatewaySettings, commerceSettings] = await Promise.all([
+      this.prisma.platformSetting.findUnique({ where: { key: 'gateways' } }),
+      this.prisma.platformSetting.findUnique({ where: { key: 'commerce' } }),
+    ]);
+
+    const gw = (gatewaySettings?.value as Record<string, unknown>) || {};
+    const comm = (commerceSettings?.value as Record<string, number>) || {};
+    const cod = (gw.cod as Record<string, unknown>) || {};
+
+    return {
+      gateways: {
+        stripe: gw.stripe !== false,
+        sslcommerz: gw.sslcommerz !== false,
+        bkash: gw.bkash !== false,
+        nagad: gw.nagad !== false,
+        paypal: gw.paypal !== false,
+        cod: {
+          enabled: cod.enabled !== false,
+          maxOrderCap: Number(cod.maxOrderCap ?? 15000),
+          handlingFee: Number(cod.handlingFee ?? 60),
+        },
+      },
+      freeShippingThreshold: Number(comm.freeShippingThreshold ?? 3500),
+      standardShippingFee: Number(comm.standardShippingFee ?? 100),
+      expressShippingFee: Number(comm.expressShippingFee ?? 180),
+      vatPct: Number(comm.vatPct ?? 0),
+    };
+  }
+
+  async validateCoupon(code: string, subtotalInput: number) {
+    const normalized = (code || '').trim().toUpperCase();
+    const subtotal = Math.max(0, Number(subtotalInput) || 0);
+    if (!normalized) {
+      return { valid: false, message: 'Enter a coupon code.' };
+    }
+
+    const coupon = await this.prisma.coupon.findUnique({ where: { code: normalized } });
+    if (!coupon || !coupon.isActive) {
+      return { valid: false, message: 'Coupon code not found or inactive.' };
+    }
+    if (coupon.expiresAt.getTime() <= Date.now()) {
+      return { valid: false, message: 'This coupon has expired.' };
+    }
+    if (coupon.usedCount >= coupon.usageLimit) {
+      return { valid: false, message: 'This coupon has reached its usage limit.' };
+    }
+    const minSpend = Number(coupon.minSpend);
+    if (subtotal < minSpend) {
+      return {
+        valid: false,
+        message: `Minimum spend of BDT ${minSpend.toLocaleString()} required for ${coupon.code}.`,
+      };
+    }
+
+    const discountAmount =
+      coupon.type === CouponType.percentage
+        ? Math.round((subtotal * Number(coupon.value)) / 100)
+        : Math.min(subtotal, Number(coupon.value));
+
+    return {
+      valid: true,
+      code: coupon.code,
+      type: coupon.type,
+      value: Number(coupon.value),
+      minSpend,
+      discountAmount,
+      message:
+        coupon.type === CouponType.percentage
+          ? `${coupon.code} applied (${Number(coupon.value)}% off).`
+          : `${coupon.code} applied (BDT ${Number(coupon.value).toLocaleString()} off).`,
+    };
+  }
 
   async createSession(dto: CreateCheckoutSessionDto, user?: AuthUser) {
     if (!dto.items || dto.items.length === 0) {
@@ -219,9 +302,9 @@ export class CheckoutService {
 
       let shippingTotal = 0;
       if (dto.deliveryTier === 'express') {
-        shippingTotal = 180;
+        shippingTotal = Number(commConfig.expressShippingFee ?? 180);
       } else if (dto.deliveryTier === 'standard') {
-        shippingTotal = subtotal >= freeThreshold ? 0 : 100;
+        shippingTotal = subtotal >= freeThreshold ? 0 : Number(commConfig.standardShippingFee ?? 100);
       }
 
       const codConfig = (gwConfig.cod as Record<string, unknown>) || {};
@@ -384,6 +467,18 @@ export class CheckoutService {
 @Controller('checkout')
 export class CheckoutController {
   constructor(private readonly checkoutService: CheckoutService) {}
+
+  @Get('config')
+  @ApiOperation({ summary: 'Get active payment gateways, COD caps, and shipping rules from admin settings' })
+  getConfig() {
+    return this.checkoutService.getCheckoutConfig();
+  }
+
+  @Post('validate-coupon')
+  @ApiOperation({ summary: 'Validate a coupon code against the live database and calculate discount' })
+  validateCoupon(@Body() dto: ValidateCouponDto) {
+    return this.checkoutService.validateCoupon(dto.code, Number(dto.subtotal ?? 0));
+  }
 
   @Post('create-session')
   @UseGuards(OptionalJwtAuthGuard)

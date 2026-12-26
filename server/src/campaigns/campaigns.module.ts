@@ -1,12 +1,28 @@
 import { Body, Controller, Get, Injectable, Module, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CampaignType, ProductStatus, VendorStatus } from '@prisma/client';
-import { IsEmail } from 'class-validator';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.module';
+import { NotificationsService } from '../notifications/notifications.module';
 
 class SubscribeNewsletterDto {
   @IsEmail()
   email!: string;
+}
+
+class ContactInquiryDto {
+  @IsString()
+  name!: string;
+
+  @IsEmail()
+  email!: string;
+
+  @IsOptional()
+  @IsString()
+  orderNumber?: string;
+
+  @IsString()
+  message!: string;
 }
 
 const PRODUCT_CARD_SELECT = {
@@ -41,7 +57,10 @@ const PRODUCT_CARD_SELECT = {
 
 @Injectable()
 export class CampaignsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async getHomeData() {
     const [campaigns, categories, vendors, flashSale, newArrivals, bestSellers, storefrontSetting] = await Promise.all([
@@ -150,6 +169,26 @@ export class CampaignsService {
     });
     return { subscribed: true, welcomeCoupon: 'WELCOME10' };
   }
+
+  async submitContact(dto: ContactInquiryDto) {
+    const adminEmail = process.env.ADMIN_EMAIL || 'concierge@nokshara.store';
+    const orderRef = dto.orderNumber?.trim() ? ` (Order: ${dto.orderNumber.trim()})` : '';
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    await this.notifications.sendEmail({
+      to: adminEmail,
+      subject: `Contact Inquiry from ${dto.name.trim()}${orderRef}`,
+      html: `<div style="font-family:sans-serif;max-width:560px;padding:24px;">
+        <h3>New Contact Message${escapeHtml(orderRef)}</h3>
+        <p><strong>Name:</strong> ${escapeHtml(dto.name.trim())}</p>
+        <p><strong>Email:</strong> ${escapeHtml(dto.email.trim())}</p>
+        <p style="white-space:pre-wrap;margin-top:16px;">${escapeHtml(dto.message.trim())}</p>
+      </div>`,
+    });
+
+    return { sent: true };
+  }
 }
 
 @ApiTags('campaigns')
@@ -167,6 +206,12 @@ export class CampaignsController {
   @ApiOperation({ summary: 'Subscribe to newsletter and receive first-order coupon' })
   subscribe(@Body() dto: SubscribeNewsletterDto) {
     return this.service.subscribeNewsletter(dto.email);
+  }
+
+  @Post('contact')
+  @ApiOperation({ summary: 'Send a contact concierge inquiry email' })
+  contact(@Body() dto: ContactInquiryDto) {
+    return this.service.submitContact(dto);
   }
 }
 

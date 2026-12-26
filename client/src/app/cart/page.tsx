@@ -1,15 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
+import { apiFetch } from '@/lib/api';
 import { useCartStore } from '@/stores/cartStore';
 
-const FREE_SHIPPING_THRESHOLD = 3500;
+interface CheckoutConfig {
+  freeShippingThreshold: number;
+  standardShippingFee: number;
+  expressShippingFee: number;
+}
 
 export default function CartPage() {
   const items = useCartStore((s) => s.items);
@@ -19,14 +24,32 @@ export default function CartPage() {
   const saveForLater = useCartStore((s) => s.saveForLater);
   const moveToCart = useCartStore((s) => s.moveToCart);
 
+  const [config, setConfig] = useState<CheckoutConfig>({
+    freeShippingThreshold: 3500,
+    standardShippingFee: 100,
+    expressShippingFee: 180,
+  });
   const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [appliedDiscount, setAppliedDiscount] = useState(0);
+  const [couponMsg, setCouponMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [city, setCity] = useState('Dhaka');
 
+  useEffect(() => {
+    apiFetch<CheckoutConfig>('/checkout/config')
+      .then((c) => {
+        if (c && typeof c.freeShippingThreshold === 'number') setConfig(c);
+      })
+      .catch(() => undefined);
+  }, []);
+
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-  const estShipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : city === 'Dhaka' ? 80 : 150;
+  const freeThreshold = config.freeShippingThreshold;
+  const remaining = Math.max(0, freeThreshold - subtotal);
+  const progressPct = Math.min(100, Math.round((subtotal / Math.max(1, freeThreshold)) * 100));
+  const estShipping =
+    subtotal >= freeThreshold || subtotal === 0 ? 0 : city === 'Dhaka' ? config.standardShippingFee : Math.max(config.standardShippingFee, 150);
 
   const grouped = items.reduce<Record<string, typeof items>>((acc, item) => {
     if (!acc[item.vendorName]) acc[item.vendorName] = [];
@@ -34,15 +57,38 @@ export default function CartPage() {
     return acc;
   }, {});
 
-  const handleApplyCoupon = () => {
-    if (couponCode.trim().toUpperCase() === 'WELCOME10') {
-      setAppliedDiscount(Math.round(subtotal * 0.1));
-    } else if (couponCode.trim().toUpperCase() === 'SEREIN500' && subtotal >= 4000) {
-      setAppliedDiscount(500);
-    } else {
+  const handleApplyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+    setApplyingCoupon(true);
+    setCouponMsg(null);
+    try {
+      const res = await apiFetch<{ valid: boolean; code?: string; discountAmount?: number; message?: string }>(
+        '/checkout/validate-coupon',
+        {
+          method: 'POST',
+          body: JSON.stringify({ code, subtotal }),
+        },
+      );
+      if (res.valid && res.code) {
+        setAppliedCoupon(res.code);
+        setAppliedDiscount(Number(res.discountAmount ?? 0));
+        setCouponMsg({ tone: 'ok', text: res.message || `${res.code} applied.` });
+      } else {
+        setAppliedCoupon(null);
+        setAppliedDiscount(0);
+        setCouponMsg({ tone: 'err', text: res.message || 'Invalid coupon code.' });
+      }
+    } catch (err) {
+      setAppliedCoupon(null);
       setAppliedDiscount(0);
+      setCouponMsg({ tone: 'err', text: err instanceof Error ? err.message : 'Unable to validate coupon.' });
+    } finally {
+      setApplyingCoupon(false);
     }
   };
+
+  const checkoutHref = appliedCoupon ? `/checkout?coupon=${encodeURIComponent(appliedCoupon)}` : '/checkout';
 
   return (
     <StorefrontShell>
@@ -57,7 +103,6 @@ export default function CartPage() {
           </Link>
         </div>
 
-        {/* S1: Free-Shipping Threshold Progress Bar */}
         <div className="border border-[#D2CFC5] bg-white p-4 space-y-2">
           <p className="text-xs text-[#4A4A48]">
             {remaining === 0 ? (
@@ -85,7 +130,6 @@ export default function CartPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* S2 & S3: Vendor-Grouped Cart Table + Coupon */}
             <div className="lg:col-span-8 space-y-6">
               {Object.entries(grouped).map(([vendorName, vendorItems]) => (
                 <div key={vendorName} className="border border-[#D2CFC5] bg-white">
@@ -109,14 +153,14 @@ export default function CartPage() {
                             <button
                               type="button"
                               onClick={() => saveForLater(item.variantId)}
-                              className="text-[#4A4A48] underline underline-offset-4 hover:text-[#111111]"
+                              className="text-[#4A4A48] underline underline-offset-4 hover:text-[#111111] cursor-pointer"
                             >
                               Save for Later
                             </button>
                             <button
                               type="button"
                               onClick={() => removeItem(item.variantId)}
-                              className="inline-flex items-center gap-1 text-[#686865] hover:text-[#B71C1C]"
+                              className="inline-flex items-center gap-1 text-[#686865] hover:text-[#B71C1C] cursor-pointer"
                             >
                               <Trash2 className="h-3 w-3" /> Remove
                             </button>
@@ -128,7 +172,7 @@ export default function CartPage() {
                             <button
                               type="button"
                               onClick={() => updateQty(item.variantId, item.quantity - 1)}
-                              className="p-2 text-[#4A4A48]"
+                              className="p-2 text-[#4A4A48] cursor-pointer"
                               aria-label="Decrease"
                             >
                               <Minus className="h-3 w-3" />
@@ -137,7 +181,7 @@ export default function CartPage() {
                             <button
                               type="button"
                               onClick={() => updateQty(item.variantId, item.quantity + 1)}
-                              className="p-2 text-[#4A4A48]"
+                              className="p-2 text-[#4A4A48] cursor-pointer"
                               aria-label="Increase"
                             >
                               <Plus className="h-3 w-3" />
@@ -151,7 +195,6 @@ export default function CartPage() {
                 </div>
               ))}
 
-              {/* S3: Coupon & Delivery Estimate */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-[#D2CFC5] bg-white p-5">
                 <div className="space-y-2">
                   <p className="kicker text-[#4A4A48]">Promo / Voucher Code</p>
@@ -159,14 +202,19 @@ export default function CartPage() {
                     <input
                       type="text"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="WELCOME10"
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      placeholder="Enter voucher code"
                       className="h-10 flex-1 border border-[#D2CFC5] px-3 text-sm uppercase"
                     />
-                    <Button variant="outline" onClick={handleApplyCoupon}>
+                    <Button variant="outline" onClick={handleApplyCoupon} loading={applyingCoupon}>
                       Apply
                     </Button>
                   </div>
+                  {couponMsg && (
+                    <p className={`text-xs ${couponMsg.tone === 'ok' ? 'text-[#1B5E20]' : 'text-[#B71C1C]'}`}>
+                      {couponMsg.text}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <p className="kicker text-[#4A4A48]">Estimated Delivery City</p>
@@ -183,7 +231,6 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* S4: Sticky Order Summary Card */}
             <div className="lg:col-span-4">
               <div className="sticky top-24 border border-[#D2CFC5] bg-white p-6 space-y-5">
                 <h2 className="kicker text-[#4A4A48]">Order Summary</h2>
@@ -194,7 +241,7 @@ export default function CartPage() {
                   </div>
                   {appliedDiscount > 0 && (
                     <div className="flex justify-between text-[#1B5E20]">
-                      <span>Promo Savings</span>
+                      <span>Promo Savings ({appliedCoupon})</span>
                       <span>-<Price amount={appliedDiscount} /></span>
                     </div>
                   )}
@@ -208,7 +255,7 @@ export default function CartPage() {
                   <Price amount={Math.max(0, subtotal - appliedDiscount + estShipping)} className="text-lg font-semibold" />
                 </div>
                 <Link
-                  href="/checkout"
+                  href={checkoutHref}
                   className="flex h-12 w-full items-center justify-center bg-[#111111] text-sm font-medium text-white hover:bg-[#27272A] transition-colors"
                 >
                   Proceed to Checkout

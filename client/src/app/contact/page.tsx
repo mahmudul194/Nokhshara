@@ -2,15 +2,38 @@
 
 import { useState, type FormEvent } from 'react';
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
-import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { apiFetch } from '@/lib/api';
 
 export default function ContactPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [orderNumber, setOrderNumber] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSent(true);
+    setError('');
+    setSubmitting(true);
+    try {
+      await apiFetch('/contact', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          email,
+          orderNumber: orderNumber.trim() || undefined,
+          message,
+        }),
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send message right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -33,25 +56,56 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {error && (
+                  <div className="border border-[#FECDD3] bg-[#9F1239]/25 p-3 text-xs text-[#FFE4E6]">
+                    {error}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="kicker text-[#EAE8E1]">Name</label>
-                    <input required className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none" />
+                    <input
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none"
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <label className="kicker text-[#EAE8E1]">Email</label>
-                    <input type="email" required className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none"
+                    />
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <label className="kicker text-[#EAE8E1]">Order Number (Optional)</label>
-                  <input placeholder="RSH-2026-1001" className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none" />
+                  <input
+                    value={orderNumber}
+                    onChange={(e) => setOrderNumber(e.target.value)}
+                    placeholder="NKS-2026-1001"
+                    className="h-11 w-full border border-white/20 bg-white/5 px-3 text-sm text-white focus:outline-none"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <label className="kicker text-[#EAE8E1]">Message</label>
-                  <textarea rows={4} required className="w-full border border-white/20 bg-white/5 p-3 text-sm text-white focus:outline-none" />
+                  <textarea
+                    rows={4}
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full border border-white/20 bg-white/5 p-3 text-sm text-white focus:outline-none"
+                  />
                 </div>
-                <Button type="submit" className="w-full bg-[#F5F4F0] text-[#111111] hover:bg-[#EAE8E1]">
+                <Button
+                  type="submit"
+                  loading={submitting}
+                  className="w-full bg-[#F5F4F0] text-[#111111] hover:bg-[#EAE8E1]"
+                >
                   Send Message
                 </Button>
               </form>

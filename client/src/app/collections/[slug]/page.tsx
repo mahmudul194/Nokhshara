@@ -25,20 +25,25 @@ export default async function CollectionPage({
 }) {
   const { slug } = await params;
   const label = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  const data = await serverApiGet<{ items: ProductSummary[] }>(
-    `/catalog/products?category=${encodeURIComponent(slug)}&limit=48`,
-    { items: [] },
-  );
+  const [data, categories] = await Promise.all([
+    serverApiGet<{ items: ProductSummary[] }>(
+      `/catalog/products?category=${encodeURIComponent(slug)}&limit=48`,
+      { items: [] },
+    ),
+    serverApiGet<Array<{ slug: string; name: string; imageUrl?: string | null }>>('/catalog/categories', []),
+  ]);
   const products = data.items ?? [];
+  const matchedCat = categories.find((c) => c.slug === slug);
+  const displayLabel = matchedCat?.name || label;
 
   return (
     <StorefrontShell>
       <CatalogClient
-        title={label}
-        description={`Focused ${label.toLowerCase()} edit crafted with traceable natural fibers and restrained tailoring.`}
+        title={displayLabel}
+        description={`Focused ${displayLabel.toLowerCase()} edit crafted with traceable natural fibers and restrained tailoring.`}
         initialProducts={products}
         initialCategory={slug}
-        heroImage="/images/lookbook/tailoring.webp"
+        heroImage={matchedCat?.imageUrl || '/images/lookbook/tailoring.webp'}
       />
     </StorefrontShell>
   );

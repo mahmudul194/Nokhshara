@@ -38,8 +38,9 @@ interface DetailedProduct extends ProductSummary {
   reviews?: Array<{
     id: string;
     rating: number;
-    title: string;
-    body: string;
+    title?: string;
+    body?: string;
+    comment?: string;
     fitFeedback: string;
     isVerified: boolean;
     vendorReply?: string | null;
@@ -86,8 +87,18 @@ export function ProductDetailClient({
   const [reviewMsg, setReviewMsg] = useState<string | null>(null);
 
   const available = activeVariant ? Math.max(0, activeVariant.stockQty - activeVariant.reservedQty) : 0;
-  const activePrice = Number(activeVariant?.priceOverride || product.basePrice);
-  const compareAt = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  const variantSale =
+    activeVariant?.salePrice !== null && activeVariant?.salePrice !== undefined
+      ? Number(activeVariant.salePrice)
+      : null;
+  const variantRegular = Number(activeVariant?.priceOverride ?? activeVariant?.price ?? product.basePrice);
+  const activePrice = variantSale && variantSale > 0 && variantSale < variantRegular ? variantSale : variantRegular;
+  const compareAt =
+    variantSale && variantSale > 0 && variantSale < variantRegular
+      ? variantRegular
+      : product.compareAtPrice
+        ? Number(product.compareAtPrice)
+        : null;
   const discountPct = compareAt && compareAt > activePrice ? Math.round(((compareAt - activePrice) / compareAt) * 100) : null;
 
   const images = product.images.length
@@ -128,24 +139,37 @@ export function ProductDetailClient({
     }
   };
 
+  const toggleWishlist = async () => {
+    const next = !wishlisted;
+    setWishlisted(next);
+    try {
+      const res = await apiFetch<{ saved: boolean }>('/customer/wishlist/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ productId: product.id }),
+      });
+      setWishlisted(res.saved);
+    } catch {
+      // Guest click keeps visual state only
+    }
+  };
+
   const submitReview = async (e: FormEvent) => {
     e.preventDefault();
+    const comment = [reviewTitle.trim(), reviewBody.trim()].filter(Boolean).join(' — ');
     try {
-      await apiFetch('/reviews', {
+      await apiFetch(`/catalog/products/${product.id}/reviews`, {
         method: 'POST',
         body: JSON.stringify({
-          productId: product.id,
           rating: reviewRating,
-          title: reviewTitle,
-          body: reviewBody,
           fitFeedback: reviewFit,
+          comment,
         }),
       });
-      setReviewMsg('Review submitted.');
+      setReviewMsg('Review submitted. Thank you for your feedback.');
       setReviewTitle('');
       setReviewBody('');
     } catch (err) {
-      setReviewMsg(err instanceof Error ? err.message : 'Sign in as a customer to submit a review.');
+      setReviewMsg(err instanceof Error ? err.message : 'Sign in as a verified buyer to submit a review.');
     }
   };
 
@@ -376,7 +400,7 @@ export function ProductDetailClient({
                 whileTap={{ scale: 0.85 }}
                 animate={wishlisted ? { scale: [1, 1.2, 1] } : { scale: 1 }}
                 transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
-                onClick={() => setWishlisted((w) => !w)}
+                onClick={toggleWishlist}
                 aria-label="Wishlist"
                 className="min-h-[48px] min-w-[48px] border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
               >
@@ -521,8 +545,13 @@ export function ProductDetailClient({
                   <span className="font-medium text-[16px]">{r.user.fullName}</span>
                   <span className="text-[14px] tabular-nums text-[#C84B31]">{r.rating} / 5</span>
                 </div>
-                <p className="text-[17px] font-medium text-[#111111]">{r.title}</p>
-                <p className="text-[15px] text-[#4A4A48] leading-relaxed">{r.body}</p>
+                {r.title && <p className="text-[17px] font-medium text-[#111111]">{r.title}</p>}
+                <p className="text-[15px] text-[#4A4A48] leading-relaxed">{r.comment || r.body}</p>
+                {r.vendorReply && (
+                  <p className="mt-2 border-l-2 border-[#1B3B2B] pl-3 text-[14px] text-[#1B3B2B]">
+                    Studio reply: {r.vendorReply}
+                  </p>
+                )}
               </div>
             ))
           )}

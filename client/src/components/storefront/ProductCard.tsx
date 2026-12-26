@@ -34,6 +34,8 @@ export interface ProductCardData {
     sizeLabel: string;
     stockQty: number;
     reservedQty: number;
+    price?: string | number | null;
+    salePrice?: string | number | null;
     priceOverride?: string | number | null;
   }>;
 }
@@ -53,8 +55,16 @@ export function ProductCard({
 
   const primaryImg = product.images[0]?.url || '/images/products/shirt-1.webp';
   const secondaryImg = product.images[1]?.url || primaryImg;
-  const price = Number(product.basePrice);
-  const compare = product.compareAtPrice ? Number(product.compareAtPrice) : null;
+  const baseNum = Number(product.basePrice);
+  const saleVariant = product.variants.find(
+    (v) => v.salePrice !== null && v.salePrice !== undefined && Number(v.salePrice) > 0 && Number(v.salePrice) < Number(v.price ?? baseNum),
+  );
+  const price = saleVariant ? Number(saleVariant.salePrice) : baseNum;
+  const compare = saleVariant
+    ? Number(saleVariant.price ?? baseNum)
+    : product.compareAtPrice
+      ? Number(product.compareAtPrice)
+      : null;
   const discountPct = compare && compare > price ? Math.round(((compare - price) / compare) * 100) : null;
 
   const uniqueSizes = Array.from(
@@ -85,7 +95,7 @@ export function ProductCard({
       colorName: variant.colorName,
       colorHex: variant.colorHex,
       sizeLabel: variant.sizeLabel,
-      unitPrice: Number(variant.priceOverride || product.basePrice),
+      unitPrice: Number(variant.salePrice ?? variant.priceOverride ?? variant.price ?? product.basePrice),
       maxStock: avail,
       imageUrl: primaryImg,
       quantity: 1,
@@ -95,14 +105,16 @@ export function ProductCard({
 
   const toggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
-    setWishlisted((w) => !w);
+    const next = !wishlisted;
+    setWishlisted(next);
     try {
-      await apiFetch('/wishlist/toggle', {
+      const res = await apiFetch<{ saved: boolean }>('/customer/wishlist/toggle', {
         method: 'POST',
         body: JSON.stringify({ productId: product.id }),
       });
+      setWishlisted(res.saved);
     } catch {
-      // Guest click keeps visual state
+      // Guest click keeps visual state only
     }
   };
 

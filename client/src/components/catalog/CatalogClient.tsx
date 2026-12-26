@@ -27,6 +27,8 @@ export function CatalogClient({
   initialProducts,
   initialCategory = '',
   initialQuery = '',
+  initialGender = '',
+  initialSort = 'featured',
   heroImage,
 }: {
   title: string;
@@ -34,14 +36,16 @@ export function CatalogClient({
   initialProducts: ProductSummary[];
   initialCategory?: string;
   initialQuery?: string;
+  initialGender?: string;
+  initialSort?: 'featured' | 'newest' | 'price_asc' | 'price_desc';
   heroImage?: string;
 }) {
-  const [selectedGender, setSelectedGender] = useState<string>('');
+  const [selectedGender, setSelectedGender] = useState<string>(initialGender);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<number>(20000);
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [sort, setSort] = useState<'featured' | 'newest' | 'price_asc' | 'price_desc'>('featured');
+  const [sort, setSort] = useState<'featured' | 'newest' | 'price_asc' | 'price_desc'>(initialSort);
   const [density, setDensity] = useState<2 | 4>(4);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
