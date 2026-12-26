@@ -13,26 +13,23 @@ const GARMENT_IMAGE_MAP: Record<string, string> = {
   'chestnut-double-monk-shoe': '/images/products/chestnut-double-monk-shoe.webp',
   'tan-canvas-low-top-sneaker': '/images/products/tan-canvas-low-top-sneaker.webp',
   'obsidian-commuter-backpack': '/images/products/obsidian-commuter-backpack.webp',
-  'black-quilted-leather-bag': '/images/products/bag-1.webp',
-  'essential-combed-cotton-tees': '/images/products/shirt-3.webp',
+  'black-quilted-leather-bag': '/images/products/black-quilted-leather-bag.webp',
+  'essential-combed-cotton-tees': '/images/products/essential-combed-cotton-tees.webp',
   'terracotta-zip-bomber-jacket': '/images/products/terracotta-zip-bomber-jacket.webp',
   'blush-cuffed-cargo-trouser': '/images/products/blush-cuffed-cargo-trouser.webp',
   'emerald-tartan-wool-coat': '/images/products/emerald-tartan-wool-coat.webp',
-  'black-moto-leather-jacket': '/images/products/coat-3.webp',
-  'teal-suede-derby-brogue': '/images/products/shoe-2.webp',
+  'black-moto-leather-jacket': '/images/products/black-moto-leather-jacket.webp',
+  'teal-suede-derby-brogue': '/images/products/teal-suede-derby-brogue.webp',
   'obsidian-minimalist-crew-tee': '/images/products/obsidian-minimalist-crew-tee.webp',
+  'pleated-wool-blend-trouser': '/images/products/pleated-wool-blend-trouser.webp',
+  'midnight-tailored-suit-blazer': '/images/products/midnight-tailored-suit-blazer.webp',
+  'ivory-eyelet-off-shoulder-dress': '/images/products/ivory-eyelet-off-shoulder-dress.webp',
+  'olive-utility-field-jacket': '/images/products/olive-utility-field-jacket.webp',
   // Pending / draft items mapped cleanly too
   'unbleached-linen-wrap-coat': '/images/products/camel-belted-wrap-overcoat.webp',
 };
 
-// Keep only primary matching image for the 4 products whose generated photo hit the 5h quota,
-// removing unrelated human-model hover shots
-const KEEP_PRIMARY_ONLY: Record<string, string> = {
-  'pleated-wool-blend-trouser': '/images/products/trouser-1.webp',
-  'midnight-tailored-suit-blazer': '/images/products/blazer-3.webp',
-  'ivory-eyelet-off-shoulder-dress': '/images/products/dress-1.webp',
-  'olive-utility-field-jacket': '/images/products/coat-2.webp',
-};
+const KEEP_PRIMARY_ONLY: Record<string, string> = {};
 
 async function run() {
   const all = { ...GARMENT_IMAGE_MAP, ...KEEP_PRIMARY_ONLY };
