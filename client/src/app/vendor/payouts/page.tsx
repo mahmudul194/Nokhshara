@@ -2,13 +2,18 @@
 
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { apiFetch, getApiBase } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Modal } from '@/components/ui/Modal';
 import { Price } from '@/components/ui/Price';
-import { DataTable } from '@/components/ui/Table';
+import {
+  AdminButton,
+  AdminToast,
+  PageHeader,
+  SlideOver,
+  StatCard,
+  StatusPill,
+  TabBar,
+} from '@/components/admin/AdminUI';
 
 interface PayoutsResponse {
   balances: {
@@ -37,120 +42,270 @@ interface PayoutsResponse {
 
 export default function VendorPayoutsPage() {
   const queryClient = useQueryClient();
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['vendor-payouts'],
     queryFn: () => apiFetch<PayoutsResponse>('/vendor/payouts'),
   });
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [tab, setTab] = useState('ledger');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('bank');
   const [target, setTarget] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
+
+  const available = data?.balances.availableForPayout ?? 0;
 
   const handleRequest = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setSubmitting(true);
     try {
       await apiFetch('/vendor/payouts/request', {
         method: 'POST',
         body: JSON.stringify({ amount: Number(amount), method, target }),
       });
       await queryClient.invalidateQueries({ queryKey: ['vendor-payouts'] });
-      setModalOpen(false);
+      setDrawerOpen(false);
       setAmount('');
+      setTarget('');
+      setToast({
+        id: String(Date.now()),
+        tone: 'success',
+        text: 'Payout request submitted for admin approval.',
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
+      setError(err instanceof Error ? err.message : 'Request failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D2CFC5] pb-4">
-        <div>
-          <p className="kicker text-[#1B3B2B]">FINANCE &amp; ESCROW</p>
-          <h1 className="font-display text-2xl font-semibold text-[#111111] mt-1">Earnings &amp; Payouts</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <a href={`${getApiBase()}/vendor/payouts/export`} className="text-xs underline underline-offset-4">
-            Export CSV Ledger
-          </a>
-          <Button onClick={() => setModalOpen(true)}>Request Payout</Button>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Earnings & Payouts"
+        description="See what is available to withdraw, what is clearing escrow, and every commission line."
+        actions={
+          <>
+            <a
+              href={`${getApiBase()}/vendor/payouts/export`}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D9D8D2] bg-white px-4 text-[14px] font-medium text-[#111111] hover:bg-[#F7F7F5]"
+            >
+              <Download className="h-4 w-4" />
+              <span>Export Ledger CSV</span>
+            </a>
+            <AdminButton onClick={() => setDrawerOpen(true)}>
+              <span>Request Payout</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </AdminButton>
+          </>
+        }
+      />
+
+      {/* 3-Bucket Balance Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatCard
+          label="Available to Withdraw"
+          value={<Price amount={available} />}
+          subtext="Cleared 7-day escrow hold"
+          tone="success"
+        />
+        <StatCard
+          label="Pending Escrow"
+          value={<Price amount={data?.balances.pendingEscrow ?? 0} />}
+          subtext="Held until 7 days after delivery"
+          tone="warning"
+        />
+        <StatCard
+          label="Total Withdrawn"
+          value={<Price amount={data?.balances.totalWithdrawn ?? 0} />}
+          subtext="Paid out to your accounts"
+        />
       </div>
 
-      {/* S1: 3 Balance Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
-          <p className="kicker text-[#1B5E20]">Available for Payout</p>
-          <Price amount={data?.balances.availableForPayout ?? 0} className="font-display text-2xl font-semibold" />
-        </div>
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
-          <p className="kicker text-[#8D4E00]">Pending Escrow (7-Day Hold)</p>
-          <Price amount={data?.balances.pendingEscrow ?? 0} className="font-display text-2xl font-semibold" />
-        </div>
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-1">
-          <p className="kicker text-[#686865]">Total Withdrawn</p>
-          <Price amount={data?.balances.totalWithdrawn ?? 0} className="font-display text-2xl font-semibold" />
-        </div>
-      </div>
+      <TabBar
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'ledger', label: 'Commission Ledger', count: data?.ledger?.length ?? 0 },
+          { id: 'history', label: 'Payout History', count: data?.payouts?.length ?? 0 },
+        ]}
+      />
 
-      {/* S3: Commission Ledger */}
-      <div className="space-y-3">
-        <h2 className="kicker text-[#4A4A48]">Commission Ledger</h2>
-        <DataTable headers={['Order', 'Method', 'Gross', 'Platform Comm.', 'Net Credit', 'Escrow']}>
-          {(data?.ledger || []).map((row) => (
-            <tr key={row.id}>
-              <td className="px-4 py-3 font-medium">{row.order.orderNumber}</td>
-              <td className="px-4 py-3 uppercase text-xs">{row.order.paymentMethod}</td>
-              <td className="px-4 py-3"><Price amount={row.subTotal} /></td>
-              <td className="px-4 py-3 text-[#B71C1C]"><Price amount={row.commissionAmount} /></td>
-              <td className="px-4 py-3 font-medium"><Price amount={row.vendorNet} /></td>
-              <td className="px-4 py-3">
-                <Badge tone={row.escrowStatus === 'released' ? 'sage' : 'amber'}>{row.escrowStatus}</Badge>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      </div>
+      {tab === 'ledger' ? (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px]">
+              <thead className="bg-[#FAFAF8] text-[12px] font-semibold uppercase tracking-[0.04em] text-[#62625E] border-b border-[#E6E5E0]">
+                <tr>
+                  <th className="px-5 py-3.5">Order #</th>
+                  <th className="px-5 py-3.5">Payment</th>
+                  <th className="px-5 py-3.5">Gross Sale</th>
+                  <th className="px-5 py-3.5">Commission</th>
+                  <th className="px-5 py-3.5">Your Net</th>
+                  <th className="px-5 py-3.5">Escrow</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EEEDE8]">
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#62625E]">
+                      Loading ledger...
+                    </td>
+                  </tr>
+                ) : (data?.ledger || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#62625E]">
+                      No ledger entries yet.
+                    </td>
+                  </tr>
+                ) : (
+                  (data?.ledger || []).map((row) => (
+                    <tr key={row.id} className="h-14 hover:bg-[#FAFAF8]">
+                      <td className="px-5 py-3 font-semibold whitespace-nowrap">#{row.order.orderNumber}</td>
+                      <td className="px-5 py-3 uppercase text-[12px] font-medium text-[#52524E]">
+                        {row.order.paymentMethod}
+                      </td>
+                      <td className="px-5 py-3 tabular-nums">
+                        <Price amount={row.subTotal} />
+                      </td>
+                      <td className="px-5 py-3 tabular-nums text-[#9F1239]">
+                        -<Price amount={row.commissionAmount} />
+                      </td>
+                      <td className="px-5 py-3 tabular-nums font-semibold text-[#166534]">
+                        <Price amount={row.vendorNet} />
+                      </td>
+                      <td className="px-5 py-3">
+                        <StatusPill status={row.escrowStatus} />
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px]">
+              <thead className="bg-[#FAFAF8] text-[12px] font-semibold uppercase tracking-[0.04em] text-[#62625E] border-b border-[#E6E5E0]">
+                <tr>
+                  <th className="px-5 py-3.5">Date</th>
+                  <th className="px-5 py-3.5">Method</th>
+                  <th className="px-5 py-3.5">Account / Wallet</th>
+                  <th className="px-5 py-3.5">Amount</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Bank Ref</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EEEDE8]">
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#62625E]">
+                      Loading payouts...
+                    </td>
+                  </tr>
+                ) : (data?.payouts || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#62625E]">
+                      No payout withdrawals requested yet.
+                    </td>
+                  </tr>
+                ) : (
+                  (data?.payouts || []).map((p) => (
+                    <tr key={p.id} className="h-14 hover:bg-[#FAFAF8]">
+                      <td className="px-5 py-3 text-[#52524E] whitespace-nowrap">
+                        {new Date(p.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-5 py-3 uppercase text-[12px] font-medium text-[#52524E]">
+                        {p.method}
+                      </td>
+                      <td className="px-5 py-3 text-[#3F3F3C]">{p.target}</td>
+                      <td className="px-5 py-3 font-semibold tabular-nums">
+                        <Price amount={p.amount} />
+                      </td>
+                      <td className="px-5 py-3">
+                        <StatusPill status={p.status} />
+                      </td>
+                      <td className="px-5 py-3 text-[13px] text-[#62625E]">{p.refNo || 'Pending'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
-      {/* Payout History */}
-      <div className="space-y-3">
-        <h2 className="kicker text-[#4A4A48]">Payout History</h2>
-        <DataTable headers={['Date', 'Method', 'Target', 'Amount', 'Status', 'Ref']}>
-          {(data?.payouts || []).map((p) => (
-            <tr key={p.id}>
-              <td className="px-4 py-3 text-xs">{new Date(p.createdAt).toLocaleDateString()}</td>
-              <td className="px-4 py-3 uppercase text-xs">{p.method}</td>
-              <td className="px-4 py-3 text-xs">{p.target}</td>
-              <td className="px-4 py-3"><Price amount={p.amount} /></td>
-              <td className="px-4 py-3">
-                <Badge tone={p.status === 'paid' ? 'sage' : p.status === 'rejected' ? 'crimson' : 'amber'}>
-                  {p.status}
-                </Badge>
-              </td>
-              <td className="px-4 py-3 text-xs">{p.refNo || '-'}</td>
-            </tr>
-          ))}
-        </DataTable>
-      </div>
+      <SlideOver
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Request Payout"
+        subtitle={`Available balance: ৳${available.toLocaleString()}`}
+      >
+        <form onSubmit={handleRequest} className="space-y-5">
+          {error && (
+            <div className="rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-[13px] text-[#9F1239]">
+              {error}
+            </div>
+          )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Request Payout Withdrawal">
-        <form onSubmit={handleRequest} className="space-y-4">
-          {error && <div className="border border-[#B71C1C] bg-[#FFF1F2] p-3 text-xs text-[#B71C1C]">{error}</div>}
-          <Input label="Amount (BDT)" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <div className="rounded-xl border border-[#E6E5E0] bg-[#FAFAF8] p-4 space-y-1">
+            <p className="text-[12px] font-medium text-[#62625E]">Available to Withdraw</p>
+            <p className="text-[24px] font-semibold text-[#166534] tabular-nums">
+              <Price amount={available} />
+            </p>
+          </div>
+
           <div className="space-y-1.5">
-            <label className="kicker text-[#4A4A48]">Payout Target</label>
-            <select value={method} onChange={(e) => setMethod(e.target.value)} className="h-10 w-full border border-[#D2CFC5] px-3 text-sm">
+            <label className="block text-[13px] font-medium text-[#3F3F3C]">Amount (BDT)</label>
+            <input
+              type="number"
+              min={100}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Minimum ৳100"
+              required
+              className="h-11 w-full rounded-lg border border-[#D9D8D2] bg-white px-3 text-[14px] tabular-nums focus:border-[#1B3B2B] focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-medium text-[#3F3F3C]">Payout Method</label>
+            <select
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+              className="h-11 w-full rounded-lg border border-[#D9D8D2] bg-white px-3 text-[14px] focus:border-[#1B3B2B] focus:outline-none"
+            >
               <option value="bank">Bank Transfer</option>
               <option value="bkash">bKash Merchant</option>
               <option value="nagad">Nagad Merchant</option>
             </select>
           </div>
-          <Input label="Account / Wallet Number" value={target} onChange={(e) => setTarget(e.target.value)} required />
-          <Button type="submit" className="w-full">Submit Withdrawal Request</Button>
+
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-medium text-[#3F3F3C]">Account / Wallet Number</label>
+            <input
+              type="text"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              placeholder="Account number or bKash/Nagad wallet"
+              required
+              className="h-11 w-full rounded-lg border border-[#D9D8D2] bg-white px-3 text-[14px] focus:border-[#1B3B2B] focus:outline-none"
+            />
+          </div>
+
+          <AdminButton type="submit" disabled={submitting} className="w-full h-11">
+            {submitting ? 'Submitting...' : 'Submit Withdrawal Request'}
+          </AdminButton>
         </form>
-      </Modal>
+      </SlideOver>
+
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
