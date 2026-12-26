@@ -1,121 +1,126 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ExternalLink, Plus, Search } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { DataTable } from '@/components/ui/Table';
-import { Modal } from '@/components/ui/Modal';
-import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
+import {
+  AdminButton,
+  AdminToast,
+  PageHeader,
+  SlideOver,
+  StatusPill,
+  TabBar,
+} from '@/components/admin/AdminUI';
 
-interface AdminVendorsResponse {
-  applications: Array<{
-    id: string;
-    storeName: string;
-    slug: string;
-    city?: string;
-    niche?: string;
-    kycSignedUrl?: string | null;
-    owner: { fullName: string; email: string };
-  }>;
-  activeVendors: Array<{
-    id: string;
-    storeName: string;
-    slug: string;
-    status: string;
-    commissionPct?: string | null;
-    _count: { products: number; subOrders: number };
-  }>;
+interface VendorApp {
+  id: string;
+  storeName: string;
+  slug: string;
+  city?: string;
+  niche?: string;
+  kycSignedUrl?: string | null;
+  owner: { fullName: string; email: string };
+}
+
+interface VendorRow {
+  id: string;
+  storeName: string;
+  slug: string;
+  status: string;
+  commissionPct?: string | null;
+  _count: { products: number; subOrders: number };
+}
+
+interface AdminVendorsPayload {
+  applications: VendorApp[];
+  activeVendors: VendorRow[];
   pagination: { page: number; totalPages: number };
-  payouts: Array<{
-    id: string;
-    amount: string;
-    method: string;
-    target: string;
-    status: string;
-    refNo?: string | null;
-    vendor: { storeName: string };
-  }>;
 }
 
 export default function AdminVendorsPage() {
+  const sp = useSearchParams();
   const queryClient = useQueryClient();
-  const [q, setQ] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [tab, setTab] = useState<'apps' | 'all'>('all');
+  const [q, setQ] = useState(sp.get('q') || '');
   const [page, setPage] = useState(1);
   const [commInputs, setCommInputs] = useState<Record<string, string>>({});
-  const [kycPreviewUrl, setKycPreviewUrl] = useState<string | null>(null);
-  const [infoModal, setInfoModal] = useState<{ id: string; storeName: string } | null>(null);
+  const [reviewApp, setReviewApp] = useState<VendorApp | null>(null);
   const [infoNote, setInfoNote] = useState('');
   const [addOpen, setAddOpen] = useState(false);
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
+
   const [newVendor, setNewVendor] = useState({
     ownerName: '',
     email: '',
     phone: '',
     password: '',
     storeName: '',
-    slug: '',
     city: 'Dhaka',
     niche: 'Minimalist Apparel',
     commissionPct: '10',
   });
-  const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = (tone: 'success' | 'error', text: string) =>
     setToast({ id: String(Date.now()), tone, text });
 
-  const { data } = useQuery({
-    queryKey: ['admin-vendors', q, statusFilter, page],
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-vendors', q, page],
     queryFn: () =>
-      apiFetch<AdminVendorsResponse>(
-        `/admin/vendors?q=${encodeURIComponent(q)}&status=${statusFilter}&page=${page}&limit=10`,
-      ),
+      apiFetch<AdminVendorsPayload>(`/admin/vendors?q=${encodeURIComponent(q)}&status=all&page=${page}`),
   });
 
-  const handleVendorStatus = async (
-    id: string,
-    status: 'approved' | 'suspended' | 'rejected' | 'pending',
-    note?: string,
-  ) => {
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-overview-badge'] });
+  };
+
+  const setStatus = async (id: string, status: 'approved' | 'rejected' | 'suspended' | 'pending', reason?: string) => {
     try {
       await apiFetch(`/admin/vendors/${id}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ status, note }),
+        body: JSON.stringify({ status, reason }),
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
-      notify('success', note ? 'Requested additional KYC information' : `Vendor status updated to ${status}`);
+      await refresh();
+      setReviewApp(null);
+      setInfoNote('');
+      notify('success', `Seller marked ${status}`);
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Action failed');
+      notify('error', err instanceof Error ? err.message : 'Status update failed');
     }
   };
 
-  const handleCommissionOverride = async (id: string) => {
-    const val = Number(commInputs[id]);
-    if (!Number.isFinite(val)) return;
+  const saveCommission = async (id: string, pct: number) => {
     try {
       await apiFetch(`/admin/vendors/${id}/commission`, {
         method: 'PATCH',
-        body: JSON.stringify({ commissionPct: val }),
+        body: JSON.stringify({ commissionPct: pct }),
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
-      notify('success', `Commission updated to ${val}%`);
+      await refresh();
+      notify('success', `Commission updated to ${pct}%`);
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Commission update failed');
+      notify('error', err instanceof Error ? err.message : 'Update failed');
     }
   };
 
-  const handleCreateVendor = async (e: FormEvent) => {
+  const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
+    const slug = newVendor.storeName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
     try {
       await apiFetch('/admin/vendors', {
         method: 'POST',
         body: JSON.stringify({
           ...newVendor,
+          slug,
           commissionPct: Number(newVendor.commissionPct || 10),
         }),
       });
+      await refresh();
       setAddOpen(false);
       setNewVendor({
         ownerName: '',
@@ -123,71 +128,85 @@ export default function AdminVendorsPage() {
         phone: '',
         password: '',
         storeName: '',
-        slug: '',
         city: 'Dhaka',
         niche: 'Minimalist Apparel',
         commissionPct: '10',
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-vendors'] });
-      notify('success', 'Vendor created and approved');
+      notify('success', 'Seller created and approved');
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to create vendor');
+      notify('error', err instanceof Error ? err.message : 'Failed to create seller');
     }
   };
 
+  const apps = data?.applications ?? [];
+  const vendors = data?.activeVendors ?? [];
+
   return (
-    <div className="space-y-12">
-      <div className="border-b border-[#D2CFC5] pb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker text-[#1B3B2B]">SELLER GOVERNANCE</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-            Vendors &amp; KYC Control
-          </h1>
+    <div className="space-y-6">
+      <PageHeader
+        title="Sellers"
+        description="Review new seller applications, manage store status, and set per-seller commission rates."
+        actions={
+          <AdminButton onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>Add Seller</span>
+          </AdminButton>
+        }
+      />
+
+      <TabBar
+        active={tab}
+        onChange={(id) => setTab(id as 'apps' | 'all')}
+        tabs={[
+          { id: 'all', label: 'All Sellers', count: vendors.length },
+          { id: 'apps', label: 'Pending Applications', count: apps.length },
+        ]}
+      />
+
+      {tab === 'apps' ? (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-[#FAFAF8] text-[12px] font-medium text-[#62625E] border-b border-[#E6E5E0]">
+              <tr>
+                <th className="px-6 py-3">Store Name</th>
+                <th className="px-6 py-3">Owner</th>
+                <th className="px-6 py-3">City / Focus</th>
+                <th className="px-6 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE5]">
+              {apps.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-10 text-center text-[#7A7A75]">
+                    No pending seller applications.
+                  </td>
+                </tr>
+              ) : (
+                apps.map((app) => (
+                  <tr key={app.id} className="hover:bg-[#FAFAF8]">
+                    <td className="px-6 py-4 font-semibold text-[#111111]">{app.storeName}</td>
+                    <td className="px-6 py-4">
+                      <p className="text-[#111111]">{app.owner.fullName}</p>
+                      <p className="text-[12px] text-[#7A7A75]">{app.owner.email}</p>
+                    </td>
+                    <td className="px-6 py-4 text-[#52524E]">
+                      {[app.city, app.niche].filter(Boolean).join(' · ') || '—'}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <AdminButton variant="secondary" size="sm" onClick={() => setReviewApp(app)}>
+                        Review
+                      </AdminButton>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-        <Button onClick={() => setAddOpen(true)}>+ Add Vendor</Button>
-      </div>
-
-      {/* S1: Vendor Applications Queue */}
-      <section className="space-y-4">
-        <h2 className="kicker text-[#4A4A48]">01 / Vendor KYC Applications Queue</h2>
-        <DataTable headers={['Store', 'Owner', 'City & Niche', 'KYC Document', 'Decision']}>
-          {(data?.applications || []).map((v) => (
-            <tr key={v.id}>
-              <td className="font-medium">{v.storeName}</td>
-              <td>{v.owner.fullName} ({v.owner.email})</td>
-              <td className="text-[#4A4A48]">{v.city} &bull; {v.niche}</td>
-              <td>
-                {v.kycSignedUrl ? (
-                  <button
-                    type="button"
-                    onClick={() => setKycPreviewUrl(v.kycSignedUrl!)}
-                    className="underline text-[#1B3B2B] font-medium"
-                  >
-                    View Signed KYC
-                  </button>
-                ) : (
-                  'No document'
-                )}
-              </td>
-              <td>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => handleVendorStatus(v.id, 'approved')}>Approve</Button>
-                  <Button size="sm" variant="outline" onClick={() => setInfoModal({ id: v.id, storeName: v.storeName })}>
-                    Request Info
-                  </Button>
-                  <Button size="sm" variant="danger" onClick={() => handleVendorStatus(v.id, 'rejected')}>Reject</Button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      </section>
-
-      {/* S2: Active Sellers Directory */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="kicker text-[#4A4A48]">02 / Sellers Directory &amp; Commission Overrides</h2>
-          <div className="flex flex-wrap gap-3">
+      ) : (
+        <>
+          <div className="relative max-w-md">
+            <Search className="h-4 w-4 text-[#7A7A75] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={q}
@@ -195,197 +214,235 @@ export default function AdminVendorsPage() {
                 setQ(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search store or city..."
-              className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
+              placeholder="Search seller store name..."
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] bg-white pl-9 pr-3 text-[14px]"
             />
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="min-h-[44px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
-            >
-              <option value="all">All Statuses</option>
-              <option value="approved">Approved</option>
-              <option value="suspended">Suspended</option>
-              <option value="rejected">Rejected</option>
-            </select>
           </div>
-        </div>
 
-        <DataTable headers={['Brand', 'Products', 'Sub-Orders', 'Commission %', 'Status', 'Action']}>
-          {(data?.activeVendors || []).map((v) => (
-            <tr key={v.id}>
-              <td className="font-medium">{v.storeName}</td>
-              <td className="tabular-nums">{v._count.products}</td>
-              <td className="tabular-nums">{v._count.subOrders}</td>
-              <td>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    placeholder={String(v.commissionPct ?? 10)}
-                    value={commInputs[v.id] ?? ''}
-                    onChange={(e) => setCommInputs({ ...commInputs, [v.id]: e.target.value })}
-                    className="min-h-[44px] w-20 border border-[#D2CFC5] px-3 text-[15px] tabular-nums"
-                  />
-                  <Button size="sm" variant="outline" onClick={() => handleCommissionOverride(v.id)}>
-                    Set
-                  </Button>
-                </div>
-              </td>
-              <td>
-                <Badge tone={v.status === 'approved' ? 'sage' : 'crimson'}>{v.status}</Badge>
-              </td>
-              <td>
-                {v.status === 'approved' ? (
-                  <Button size="sm" variant="outline" onClick={() => handleVendorStatus(v.id, 'suspended')}>
-                    Suspend
-                  </Button>
-                ) : (
-                  <Button size="sm" onClick={() => handleVendorStatus(v.id, 'approved')}>
-                    Reactivate
-                  </Button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </DataTable>
+          <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[14px]">
+                <thead className="bg-[#FAFAF8] text-[12px] font-medium text-[#62625E] border-b border-[#E6E5E0]">
+                  <tr>
+                    <th className="px-6 py-3">Seller</th>
+                    <th className="px-6 py-3">Products</th>
+                    <th className="px-6 py-3">Orders</th>
+                    <th className="px-6 py-3">Commission %</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE5]">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                        Loading sellers...
+                      </td>
+                    </tr>
+                  ) : vendors.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                        No sellers found.
+                      </td>
+                    </tr>
+                  ) : (
+                    vendors.map((v) => (
+                      <tr key={v.id} className="hover:bg-[#FAFAF8]">
+                        <td className="px-6 py-4">
+                          <p className="font-semibold text-[#111111]">{v.storeName}</p>
+                          <p className="text-[12px] text-[#7A7A75]">/stores/{v.slug}</p>
+                        </td>
+                        <td className="px-6 py-4 tabular-nums">{v._count.products}</td>
+                        <td className="px-6 py-4 tabular-nums">{v._count.subOrders}</td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={0}
+                              max={50}
+                              value={commInputs[v.id] ?? String(v.commissionPct ?? 10)}
+                              onChange={(e) => setCommInputs({ ...commInputs, [v.id]: e.target.value })}
+                              className="h-9 w-20 rounded-lg border border-[#D9D8D2] px-2.5 text-[13px] tabular-nums"
+                            />
+                            <AdminButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => saveCommission(v.id, Number(commInputs[v.id] ?? v.commissionPct ?? 10))}
+                            >
+                              Save
+                            </AdminButton>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <StatusPill status={v.status} />
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          {v.status === 'approved' ? (
+                            <AdminButton variant="danger" size="sm" onClick={() => setStatus(v.id, 'suspended')}>
+                              Suspend
+                            </AdminButton>
+                          ) : (
+                            <AdminButton size="sm" onClick={() => setStatus(v.id, 'approved')}>
+                              Approve
+                            </AdminButton>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
-        {data && data.pagination.totalPages > 1 && (
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= data.pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
+      {/* Review Application SlideOver */}
+      <SlideOver
+        open={Boolean(reviewApp)}
+        onClose={() => setReviewApp(null)}
+        title={reviewApp?.storeName || ''}
+        subtitle={reviewApp ? `${reviewApp.owner.fullName} · ${reviewApp.owner.email}` : ''}
+        footer={
+          reviewApp && (
+            <>
+              <AdminButton variant="danger" onClick={() => setStatus(reviewApp.id, 'rejected', infoNote)}>
+                Reject
+              </AdminButton>
+              <AdminButton variant="secondary" onClick={() => setStatus(reviewApp.id, 'pending', infoNote)}>
+                Request Info
+              </AdminButton>
+              <AdminButton onClick={() => setStatus(reviewApp.id, 'approved')}>Approve Seller</AdminButton>
+            </>
+          )
+        }
+      >
+        {reviewApp && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#E6E5E0] bg-[#FAFAF8] p-4 space-y-2 text-[14px]">
+              <p>
+                <span className="text-[#62625E]">City:</span> {reviewApp.city || '—'}
+              </p>
+              <p>
+                <span className="text-[#62625E]">Focus:</span> {reviewApp.niche || '—'}
+              </p>
+            </div>
+            {reviewApp.kycSignedUrl && (
+              <a
+                href={reviewApp.kycSignedUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D9D8D2] px-4 text-[14px] font-medium hover:bg-[#F7F7F5]"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Open Verification Document
+              </a>
+            )}
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Note to seller (optional)</label>
+              <textarea
+                rows={3}
+                value={infoNote}
+                onChange={(e) => setInfoNote(e.target.value)}
+                placeholder="Reason for rejection or requested documents..."
+                className="w-full rounded-lg border border-[#D9D8D2] p-3 text-[14px]"
+              />
+            </div>
           </div>
         )}
-      </section>
+      </SlideOver>
 
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Approved Vendor">
-        <form onSubmit={handleCreateVendor} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Store Name"
+      {/* Add Seller SlideOver */}
+      <SlideOver
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Add New Seller"
+        subtitle="Creates an approved seller account right away."
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setAddOpen(false)}>
+              Cancel
+            </AdminButton>
+            <AdminButton type="submit" form="add-vendor-form">
+              Create Seller
+            </AdminButton>
+          </>
+        }
+      >
+        <form id="add-vendor-form" onSubmit={handleAdd} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Store Name *</label>
+            <input
               required
               value={newVendor.storeName}
-              onChange={(e) => {
-                const storeName = e.target.value;
-                const autoSlug = storeName
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, '-')
-                  .replace(/^-|-$/g, '');
-                setNewVendor((prev) => ({
-                  ...prev,
-                  storeName,
-                  slug: prev.slug ? prev.slug : autoSlug,
-                }));
-              }}
-            />
-            <Input
-              label="Store Slug"
-              required
-              value={newVendor.slug}
-              onChange={(e) => setNewVendor({ ...newVendor, slug: e.target.value })}
+              onChange={(e) => setNewVendor({ ...newVendor, storeName: e.target.value })}
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Owner Full Name"
-              required
-              value={newVendor.ownerName}
-              onChange={(e) => setNewVendor({ ...newVendor, ownerName: e.target.value })}
-            />
-            <Input
-              label="Owner Email"
-              type="email"
-              required
-              value={newVendor.email}
-              onChange={(e) => setNewVendor({ ...newVendor, email: e.target.value })}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Owner Name *</label>
+              <input
+                required
+                value={newVendor.ownerName}
+                onChange={(e) => setNewVendor({ ...newVendor, ownerName: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Email *</label>
+              <input
+                required
+                type="email"
+                value={newVendor.email}
+                onChange={(e) => setNewVendor({ ...newVendor, email: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Phone (Optional)"
-              value={newVendor.phone}
-              onChange={(e) => setNewVendor({ ...newVendor, phone: e.target.value })}
-            />
-            <Input
-              label="Initial Password (if new user)"
-              type="password"
-              placeholder="Default: Vendor@12345"
-              value={newVendor.password}
-              onChange={(e) => setNewVendor({ ...newVendor, password: e.target.value })}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Phone</label>
+              <input
+                value={newVendor.phone}
+                onChange={(e) => setNewVendor({ ...newVendor, phone: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Temporary Password</label>
+              <input
+                type="password"
+                value={newVendor.password}
+                onChange={(e) => setNewVendor({ ...newVendor, password: e.target.value })}
+                placeholder="Vendor@12345"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Input
-              label="City"
-              value={newVendor.city}
-              onChange={(e) => setNewVendor({ ...newVendor, city: e.target.value })}
-            />
-            <Input
-              label="Niche"
-              value={newVendor.niche}
-              onChange={(e) => setNewVendor({ ...newVendor, niche: e.target.value })}
-            />
-            <Input
-              label="Commission %"
-              type="number"
-              value={newVendor.commissionPct}
-              onChange={(e) => setNewVendor({ ...newVendor, commissionPct: e.target.value })}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">City</label>
+              <input
+                value={newVendor.city}
+                onChange={(e) => setNewVendor({ ...newVendor, city: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Commission %</label>
+              <input
+                type="number"
+                value={newVendor.commissionPct}
+                onChange={(e) => setNewVendor({ ...newVendor, commissionPct: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
           </div>
-          <Button type="submit" className="w-full">Create &amp; Approve Vendor</Button>
         </form>
-      </Modal>
+      </SlideOver>
 
-      <Modal open={Boolean(kycPreviewUrl)} onClose={() => setKycPreviewUrl(null)} title="KYC Signed Document">
-        <div className="space-y-4 text-base">
-          <p className="text-[#4A4A48]">Short-lived signed URL (expires in 5 minutes):</p>
-          <p className="break-all border border-[#D2CFC5] bg-[#F5F4F0] p-3 text-sm">{kycPreviewUrl}</p>
-          <a
-            href={kycPreviewUrl || '#'}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[48px] items-center bg-[#111111] px-6 text-white font-medium"
-          >
-            Open Document in New Tab
-          </a>
-        </div>
-      </Modal>
-
-      <Modal open={Boolean(infoModal)} onClose={() => setInfoModal(null)} title={`Request Info — ${infoModal?.storeName}`}>
-        <div className="space-y-4">
-          <textarea
-            rows={4}
-            value={infoNote}
-            onChange={(e) => setInfoNote(e.target.value)}
-            placeholder="Specify missing trade license or NID details..."
-            className="w-full border border-[#D2CFC5] p-3 text-base"
-          />
-          <Button
-            className="w-full"
-            onClick={async () => {
-              if (!infoModal) return;
-              await handleVendorStatus(infoModal.id, 'pending', infoNote || 'Additional KYC required');
-              setInfoModal(null);
-              setInfoNote('');
-            }}
-          >
-            Send Info Request
-          </Button>
-        </div>
-      </Modal>
-
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

@@ -1,78 +1,77 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { DataTable } from '@/components/ui/Table';
-import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
+import { AdminButton, AdminToast, PageHeader, StatusPill, TabBar } from '@/components/admin/AdminUI';
 
-interface AdminUsersResponse {
-  users: Array<{
-    id: string;
-    fullName: string;
-    email: string;
-    phone?: string | null;
-    role: 'customer' | 'vendor' | 'admin';
-    emailVerified: boolean;
-    isActive: boolean;
-    createdAt: string;
-    vendor?: { storeName: string; slug: string; status: string } | null;
-    _count: { orders: number; reviews: number };
-  }>;
-  pagination: { page: number; total: number; totalPages: number };
+interface UserRow {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  role: 'customer' | 'vendor' | 'admin';
+  emailVerified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  vendor?: { storeName: string; status: string } | null;
+  _count: { orders: number; reviews: number };
 }
 
 export default function AdminUsersPage() {
+  const sp = useSearchParams();
   const queryClient = useQueryClient();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(sp.get('q') || '');
   const [role, setRole] = useState('all');
   const [page, setPage] = useState(1);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
 
-  const notify = (tone: 'success' | 'error', text: string) =>
-    setToast({ id: String(Date.now()), tone, text });
-
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['admin-users', q, role, page],
     queryFn: () =>
-      apiFetch<AdminUsersResponse>(
+      apiFetch<{ users: UserRow[]; pagination: { page: number; total: number; totalPages: number } }>(
         `/admin/users?q=${encodeURIComponent(q)}&role=${role}&page=${page}`,
       ),
   });
 
-  const updateUser = async (
-    id: string,
-    patch: { role?: string; isActive?: boolean; emailVerified?: boolean },
-  ) => {
+  const updateUser = async (id: string, patch: { role?: string; isActive?: boolean; emailVerified?: boolean }) => {
     try {
       await apiFetch(`/admin/users/${id}`, {
         method: 'PATCH',
         body: JSON.stringify(patch),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      notify('success', 'User record updated');
+      setToast({ id: String(Date.now()), tone: 'success', text: 'User updated' });
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Update failed');
+      setToast({ id: String(Date.now()), tone: 'error', text: err instanceof Error ? err.message : 'Update failed' });
     }
   };
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[#D2CFC5] pb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker text-[#1B3B2B]">DIRECTORY &amp; ACCESS</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-            User Directory
-          </h1>
-        </div>
-        <p className="kicker text-[#686865] tabular-nums">
-          {data?.pagination.total ?? 0} TOTAL ACCOUNTS
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Customers & Users"
+        description="View everyone registered on Nokshara, verify accounts, or manage access."
+      />
 
-      <div className="flex flex-wrap gap-3">
+      <TabBar
+        active={role}
+        onChange={(id) => {
+          setRole(id);
+          setPage(1);
+        }}
+        tabs={[
+          { id: 'all', label: 'All Users' },
+          { id: 'customer', label: 'Customers' },
+          { id: 'vendor', label: 'Sellers' },
+          { id: 'admin', label: 'Admins' },
+        ]}
+      />
+
+      <div className="relative max-w-md">
+        <Search className="h-4 w-4 text-[#7A7A75] absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={q}
@@ -80,106 +79,87 @@ export default function AdminUsersPage() {
             setQ(e.target.value);
             setPage(1);
           }}
-          placeholder="Search name, email, or phone..."
-          className="min-h-[48px] flex-1 min-w-[240px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
+          placeholder="Search name or email..."
+          className="w-full h-10 rounded-lg border border-[#D9D8D2] bg-white pl-9 pr-3 text-[14px]"
         />
-        <select
-          value={role}
-          onChange={(e) => {
-            setRole(e.target.value);
-            setPage(1);
-          }}
-          className="min-h-[48px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
-        >
-          <option value="all">All Roles</option>
-          <option value="customer">Customer</option>
-          <option value="vendor">Vendor</option>
-          <option value="admin">Admin</option>
-        </select>
       </div>
 
-      <DataTable headers={['User', 'Contact', 'Role', 'Activity', 'Status', 'Action']}>
-        {(data?.users || []).map((u) => (
-          <tr key={u.id}>
-            <td>
-              <p className="font-medium text-[#111111]">{u.fullName}</p>
-              {u.vendor && (
-                <p className="text-[13px] text-[#1B3B2B]">Studio: {u.vendor.storeName}</p>
+      <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-[#FAFAF8] text-[12px] font-medium text-[#62625E] border-b border-[#E6E5E0]">
+              <tr>
+                <th className="px-6 py-3">User</th>
+                <th className="px-6 py-3">Role</th>
+                <th className="px-6 py-3">Orders</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE5]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-10 text-center text-[#7A7A75]">
+                    Loading users...
+                  </td>
+                </tr>
+              ) : (data?.users ?? []).length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-10 text-center text-[#7A7A75]">
+                    No users found.
+                  </td>
+                </tr>
+              ) : (
+                (data?.users ?? []).map((u) => (
+                  <tr key={u.id} className="hover:bg-[#FAFAF8]">
+                    <td className="px-6 py-4">
+                      <p className="font-medium text-[#111111]">{u.fullName}</p>
+                      <p className="text-[12px] text-[#7A7A75]">{u.email}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <select
+                        value={u.role}
+                        onChange={(e) => updateUser(u.id, { role: e.target.value })}
+                        className="h-9 rounded-lg border border-[#D9D8D2] bg-white px-2.5 text-[13px] capitalize"
+                      >
+                        <option value="customer">Customer</option>
+                        <option value="vendor">Seller</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </td>
+                    <td className="px-6 py-4 tabular-nums">{u._count.orders}</td>
+                    <td className="px-6 py-4">
+                      <StatusPill status={u.isActive ? 'active' : 'blocked'} />
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="inline-flex gap-2">
+                        {!u.emailVerified && (
+                          <AdminButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => updateUser(u.id, { emailVerified: true })}
+                          >
+                            Verify
+                          </AdminButton>
+                        )}
+                        <AdminButton
+                          variant={u.isActive ? 'danger' : 'secondary'}
+                          size="sm"
+                          onClick={() => updateUser(u.id, { isActive: !u.isActive })}
+                        >
+                          {u.isActive ? 'Block' : 'Unblock'}
+                        </AdminButton>
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
-            </td>
-            <td className="text-[#4A4A48]">
-              <p>{u.email}</p>
-              {u.phone && <p className="text-[13px] tabular-nums">{u.phone}</p>}
-            </td>
-            <td>
-              <select
-                value={u.role}
-                onChange={(e) => updateUser(u.id, { role: e.target.value })}
-                aria-label={`Role for ${u.email}`}
-                className="min-h-[40px] border border-[#D2CFC5] bg-white px-3 text-[14px]"
-              >
-                <option value="customer">customer</option>
-                <option value="vendor">vendor</option>
-                <option value="admin">admin</option>
-              </select>
-            </td>
-            <td className="tabular-nums text-[#4A4A48]">
-              {u._count.orders} orders &bull; {u._count.reviews} reviews
-            </td>
-            <td>
-              <div className="flex flex-col gap-1 items-start">
-                <Badge tone={u.isActive ? 'success' : 'danger'}>
-                  {u.isActive ? 'active' : 'disabled'}
-                </Badge>
-                <Badge tone={u.emailVerified ? 'pine' : 'warning'}>
-                  {u.emailVerified ? 'verified' : 'unverified'}
-                </Badge>
-              </div>
-            </td>
-            <td>
-              <div className="flex flex-wrap gap-2">
-                {!u.emailVerified && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => updateUser(u.id, { emailVerified: true })}
-                  >
-                    Verify
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant={u.isActive ? 'danger' : 'primary'}
-                  onClick={() => updateUser(u.id, { isActive: !u.isActive })}
-                >
-                  {u.isActive ? 'Disable' : 'Activate'}
-                </Button>
-              </div>
-            </td>
-          </tr>
-        ))}
-      </DataTable>
-
-      {data && data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-3">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
-          </Button>
-          <span className="text-[14px] tabular-nums text-[#4A4A48]">
-            Page {page} of {data.pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= data.pagination.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next
-          </Button>
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
 
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

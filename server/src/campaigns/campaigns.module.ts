@@ -44,7 +44,7 @@ export class CampaignsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getHomeData() {
-    const [campaigns, categories, vendors, flashSale, newArrivals, bestSellers] = await Promise.all([
+    const [campaigns, categories, vendors, flashSale, newArrivals, bestSellers, storefrontSetting] = await Promise.all([
       this.prisma.campaign.findMany({
         where: { isActive: true, type: { not: CampaignType.flash_sale } },
         orderBy: { sortOrder: 'asc' },
@@ -105,6 +105,7 @@ export class CampaignsService {
         take: 8,
         select: PRODUCT_CARD_SELECT,
       }),
+      this.prisma.platformSetting.findUnique({ where: { key: 'storefront' } }),
     ]);
 
     let flashDeals = (flashSale?.flashSaleItems || [])
@@ -136,6 +137,7 @@ export class CampaignsService {
       flashDeals,
       newArrivals,
       bestSellers,
+      storefront: (storefrontSetting?.value as Record<string, unknown>) || null,
     };
   }
 

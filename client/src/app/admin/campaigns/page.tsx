@@ -1,236 +1,309 @@
 'use client';
 
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
+import {
+  AdminButton,
+  AdminToast,
+  ImageUploadField,
+  PageHeader,
+  StatusPill,
+  TabBar,
+} from '@/components/admin/AdminUI';
 
-interface AdminCatalogCmsResponse {
-  campaigns: Array<{
-    id: string;
-    type: string;
-    title: string;
-    imageUrl?: string | null;
-    startsAt?: string | null;
-    endsAt?: string | null;
-    isActive: boolean;
-  }>;
-  nominations: Array<{
-    id: string;
-    discountPct: number;
-    isApproved: boolean;
-    product: { title: string };
-    vendor: { storeName: string };
-  }>;
+interface CampaignRow {
+  id: string;
+  type: string;
+  title: string;
+  subtitle?: string | null;
+  imageUrl?: string | null;
+  ctaHref?: string | null;
+  isActive: boolean;
 }
 
-export default function AdminCampaignsPage() {
+interface StorefrontConfig {
+  announcementText?: string;
+  womenTitle?: string;
+  womenSubtitle?: string;
+  womenImage?: string;
+  menTitle?: string;
+  menSubtitle?: string;
+  menImage?: string;
+}
+
+export default function AdminStorefrontPage() {
   const queryClient = useQueryClient();
-  const { data } = useQuery({
-    queryKey: ['admin-catalog'],
-    queryFn: () => apiFetch<AdminCatalogCmsResponse>('/admin/catalog'),
+  const [tab, setTab] = useState('hero');
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
+
+  const [newSlide, setNewSlide] = useState({
+    title: '',
+    subtitle: '',
+    imageUrl: '/images/banners/hero-2.webp',
+    ctaHref: '/shop',
   });
 
-  const [bannerTitle, setBannerTitle] = useState('');
-  const [bannerType, setBannerType] = useState('hero_slide');
-  const [bannerImg, setBannerImg] = useState('/images/banners/hero-main.webp');
-  const [flashStart, setFlashStart] = useState('');
-  const [flashEnd, setFlashEnd] = useState('');
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [config, setConfig] = useState<StorefrontConfig>({
+    announcementText: 'Complimentary Express Dispatch Over BDT 3,500',
+    womenTitle: 'WOMEN',
+    womenSubtitle: 'Quiet strength, careful detail, and a silhouette drawn for the way you actually dress.',
+    womenImage: '/images/women.avif',
+    menTitle: 'MEN',
+    menSubtitle: 'Clean lines, easy confidence, and hard-wearing pieces built for the way you live.',
+    menImage: '/images/men.avif',
+  });
 
   const notify = (tone: 'success' | 'error', text: string) =>
     setToast({ id: String(Date.now()), tone, text });
 
-  const handleBannerUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      const res = await apiFetch<{ url: string }>('/media/upload', { method: 'POST', body: form });
-      setBannerImg(res.url);
-      notify('success', 'Banner image uploaded');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Upload failed');
-    }
-  };
+  const { data: catalog } = useQuery({
+    queryKey: ['admin-catalog-campaigns'],
+    queryFn: () => apiFetch<{ campaigns: CampaignRow[] }>('/admin/catalog'),
+  });
 
-  const handleAddCampaign = async (e: FormEvent) => {
+  const { data: storefrontSetting } = useQuery({
+    queryKey: ['admin-setting-storefront'],
+    queryFn: () => apiFetch<{ value?: StorefrontConfig } | null>('/admin/settings/storefront'),
+  });
+
+  useEffect(() => {
+    if (storefrontSetting?.value) {
+      setConfig((prev) => ({ ...prev, ...storefrontSetting.value }));
+    }
+  }, [storefrontSetting]);
+
+  const heroSlides = (catalog?.campaigns ?? []).filter((c) => c.type === 'hero_slide');
+
+  const createSlide = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newSlide.title.trim() || !newSlide.imageUrl.trim()) {
+      notify('error', 'Please enter a title and image');
+      return;
+    }
     try {
       await apiFetch('/admin/campaigns', {
         method: 'POST',
-        body: JSON.stringify({
-          type: bannerType,
-          title: bannerTitle,
-          kicker: 'FEATURED EDIT',
-          imageUrl: bannerImg,
-          ctaLabel: 'Explore',
-          ctaHref: '/shop',
-          startsAt: flashStart || undefined,
-          endsAt: flashEnd || undefined,
-          isActive: true,
-        }),
+        body: JSON.stringify({ type: 'hero_slide', ...newSlide, isActive: true }),
       });
-      setBannerTitle('');
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Campaign published to homepage');
+      setNewSlide({ title: '', subtitle: '', imageUrl: '/images/banners/hero-2.webp', ctaHref: '/shop' });
+      await queryClient.invalidateQueries({ queryKey: ['admin-catalog-campaigns'] });
+      notify('success', 'Hero slide added');
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Campaign publish failed');
+      notify('error', err instanceof Error ? err.message : 'Failed to save slide');
     }
   };
 
-  const handleToggleCampaign = async (c: AdminCatalogCmsResponse['campaigns'][number]) => {
+  const toggleSlide = async (slide: CampaignRow) => {
     try {
-      await apiFetch(`/admin/campaigns/${c.id}`, {
+      await apiFetch(`/admin/campaigns/${slide.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
-          type: c.type,
-          title: c.title,
-          imageUrl: c.imageUrl,
-          isActive: !c.isActive,
+          type: slide.type,
+          title: slide.title,
+          subtitle: slide.subtitle || undefined,
+          imageUrl: slide.imageUrl || undefined,
+          ctaHref: slide.ctaHref || undefined,
+          isActive: !slide.isActive,
         }),
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', `Campaign ${c.isActive ? 'paused' : 'activated'}`);
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Toggle failed');
-    }
-  };
-
-  const handleDeleteCampaign = async (id: string) => {
-    try {
-      await apiFetch(`/admin/campaigns/${id}`, { method: 'DELETE' });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Campaign removed');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Delete failed');
-    }
-  };
-
-  const handleNomination = async (id: string, isApproved: boolean) => {
-    try {
-      await apiFetch(`/admin/flash-nominations/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isApproved }),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', isApproved ? 'Flash-sale item approved' : 'Flash-sale item revoked');
+      await queryClient.invalidateQueries({ queryKey: ['admin-catalog-campaigns'] });
+      notify('success', slide.isActive ? 'Slide hidden' : 'Slide activated');
     } catch (err) {
       notify('error', err instanceof Error ? err.message : 'Update failed');
     }
   };
 
+  const deleteSlide = async (id: string) => {
+    try {
+      await apiFetch(`/admin/campaigns/${id}`, { method: 'DELETE' });
+      await queryClient.invalidateQueries({ queryKey: ['admin-catalog-campaigns'] });
+      notify('success', 'Slide deleted');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
+
+  const saveConfig = async () => {
+    try {
+      await apiFetch('/admin/settings/storefront', {
+        method: 'PATCH',
+        body: JSON.stringify({ value: config }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-setting-storefront'] });
+      notify('success', 'Storefront copy & images saved');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Save failed');
+    }
+  };
+
   return (
-    <div className="space-y-10">
-      <div className="border-b border-[#D2CFC5] pb-5">
-        <p className="kicker text-[#1B3B2B]">STOREFRONT CMS</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-          Banners, Lookbooks &amp; Flash Sales
-        </h1>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Storefront Editor"
+        description="Edit the actual banners, text, and images displayed on the live Nokshara homepage."
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#4A4A48]">01 / Publish Homepage Banner or Flash Sale</h2>
-          <form onSubmit={handleAddCampaign} className="space-y-4">
-            <select
-              value={bannerType}
-              onChange={(e) => setBannerType(e.target.value)}
-              className="min-h-[48px] w-full border border-[#D2CFC5] px-3 text-base"
-            >
-              <option value="hero_slide">Hero Slide</option>
-              <option value="side_promo">Side Promo</option>
-              <option value="lookbook_banner">Lookbook Banner</option>
-              <option value="flash_sale">Flash Sale</option>
-            </select>
-            <Input
-              placeholder="Campaign Headline"
-              value={bannerTitle}
-              onChange={(e) => setBannerTitle(e.target.value)}
-              required
+      <TabBar
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'hero', label: 'Hero Slides', count: heroSlides.length },
+          { id: 'split', label: 'Women & Men Split' },
+          { id: 'announcement', label: 'Top Bar Message' },
+        ]}
+      />
+
+      {tab === 'hero' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onSubmit={createSlide} className="lg:col-span-5 rounded-xl border border-[#E6E5E0] bg-white p-6 space-y-4 h-fit">
+            <h2 className="text-[16px] font-semibold text-[#111111]">Add Hero Slide</h2>
+            <ImageUploadField
+              label="Slide Photo (landscape recommended)"
+              value={newSlide.imageUrl}
+              onChange={(url) => setNewSlide({ ...newSlide, imageUrl: url })}
             />
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label="Start Time"
-                type="datetime-local"
-                value={flashStart}
-                onChange={(e) => setFlashStart(e.target.value)}
-              />
-              <Input
-                label="End Time"
-                type="datetime-local"
-                value={flashEnd}
-                onChange={(e) => setFlashEnd(e.target.value)}
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Headline *</label>
+              <input
+                required
+                value={newSlide.title}
+                onChange={(e) => setNewSlide({ ...newSlide, title: e.target.value })}
+                placeholder="e.g. Considered Tailoring"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
               />
             </div>
-            <div className="flex items-center gap-3">
-              <Input
-                label="Banner Image Path / URL"
-                value={bannerImg}
-                onChange={(e) => setBannerImg(e.target.value)}
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Subtitle</label>
+              <input
+                value={newSlide.subtitle}
+                onChange={(e) => setNewSlide({ ...newSlide, subtitle: e.target.value })}
+                placeholder="Short one-line description"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
               />
-              <label className="mt-7 inline-flex min-h-[48px] cursor-pointer items-center border border-[#D2CFC5] px-4 text-sm font-medium">
-                Upload
-                <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
-              </label>
             </div>
-            <Button type="submit" className="w-full">Publish Campaign</Button>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Button Link</label>
+              <input
+                value={newSlide.ctaHref}
+                onChange={(e) => setNewSlide({ ...newSlide, ctaHref: e.target.value })}
+                placeholder="/shop"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <AdminButton type="submit" className="w-full">
+              <Plus className="h-4 w-4" />
+              Add Slide
+            </AdminButton>
           </form>
-        </div>
 
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#4A4A48]">02 / Active Homepage Slots</h2>
-          <div className="divide-y divide-[#D2CFC5] text-sm">
-            {(data?.campaigns || []).map((c) => (
-              <div key={c.id} className="py-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-[#111111] text-[15px]">{c.title}</p>
-                  <div className="flex gap-2 mt-1">
-                    <Badge tone="pine">{c.type}</Badge>
-                    <Badge tone={c.isActive ? 'success' : 'neutral'}>
-                      {c.isActive ? 'Active' : 'Paused'}
-                    </Badge>
+          <div className="lg:col-span-7 space-y-3">
+            {heroSlides.length === 0 ? (
+              <div className="rounded-xl border border-[#E6E5E0] bg-white p-8 text-center text-[14px] text-[#7A7A75]">
+                No custom hero slides yet. The homepage currently displays its default editorial slides.
+              </div>
+            ) : (
+              heroSlides.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-[#E6E5E0] bg-white p-4"
+                >
+                  <div className="h-20 w-32 rounded-lg overflow-hidden bg-[#F4F3EE] shrink-0">
+                    {s.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.imageUrl} alt={s.title} className="h-full w-full object-cover" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-[#111111] truncate">{s.title}</p>
+                    <p className="text-[13px] text-[#62625E] truncate">{s.subtitle || s.ctaHref}</p>
+                    <div className="mt-1.5">
+                      <StatusPill status={s.isActive ? 'active' : 'inactive'} />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <AdminButton variant="secondary" size="sm" onClick={() => toggleSlide(s)}>
+                      {s.isActive ? 'Hide' : 'Show'}
+                    </AdminButton>
+                    <AdminButton variant="ghost" size="sm" className="text-[#9F1239]" onClick={() => deleteSlide(s.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </AdminButton>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => handleToggleCampaign(c)}>
-                    {c.isActive ? 'Pause' : 'Activate'}
-                  </Button>
-                  <Button size="sm" variant="danger" onClick={() => handleDeleteCampaign(c.id)}>
-                    Delete
-                  </Button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
-      </div>
+      )}
 
-      <section className="border border-[#D2CFC5] bg-white p-6 space-y-4">
-        <h2 className="kicker text-[#4A4A48]">03 / Vendor Flash-Sale Nominations</h2>
-        <div className="divide-y divide-[#D2CFC5] text-[15px]">
-          {(data?.nominations || []).length === 0 ? (
-            <p className="py-6 text-[#686865]">No flash-sale nominations queued.</p>
-          ) : (
-            (data?.nominations || []).map((n) => (
-              <div key={n.id} className="py-3.5 flex items-center justify-between gap-3">
-                <span>
-                  {n.product.title} ({n.vendor.storeName}) &bull; -{n.discountPct}%
-                </span>
-                <Button size="sm" variant="outline" onClick={() => handleNomination(n.id, !n.isApproved)}>
-                  {n.isApproved ? 'Revoke' : 'Approve'}
-                </Button>
-              </div>
-            ))
-          )}
+      {tab === 'split' && (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white p-6 space-y-6 max-w-4xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-[15px] font-semibold text-[#111111]">Women Panel</h3>
+              <ImageUploadField
+                label="Women Photo"
+                value={config.womenImage || ''}
+                onChange={(url) => setConfig({ ...config, womenImage: url })}
+              />
+              <input
+                value={config.womenTitle || ''}
+                onChange={(e) => setConfig({ ...config, womenTitle: e.target.value })}
+                placeholder="Heading"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+              <textarea
+                rows={3}
+                value={config.womenSubtitle || ''}
+                onChange={(e) => setConfig({ ...config, womenSubtitle: e.target.value })}
+                className="w-full rounded-lg border border-[#D9D8D2] p-3 text-[14px]"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-[15px] font-semibold text-[#111111]">Men Panel</h3>
+              <ImageUploadField
+                label="Men Photo"
+                value={config.menImage || ''}
+                onChange={(url) => setConfig({ ...config, menImage: url })}
+              />
+              <input
+                value={config.menTitle || ''}
+                onChange={(e) => setConfig({ ...config, menTitle: e.target.value })}
+                placeholder="Heading"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+              <textarea
+                rows={3}
+                value={config.menSubtitle || ''}
+                onChange={(e) => setConfig({ ...config, menSubtitle: e.target.value })}
+                className="w-full rounded-lg border border-[#D9D8D2] p-3 text-[14px]"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <AdminButton onClick={saveConfig}>Save Women &amp; Men Section</AdminButton>
+          </div>
         </div>
-      </section>
+      )}
 
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+      {tab === 'announcement' && (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white p-6 space-y-4 max-w-2xl">
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Top Announcement Bar Text</label>
+            <input
+              value={config.announcementText || ''}
+              onChange={(e) => setConfig({ ...config, announcementText: e.target.value })}
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+            />
+          </div>
+          <AdminButton onClick={saveConfig}>Save Message</AdminButton>
+        </div>
+      )}
+
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

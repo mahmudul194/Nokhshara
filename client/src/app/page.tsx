@@ -23,6 +23,15 @@ interface HomePayload {
   bestSellers: ProductCardData[];
   flashDeals: ProductCardData[];
   featuredVendors: HomeVendor[];
+  storefront?: {
+    announcementText?: string;
+    womenTitle?: string;
+    womenSubtitle?: string;
+    womenImage?: string;
+    menTitle?: string;
+    menSubtitle?: string;
+    menImage?: string;
+  } | null;
 }
 
 export default async function HomePage() {
@@ -35,13 +44,14 @@ export default async function HomePage() {
     bestSellers: [],
     flashDeals: [],
     featuredVendors: [],
+    storefront: null,
   });
 
   return (
-    <StorefrontShell>
+    <StorefrontShell announcementText={homeData.storefront?.announcementText}>
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
       <RethinkWardrobeSection />
-      <MenWomenSplit />
+      <MenWomenSplit config={homeData.storefront} />
       <EditorialProductGrid
         kicker="04 / Latest Release"
         title="New Arrivals"

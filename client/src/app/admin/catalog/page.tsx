@@ -1,702 +1,544 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Pencil, X } from 'lucide-react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Modal } from '@/components/ui/Modal';
 import { Price } from '@/components/ui/Price';
-import { DataTable } from '@/components/ui/Table';
-import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
+import {
+  AdminButton,
+  AdminToast,
+  ConfirmDialog,
+  ImageUploadField,
+  PageHeader,
+  SlideOver,
+  StatusPill,
+  TabBar,
+} from '@/components/admin/AdminUI';
 
 interface CategoryItem {
   id: string;
   name: string;
   slug: string;
-  parentId?: string | null;
-  sortOrder: number;
-  isActive: boolean;
 }
 
-interface CatalogProductItem {
+interface ProductItem {
   id: string;
   title: string;
   basePrice: string;
+  gender?: string;
+  description?: string;
   status: 'draft' | 'pending' | 'published' | 'archived';
   isFeatured: boolean;
   vendor: { storeName: string };
   category: { id: string; name: string };
+  images?: Array<{ url: string }>;
 }
 
-interface AdminCatalogResponse {
+interface AdminCatalogPayload {
   categories: CategoryItem[];
-  sizeCharts: Array<{ id: string; name: string; categoryHint?: string | null }>;
-  pendingProducts: Array<{ id: string; title: string; vendor: { storeName: string }; category: { name: string } }>;
-  products: CatalogProductItem[];
+  pendingProducts: ProductItem[];
+  products: ProductItem[];
   productsPagination: { page: number; total: number; totalPages: number };
   vendors?: Array<{ id: string; storeName: string }>;
-  attributes?: {
-    fabricTags?: string[];
-    colorSwatches?: Array<{ name: string; hex: string }>;
-  };
 }
 
-export default function AdminCatalogPage() {
+export default function AdminProductsPage() {
+  const sp = useSearchParams();
   const queryClient = useQueryClient();
-  const [prodQ, setProdQ] = useState('');
-  const [prodStatus, setProdStatus] = useState('all');
-  const [prodPage, setProdPage] = useState(1);
+  const [tab, setTab] = useState(sp.get('tab') || 'all');
+  const [q, setQ] = useState(sp.get('q') || '');
+  const [page, setPage] = useState(1);
 
-  const { data } = useQuery({
-    queryKey: ['admin-catalog', prodQ, prodStatus, prodPage],
-    queryFn: () =>
-      apiFetch<AdminCatalogResponse>(
-        `/admin/catalog?q=${encodeURIComponent(prodQ)}&status=${prodStatus}&page=${prodPage}`,
-      ),
+  const [reviewProd, setReviewProd] = useState<ProductItem | null>(null);
+  const [editImage, setEditImage] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ProductItem | null>(null);
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
+
+  const [newForm, setNewForm] = useState({
+    title: '',
+    vendorId: 'house',
+    categoryId: '',
+    gender: 'Women',
+    basePrice: '',
+    salePrice: '',
+    fabricSpec: '100% Organic Cotton',
+    imageUrl: '',
+    sizes: 'S,M,L,XL',
+    colorName: 'Neutral',
+    stockQty: '15',
+    isFeatured: false,
   });
 
-  const [catName, setCatName] = useState('');
-  const [catSlug, setCatSlug] = useState('');
-  const [catParentId, setCatParentId] = useState('');
-  const [editCat, setEditCat] = useState<CategoryItem | null>(null);
-  const [editProd, setEditProd] = useState<CatalogProductItem | null>(null);
-  const [createProdOpen, setCreateProdOpen] = useState(false);
-  const [newProdTitle, setNewProdTitle] = useState('');
-  const [newProdVendorId, setNewProdVendorId] = useState('house');
-  const [newProdCategoryId, setNewProdCategoryId] = useState('');
-  const [newProdGender, setNewProdGender] = useState('Women');
-  const [newProdBasePrice, setNewProdBasePrice] = useState('');
-  const [newProdSalePrice, setNewProdSalePrice] = useState('');
-  const [newProdFabric, setNewProdFabric] = useState('100% Organic Linen');
-  const [newProdImageUrl, setNewProdImageUrl] = useState('/images/products/shirt-1.webp');
-  const [newProdSizes, setNewProdSizes] = useState('S,M,L,XL');
-  const [newProdColorName, setNewProdColorName] = useState('Alabaster');
-  const [newProdStock, setNewProdStock] = useState('15');
-  const [newProdFeatured, setNewProdFeatured] = useState(false);
-
-  const [chartName, setChartName] = useState('');
-  const [chartHint, setChartHint] = useState('');
-  const [fabricInput, setFabricInput] = useState('');
-  const [swatchName, setSwatchName] = useState('');
-  const [swatchHex, setSwatchHex] = useState('#1B3B2B');
-  const [modReason, setModReason] = useState<Record<string, string>>({});
-
-  const [toast, setToast] = useState<ToastMessage | null>(null);
   const notify = (tone: 'success' | 'error', text: string) =>
     setToast({ id: String(Date.now()), tone, text });
 
-  const fabricTags = data?.attributes?.fabricTags || [];
-  const colorSwatches = data?.attributes?.colorSwatches || [];
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-catalog', q, tab, page],
+    queryFn: () =>
+      apiFetch<AdminCatalogPayload>(
+        `/admin/catalog?q=${encodeURIComponent(q)}&status=${tab}&page=${page}`,
+      ),
+  });
 
-  const handleAddCategory = async (e: FormEvent) => {
-    e.preventDefault();
-    try {
-      await apiFetch('/admin/categories', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: catName,
-          slug: catSlug,
-          parentId: catParentId || undefined,
-          sortOrder: (data?.categories?.length || 0) + 1,
-        }),
-      });
-      setCatName('');
-      setCatSlug('');
-      setCatParentId('');
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Category created');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to create category');
-    }
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
+    await queryClient.invalidateQueries({ queryKey: ['admin-overview-badge'] });
   };
 
-  const updateCategory = async (
-    id: string,
-    patch: { name?: string; slug?: string; parentId?: string | null; isActive?: boolean; sortOrder?: number },
-  ) => {
-    try {
-      await apiFetch(`/admin/categories/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Category updated');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to update category');
-    }
+  const openEditor = (p: ProductItem) => {
+    setReviewProd(p);
+    setEditImage(p.images?.[0]?.url || '');
   };
 
-  const handleSaveEditCategory = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!editCat) return;
-    await updateCategory(editCat.id, {
-      name: editCat.name,
-      slug: editCat.slug,
-      parentId: editCat.parentId || null,
-      isActive: editCat.isActive,
-    });
-    setEditCat(null);
-  };
-
-  const handleSaveEditProduct = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!editProd) return;
+  const saveEdit = async () => {
+    if (!reviewProd) return;
     try {
-      await apiFetch(`/admin/products/${editProd.id}`, {
+      await apiFetch(`/admin/products/${reviewProd.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
-          title: editProd.title,
-          basePrice: Number(editProd.basePrice),
-          categoryId: editProd.category.id,
-          status: editProd.status,
-          isFeatured: editProd.isFeatured,
+          title: reviewProd.title,
+          basePrice: Number(reviewProd.basePrice),
+          categoryId: reviewProd.category.id,
+          status: reviewProd.status,
+          isFeatured: reviewProd.isFeatured,
+          gender: reviewProd.gender,
+          imageUrl: editImage || undefined,
         }),
       });
-      setEditProd(null);
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Product catalog entry updated');
+      await refresh();
+      setReviewProd(null);
+      notify('success', 'Product saved');
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to update product');
+      notify('error', err instanceof Error ? err.message : 'Save failed');
     }
   };
 
-  const handleCreateProduct = async (e: FormEvent) => {
+  const moderate = async (id: string, status: 'published' | 'archived') => {
+    try {
+      await apiFetch(`/admin/products/${id}/moderate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await refresh();
+      setReviewProd(null);
+      notify('success', status === 'published' ? 'Product approved and published' : 'Product rejected');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Action failed');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await apiFetch(`/admin/products/${deleteTarget.id}`, { method: 'DELETE' });
+      await refresh();
+      setDeleteTarget(null);
+      setReviewProd(null);
+      notify('success', 'Product deleted');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
+
+  const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
-    const catId = newProdCategoryId || data?.categories?.[0]?.id;
-    if (!catId) {
-      notify('error', 'Create at least one category before adding a product');
+    if (!newForm.title.trim() || !newForm.basePrice || !newForm.categoryId) {
+      notify('error', 'Please fill title, category, and price');
       return;
     }
     try {
       await apiFetch('/admin/products', {
         method: 'POST',
         body: JSON.stringify({
-          title: newProdTitle,
-          vendorId: newProdVendorId,
-          categoryId: catId,
-          gender: newProdGender,
-          basePrice: Number(newProdBasePrice),
-          salePrice: newProdSalePrice ? Number(newProdSalePrice) : null,
-          fabricSpec: newProdFabric,
-          imageUrl: newProdImageUrl,
-          sizes: newProdSizes,
-          colorName: newProdColorName,
-          stockQty: Number(newProdStock || 15),
+          title: newForm.title,
+          vendorId: newForm.vendorId,
+          categoryId: newForm.categoryId,
+          gender: newForm.gender,
+          basePrice: Number(newForm.basePrice),
+          salePrice: newForm.salePrice ? Number(newForm.salePrice) : undefined,
+          fabricSpec: newForm.fabricSpec,
+          imageUrl: newForm.imageUrl || undefined,
+          sizes: newForm.sizes,
+          colorName: newForm.colorName,
+          stockQty: Number(newForm.stockQty || 10),
+          isFeatured: newForm.isFeatured,
           status: 'published',
-          isFeatured: newProdFeatured,
         }),
       });
-      setCreateProdOpen(false);
-      setNewProdTitle('');
-      setNewProdBasePrice('');
-      setNewProdSalePrice('');
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Product created and published');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to create product');
-    }
-  };
-
-  const handleAddSizeChart = async (e: FormEvent) => {
-    e.preventDefault();
-    try {
-      await apiFetch('/admin/size-charts', {
-        method: 'POST',
-        body: JSON.stringify({ name: chartName, categoryHint: chartHint }),
+      await refresh();
+      setAddOpen(false);
+      setNewForm({
+        title: '',
+        vendorId: 'house',
+        categoryId: '',
+        gender: 'Women',
+        basePrice: '',
+        salePrice: '',
+        fabricSpec: '100% Organic Cotton',
+        imageUrl: '',
+        sizes: 'S,M,L,XL',
+        colorName: 'Neutral',
+        stockQty: '15',
+        isFeatured: false,
       });
-      setChartName('');
-      setChartHint('');
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Size chart added');
+      notify('success', 'Product added to store');
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Failed to create size chart');
+      notify('error', err instanceof Error ? err.message : 'Create failed');
     }
   };
 
-  const saveAttributes = async (nextFabrics: string[], nextSwatches: Array<{ name: string; hex: string }>) => {
-    try {
-      await apiFetch('/admin/settings/fashion_attributes', {
-        method: 'PATCH',
-        body: JSON.stringify({ value: { fabricTags: nextFabrics, colorSwatches: nextSwatches } }),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', 'Global fashion attributes updated');
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Attribute update failed');
-    }
-  };
-
-  const handleModerate = async (id: string, status: 'published' | 'archived') => {
-    try {
-      await apiFetch(`/admin/products/${id}/moderate`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status, reason: modReason[id] || undefined }),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['admin-catalog'] });
-      notify('success', `Product ${status === 'published' ? 'approved' : 'rejected'}`);
-    } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Moderation failed');
-    }
-  };
-
-  const catLookup = Object.fromEntries((data?.categories || []).map((c) => [c.id, c.name]));
+  const list = data?.products ?? [];
 
   return (
-    <div className="space-y-12">
-      <div className="border-b border-[#D2CFC5] pb-5">
-        <p className="kicker text-[#1B3B2B]">CATALOG GOVERNANCE</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-          Catalog, Categories &amp; Attributes
-        </h1>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Products"
+        description="Approve new seller listings, edit prices, upload photos, or add products directly."
+        actions={
+          <AdminButton onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>Add Product</span>
+          </AdminButton>
+        }
+      />
 
-      {/* S1 & S2: Hierarchical Category Tree & Global Attributes / Size Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-5">
-          <h2 className="kicker text-[#4A4A48]">01 / Category Tree Manager</h2>
-          <form onSubmit={handleAddCategory} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input placeholder="Category Name" value={catName} onChange={(e) => setCatName(e.target.value)} required />
-              <Input placeholder="slug" value={catSlug} onChange={(e) => setCatSlug(e.target.value)} required />
-            </div>
-            <div className="flex gap-3">
-              <select
-                value={catParentId}
-                onChange={(e) => setCatParentId(e.target.value)}
-                className="flex-1 min-h-[48px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
-              >
-                <option value="">Top-Level Category</option>
-                {(data?.categories || []).map((c) => (
-                  <option key={c.id} value={c.id}>Parent: {c.name}</option>
-                ))}
-              </select>
-              <Button type="submit">Add Category</Button>
-            </div>
-          </form>
+      <TabBar
+        active={tab}
+        onChange={(id) => {
+          setTab(id);
+          setPage(1);
+        }}
+        tabs={[
+          { id: 'all', label: 'All Products' },
+          { id: 'pending', label: 'Needs Review', count: data?.pendingProducts?.length ?? 0 },
+          { id: 'published', label: 'Published' },
+          { id: 'draft', label: 'Drafts' },
+        ]}
+      />
 
-          <div className="divide-y divide-[#D2CFC5] text-[15px]">
-            {(data?.categories || []).map((c) => (
-              <div key={c.id} className="py-3 flex items-center justify-between gap-2">
-                <div>
-                  <span className="font-medium">
-                    {c.parentId && catLookup[c.parentId] ? `${catLookup[c.parentId]} / ` : ''}
-                    {c.name}
-                  </span>
-                  <span className="ml-2 text-sm text-[#686865]">({c.slug})</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={`Edit ${c.name}`}
-                    onClick={() => setEditCat({ ...c })}
-                    className="h-9 w-9 border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Move ${c.name} up`}
-                    onClick={() => updateCategory(c.id, { sortOrder: Math.max(0, c.sortOrder - 1) })}
-                    className="h-9 w-9 border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Move ${c.name} down`}
-                    onClick={() => updateCategory(c.id, { sortOrder: c.sortOrder + 1 })}
-                    className="h-9 w-9 border border-[#D2CFC5] flex items-center justify-center hover:border-[#1B3B2B] cursor-pointer"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                  <Button size="sm" variant="outline" onClick={() => updateCategory(c.id, { isActive: !c.isActive })}>
-                    {c.isActive ? 'Active' : 'Inactive'}
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="border border-[#D2CFC5] bg-white p-6 space-y-6">
-          <h2 className="kicker text-[#4A4A48]">02 / Global Attributes &amp; Size Charts</h2>
-
-          <div className="space-y-3">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1B3B2B]">Size Chart Templates</p>
-            <form onSubmit={handleAddSizeChart} className="flex flex-col sm:flex-row gap-3">
-              <Input placeholder="Template Name" value={chartName} onChange={(e) => setChartName(e.target.value)} required />
-              <Input placeholder="Category Hint" value={chartHint} onChange={(e) => setChartHint(e.target.value)} />
-              <Button type="submit">Add</Button>
-            </form>
-            <div className="divide-y divide-[#D2CFC5] text-[15px]">
-              {(data?.sizeCharts || []).map((sc) => (
-                <div key={sc.id} className="py-2.5 flex justify-between">
-                  <span className="font-medium">{sc.name}</span>
-                  <span className="text-sm text-[#686865]">{sc.categoryHint}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-[#D2CFC5] pt-5 space-y-3">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1B3B2B]">Fabric Tags Registry</p>
-            <div className="flex gap-2">
-              <Input placeholder="e.g. Raw Khadi" value={fabricInput} onChange={(e) => setFabricInput(e.target.value)} />
-              <Button
-                type="button"
-                onClick={() => {
-                  if (!fabricInput.trim()) return;
-                  saveAttributes([...fabricTags, fabricInput.trim()], colorSwatches);
-                  setFabricInput('');
-                }}
-              >
-                Add Tag
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {fabricTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1.5 border border-[#D2CFC5] bg-[#F5F4F0] px-3 py-1.5 text-[14px]"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${tag}`}
-                    onClick={() => saveAttributes(fabricTags.filter((t) => t !== tag), colorSwatches)}
-                    className="text-[#686865] hover:text-[#B71C1C] cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-[#D2CFC5] pt-5 space-y-3">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1B3B2B]">Color Swatch Registry</p>
-            <div className="flex gap-2 items-center">
-              <Input placeholder="Color Name" value={swatchName} onChange={(e) => setSwatchName(e.target.value)} />
-              <input
-                type="color"
-                value={swatchHex}
-                onChange={(e) => setSwatchHex(e.target.value)}
-                aria-label="Color hex"
-                className="h-12 w-14 border border-[#D2CFC5] p-1 bg-white cursor-pointer"
-              />
-              <Button
-                type="button"
-                onClick={() => {
-                  if (!swatchName.trim()) return;
-                  saveAttributes(fabricTags, [...colorSwatches, { name: swatchName.trim(), hex: swatchHex }]);
-                  setSwatchName('');
-                }}
-              >
-                Add Swatch
-              </Button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {colorSwatches.map((sw) => (
-                <span
-                  key={`${sw.name}-${sw.hex}`}
-                  className="inline-flex items-center gap-2 border border-[#D2CFC5] bg-[#F5F4F0] px-3 py-1.5 text-[14px]"
-                >
-                  <span className="h-3.5 w-3.5 rounded-full border border-[#D2CFC5]" style={{ backgroundColor: sw.hex }} />
-                  {sw.name}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${sw.name}`}
-                    onClick={() =>
-                      saveAttributes(
-                        fabricTags,
-                        colorSwatches.filter((s) => s.name !== sw.name),
-                      )
-                    }
-                    className="text-[#686865] hover:text-[#B71C1C] cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[240px] max-w-md">
+          <Search className="h-4 w-4 text-[#7A7A75] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search products..."
+            className="w-full h-10 rounded-lg border border-[#D9D8D2] bg-white pl-9 pr-3 text-[14px] focus:border-[#1B3B2B] focus:outline-none"
+          />
         </div>
       </div>
 
-      {/* S3: Product Moderation Queue */}
-      <section className="space-y-4">
-        <h2 className="kicker text-[#4A4A48]">03 / Product Moderation Queue</h2>
-        <DataTable headers={['Product', 'Vendor', 'Category', 'Moderation Note', 'Action']}>
-          {(data?.pendingProducts || []).map((p) => (
-            <tr key={p.id}>
-              <td className="font-medium">{p.title}</td>
-              <td>{p.vendor.storeName}</td>
-              <td>{p.category.name}</td>
-              <td>
-                <input
-                  type="text"
-                  placeholder="Optional reason..."
-                  value={modReason[p.id] ?? ''}
-                  onChange={(e) => setModReason({ ...modReason, [p.id]: e.target.value })}
-                  className="min-h-[44px] border border-[#D2CFC5] px-3 text-[15px]"
-                />
-              </td>
-              <td>
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => handleModerate(p.id, 'published')}>Approve</Button>
-                  <Button size="sm" variant="danger" onClick={() => handleModerate(p.id, 'archived')}>Reject</Button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-      </section>
-
-      {/* S4: All Marketplace Products Catalog Editor */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="kicker text-[#4A4A48]">04 / All Marketplace Products ({data?.productsPagination?.total ?? 0})</h2>
-          <div className="flex flex-wrap gap-3">
-            <input
-              type="text"
-              value={prodQ}
-              onChange={(e) => {
-                setProdQ(e.target.value);
-                setProdPage(1);
-              }}
-              placeholder="Search product title..."
-              className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
-            />
-            <select
-              value={prodStatus}
-              onChange={(e) => {
-                setProdStatus(e.target.value);
-                setProdPage(1);
-              }}
-              className="min-h-[44px] border border-[#D2CFC5] bg-white px-3 text-[15px]"
-            >
-              <option value="all">All Statuses</option>
-              <option value="published">Published</option>
-              <option value="pending">Pending</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
-            <Button type="button" onClick={() => setCreateProdOpen(true)}>
-              + Add Product
-            </Button>
-          </div>
+      <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-[#FAFAF8] text-[12px] font-medium text-[#62625E] border-b border-[#E6E5E0]">
+              <tr>
+                <th className="px-6 py-3">Product</th>
+                <th className="px-6 py-3">Seller</th>
+                <th className="px-6 py-3">Category</th>
+                <th className="px-6 py-3">Price</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE5]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                    Loading products...
+                  </td>
+                </tr>
+              ) : list.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                    No products found.
+                  </td>
+                </tr>
+              ) : (
+                list.map((prod) => (
+                  <tr key={prod.id} className="hover:bg-[#FAFAF8]">
+                    <td className="px-6 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="h-12 w-10 rounded-md overflow-hidden border border-[#E6E5E0] bg-[#F4F3EE] shrink-0">
+                          {prod.images?.[0]?.url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={prod.images[0].url} alt={prod.title} className="h-full w-full object-cover" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#111111] truncate max-w-[260px]">{prod.title}</p>
+                          {prod.isFeatured && (
+                            <span className="text-[11px] font-medium text-[#1B3B2B]">Featured</span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-3.5 text-[#52524E]">{prod.vendor.storeName}</td>
+                    <td className="px-6 py-3.5 text-[#52524E]">{prod.category.name}</td>
+                    <td className="px-6 py-3.5 font-medium tabular-nums">
+                      <Price amount={prod.basePrice} />
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <StatusPill status={prod.status} />
+                    </td>
+                    <td className="px-6 py-3.5 text-right">
+                      <AdminButton variant="secondary" size="sm" onClick={() => openEditor(prod)}>
+                        {prod.status === 'pending' ? 'Review' : 'Edit'}
+                      </AdminButton>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-
-        <DataTable headers={['Title', 'Vendor', 'Category', 'Base Price', 'Status', 'Action']}>
-          {(data?.products || []).map((p) => (
-            <tr key={p.id}>
-              <td>
-                <p className="font-medium text-[#111111]">{p.title}</p>
-                {p.isFeatured && <span className="text-[12px] uppercase tracking-[0.1em] text-[#1B3B2B]">Featured</span>}
-              </td>
-              <td>{p.vendor.storeName}</td>
-              <td>{p.category.name}</td>
-              <td className="tabular-nums"><Price amount={p.basePrice} /></td>
-              <td>
-                <Badge tone={p.status === 'published' ? 'success' : p.status === 'archived' ? 'danger' : 'warning'}>
-                  {p.status}
-                </Badge>
-              </td>
-              <td>
-                <Button size="sm" variant="outline" onClick={() => setEditProd({ ...p })}>
-                  Edit
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </DataTable>
-
-        {data?.productsPagination && data.productsPagination.totalPages > 1 && (
-          <div className="flex items-center justify-end gap-3">
-            <Button variant="outline" size="sm" disabled={prodPage <= 1} onClick={() => setProdPage((p) => p - 1)}>
-              Previous
-            </Button>
-            <span className="text-[14px] tabular-nums text-[#4A4A48]">
-              Page {prodPage} of {data.productsPagination.totalPages}
+        {(data?.productsPagination.totalPages ?? 1) > 1 && (
+          <div className="flex items-center justify-between border-t border-[#E6E5E0] px-6 py-3 text-[13px] text-[#62625E]">
+            <span>
+              Page {page} of {data?.productsPagination.totalPages} ({data?.productsPagination.total} total)
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={prodPage >= data.productsPagination.totalPages}
-              onClick={() => setProdPage((p) => p + 1)}
-            >
-              Next
-            </Button>
+            <div className="flex gap-2">
+              <AdminButton variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                Previous
+              </AdminButton>
+              <AdminButton
+                variant="secondary"
+                size="sm"
+                disabled={page >= (data?.productsPagination.totalPages ?? 1)}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </AdminButton>
+            </div>
           </div>
         )}
-      </section>
+      </div>
 
-      <Modal open={Boolean(editCat)} onClose={() => setEditCat(null)} title={`Edit Category — ${editCat?.name}`}>
-        {editCat && (
-          <form onSubmit={handleSaveEditCategory} className="space-y-4">
-            <Input
-              label="Category Name"
-              required
-              value={editCat.name}
-              onChange={(e) => setEditCat({ ...editCat, name: e.target.value })}
-            />
-            <Input
-              label="Slug"
-              required
-              value={editCat.slug}
-              onChange={(e) => setEditCat({ ...editCat, slug: e.target.value })}
-            />
-            <div className="space-y-2">
-              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                Parent Category
-              </label>
-              <select
-                value={editCat.parentId || ''}
-                onChange={(e) => setEditCat({ ...editCat, parentId: e.target.value || null })}
-                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+      {/* Review / Edit Slide-Over */}
+      <SlideOver
+        open={Boolean(reviewProd)}
+        onClose={() => setReviewProd(null)}
+        title={reviewProd?.title || ''}
+        subtitle={reviewProd ? `Sold by ${reviewProd.vendor.storeName}` : ''}
+        footer={
+          reviewProd && (
+            <>
+              <AdminButton
+                variant="ghost"
+                className="mr-auto text-[#9F1239] hover:text-[#881337]"
+                onClick={() => setDeleteTarget(reviewProd)}
               >
-                <option value="">Top-Level Category</option>
-                {(data?.categories || [])
-                  .filter((c) => c.id !== editCat.id)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-              </select>
-            </div>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={editCat.isActive}
-                onChange={(e) => setEditCat({ ...editCat, isActive: e.target.checked })}
-                className="h-4 w-4 accent-[#1B3B2B]"
-              />
-              <span className="text-[15px]">Category Active</span>
-            </label>
-            <Button type="submit" className="w-full">Save Category</Button>
-          </form>
-        )}
-      </Modal>
+                <Trash2 className="h-4 w-4" />
+                Delete
+              </AdminButton>
+              {reviewProd.status === 'pending' ? (
+                <>
+                  <AdminButton variant="danger" onClick={() => moderate(reviewProd.id, 'archived')}>
+                    Reject
+                  </AdminButton>
+                  <AdminButton onClick={() => moderate(reviewProd.id, 'published')}>
+                    Approve &amp; Publish
+                  </AdminButton>
+                </>
+              ) : (
+                <>
+                  <AdminButton variant="secondary" onClick={() => setReviewProd(null)}>
+                    Cancel
+                  </AdminButton>
+                  <AdminButton onClick={saveEdit}>Save Changes</AdminButton>
+                </>
+              )}
+            </>
+          )
+        }
+      >
+        {reviewProd && (
+          <div className="space-y-4">
+            <ImageUploadField label="Product Photo" value={editImage} onChange={setEditImage} />
 
-      <Modal open={Boolean(editProd)} onClose={() => setEditProd(null)} title={`Edit Product — ${editProd?.title}`}>
-        {editProd && (
-          <form onSubmit={handleSaveEditProduct} className="space-y-4">
-            <Input
-              label="Product Title"
-              required
-              value={editProd.title}
-              onChange={(e) => setEditProd({ ...editProd, title: e.target.value })}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Input
-                label="Base Price (BDT)"
-                type="number"
-                required
-                value={editProd.basePrice}
-                onChange={(e) => setEditProd({ ...editProd, basePrice: e.target.value })}
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Product Name</label>
+              <input
+                value={reviewProd.title}
+                onChange={(e) => setReviewProd({ ...reviewProd, title: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
               />
-              <div className="space-y-2">
-                <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                  Category
-                </label>
-                <select
-                  value={editProd.category.id}
-                  onChange={(e) =>
-                    setEditProd({
-                      ...editProd,
-                      category: { id: e.target.value, name: catLookup[e.target.value] || editProd.category.name },
-                    })
-                  }
-                  className="min-h-[52px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
-                >
-                  {(data?.categories || []).map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-              <div className="space-y-2">
-                <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                  Status
-                </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#3F3F3C]">Price (BDT)</label>
+                <input
+                  type="number"
+                  value={reviewProd.basePrice}
+                  onChange={(e) => setReviewProd({ ...reviewProd, basePrice: e.target.value })}
+                  className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#3F3F3C]">Status</label>
                 <select
-                  value={editProd.status}
-                  onChange={(e) => setEditProd({ ...editProd, status: e.target.value as CatalogProductItem['status'] })}
-                  className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                  value={reviewProd.status}
+                  onChange={(e) =>
+                    setReviewProd({ ...reviewProd, status: e.target.value as ProductItem['status'] })
+                  }
+                  className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
                 >
                   <option value="published">Published</option>
-                  <option value="pending">Pending</option>
+                  <option value="pending">Needs Review</option>
                   <option value="draft">Draft</option>
                   <option value="archived">Archived</option>
                 </select>
               </div>
-              <label className="flex items-center gap-3 pt-6 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={editProd.isFeatured}
-                  onChange={(e) => setEditProd({ ...editProd, isFeatured: e.target.checked })}
-                  className="h-4 w-4 accent-[#1B3B2B]"
-                />
-                <span className="text-[15px]">Featured on Storefront</span>
-              </label>
             </div>
-            <Button type="submit" className="w-full">Save Product Changes</Button>
-          </form>
-        )}
-      </Modal>
 
-      <Modal open={createProdOpen} onClose={() => setCreateProdOpen(false)} title="Add Marketplace Product">
-        <form onSubmit={handleCreateProduct} className="space-y-4">
-          <Input
-            label="Product Title"
-            value={newProdTitle}
-            onChange={(e) => setNewProdTitle(e.target.value)}
-            placeholder="Raw Linen Relaxed Shirt"
-            required
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#3F3F3C]">Category</label>
+                <select
+                  value={reviewProd.category.id}
+                  onChange={(e) => {
+                    const cat = (data?.categories ?? []).find((c) => c.id === e.target.value);
+                    if (cat) setReviewProd({ ...reviewProd, category: { id: cat.id, name: cat.name } });
+                  }}
+                  className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
+                >
+                  {(data?.categories ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium text-[#3F3F3C]">Audience</label>
+                <select
+                  value={reviewProd.gender || 'Unisex'}
+                  onChange={(e) => setReviewProd({ ...reviewProd, gender: e.target.value })}
+                  className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
+                >
+                  <option value="Men">Men</option>
+                  <option value="Women">Women</option>
+                  <option value="Kids">Kids</option>
+                  <option value="Unisex">Unisex</option>
+                </select>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2.5 pt-1 text-[14px] text-[#111111] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={reviewProd.isFeatured}
+                onChange={(e) => setReviewProd({ ...reviewProd, isFeatured: e.target.checked })}
+                className="h-4 w-4 rounded border-[#D9D8D2]"
+              />
+              <span>Highlight as featured product</span>
+            </label>
+          </div>
+        )}
+      </SlideOver>
+
+      {/* Add Product Slide-Over */}
+      <SlideOver
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Add New Product"
+        subtitle="Publish a product directly to the live store."
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setAddOpen(false)}>
+              Cancel
+            </AdminButton>
+            <AdminButton type="submit" form="add-product-form">
+              Publish Product
+            </AdminButton>
+          </>
+        }
+      >
+        <form id="add-product-form" onSubmit={handleCreate} className="space-y-4">
+          <ImageUploadField
+            label="Product Photo (Garment-only recommended)"
+            value={newForm.imageUrl}
+            onChange={(url) => setNewForm({ ...newForm, imageUrl: url })}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                Vendor / Label
-              </label>
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Product Title *</label>
+            <input
+              required
+              value={newForm.title}
+              onChange={(e) => setNewForm({ ...newForm, title: e.target.value })}
+              placeholder="e.g. Raw Cotton Overshirt"
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Seller</label>
               <select
-                value={newProdVendorId}
-                onChange={(e) => setNewProdVendorId(e.target.value)}
-                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                value={newForm.vendorId}
+                onChange={(e) => setNewForm({ ...newForm, vendorId: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
               >
-                <option value="house">Nokshara House (Official)</option>
-                {(data?.vendors || []).map((v) => (
-                  <option key={v.id} value={v.id}>{v.storeName}</option>
+                <option value="house">Nokshara House</option>
+                {(data?.vendors ?? []).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.storeName}
+                  </option>
                 ))}
               </select>
             </div>
-            <div className="space-y-2">
-              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                Category
-              </label>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Category *</label>
               <select
-                value={newProdCategoryId || data?.categories?.[0]?.id || ''}
-                onChange={(e) => setNewProdCategoryId(e.target.value)}
-                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                required
+                value={newForm.categoryId}
+                onChange={(e) => setNewForm({ ...newForm, categoryId: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
               >
-                {(data?.categories || []).map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                <option value="">Choose category</option>
+                {(data?.categories ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-2">
-              <label className="block text-[13px] font-semibold uppercase tracking-[0.12em] text-[#4A4A48]">
-                Section / Gender
-              </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Price (BDT) *</label>
+              <input
+                required
+                type="number"
+                value={newForm.basePrice}
+                onChange={(e) => setNewForm({ ...newForm, basePrice: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Sale Price (optional)</label>
+              <input
+                type="number"
+                value={newForm.salePrice}
+                onChange={(e) => setNewForm({ ...newForm, salePrice: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Audience</label>
               <select
-                value={newProdGender}
-                onChange={(e) => setNewProdGender(e.target.value)}
-                className="min-h-[48px] w-full border border-[#D2CFC5] bg-white px-3 text-[15px]"
+                value={newForm.gender}
+                onChange={(e) => setNewForm({ ...newForm, gender: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] bg-white"
               >
                 <option value="Women">Women</option>
                 <option value="Men">Men</option>
@@ -704,69 +546,37 @@ export default function AdminCatalogPage() {
                 <option value="Unisex">Unisex</option>
               </select>
             </div>
-            <Input
-              label="Base Price (BDT)"
-              type="number"
-              value={newProdBasePrice}
-              onChange={(e) => setNewProdBasePrice(e.target.value)}
-              placeholder="4500"
-              required
-            />
-            <Input
-              label="Sale Price (Optional)"
-              type="number"
-              value={newProdSalePrice}
-              onChange={(e) => setNewProdSalePrice(e.target.value)}
-              placeholder="3900"
-            />
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Sizes</label>
+              <input
+                value={newForm.sizes}
+                onChange={(e) => setNewForm({ ...newForm, sizes: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Stock / Size</label>
+              <input
+                type="number"
+                value={newForm.stockQty}
+                onChange={(e) => setNewForm({ ...newForm, stockQty: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Input
-              label="Sizes (comma-separated)"
-              value={newProdSizes}
-              onChange={(e) => setNewProdSizes(e.target.value)}
-              placeholder="S,M,L,XL"
-            />
-            <Input
-              label="Color Name"
-              value={newProdColorName}
-              onChange={(e) => setNewProdColorName(e.target.value)}
-              placeholder="Alabaster"
-            />
-            <Input
-              label="Stock per Size"
-              type="number"
-              value={newProdStock}
-              onChange={(e) => setNewProdStock(e.target.value)}
-              placeholder="15"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Fabric Spec"
-              value={newProdFabric}
-              onChange={(e) => setNewProdFabric(e.target.value)}
-            />
-            <Input
-              label="Image Path / URL"
-              value={newProdImageUrl}
-              onChange={(e) => setNewProdImageUrl(e.target.value)}
-            />
-          </div>
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={newProdFeatured}
-              onChange={(e) => setNewProdFeatured(e.target.checked)}
-              className="h-4 w-4 accent-[#1B3B2B]"
-            />
-            <span className="text-[15px]">Featured on Storefront</span>
-          </label>
-          <Button type="submit" className="w-full">Create & Publish Product</Button>
         </form>
-      </Modal>
+      </SlideOver>
 
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete product?"
+        message={`This permanently removes "${deleteTarget?.title}" from the store.`}
+        confirmLabel="Delete Product"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+      />
+
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

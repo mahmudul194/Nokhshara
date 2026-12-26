@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useUiStore } from '@/stores/uiStore';
 
-export function UtilityBar() {
+export function UtilityBar({ announcementText }: { announcementText?: string }) {
   const currency = useUiStore((s) => s.currency);
   const setCurrency = useUiStore((s) => s.setCurrency);
   const language = useUiStore((s) => s.language);
@@ -17,7 +17,7 @@ export function UtilityBar() {
           <span className="truncate">
             {language === 'BN'
               ? '৳৩,৫০০+ অর্ডারে ফ্রি এক্সপ্রেস ডেলিভারি'
-              : 'Complimentary Express Dispatch Over BDT 3,500'}
+              : announcementText?.trim() || 'Complimentary Express Dispatch Over BDT 3,500'}
           </span>
         </div>
 

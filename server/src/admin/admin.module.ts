@@ -18,6 +18,7 @@ import * as argon2 from 'argon2';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import {
   CampaignType,
+  CouponType,
   EscrowStatus,
   FulfillmentStatus,
   PayoutStatus,
@@ -51,10 +52,17 @@ export class AdminService {
       activeVendors,
       activeSkus,
       openDisputes,
+      openReturns,
+      orderCount,
+      customerCount,
       pendingVendors,
       pendingProducts,
       pendingPayouts,
       topVendors,
+      recentOrders,
+      pendingVendorCount,
+      pendingProductCount,
+      pendingPayoutCount,
     ] = await Promise.all([
       this.prisma.vendorSubOrder.findMany({
         orderBy: { createdAt: 'desc' },
@@ -65,10 +73,18 @@ export class AdminService {
       this.prisma.supportTicket.count({
         where: { status: { in: [TicketStatus.open, TicketStatus.in_progress] } },
       }),
+      this.prisma.returnExchange.count({
+        where: { status: { in: [ReturnStatus.pending, ReturnStatus.approved] } },
+      }),
+      this.prisma.order.count(),
+      this.prisma.user.count({ where: { role: UserRole.customer } }),
       this.prisma.vendor.findMany({ where: { status: VendorStatus.pending }, take: 5 }),
       this.prisma.product.findMany({
         where: { status: ProductStatus.pending },
-        include: { vendor: { select: { storeName: true } } },
+        include: {
+          vendor: { select: { storeName: true } },
+          images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+        },
         take: 5,
       }),
       this.prisma.vendorPayout.findMany({
@@ -82,10 +98,31 @@ export class AdminService {
         orderBy: { ratingAvg: 'desc' },
         include: { subOrders: { select: { subTotal: true } } },
       }),
+      this.prisma.order.findMany({
+        take: 6,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: { select: { fullName: true, email: true } },
+          subOrders: {
+            select: {
+              id: true,
+              fulfillmentStatus: true,
+              vendor: { select: { storeName: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.vendor.count({ where: { status: VendorStatus.pending } }),
+      this.prisma.product.count({ where: { status: ProductStatus.pending } }),
+      this.prisma.vendorPayout.count({ where: { status: PayoutStatus.requested } }),
     ]);
 
+    const todayStr = new Date().toDateString();
     const totalGmv = subOrders.reduce((s, o) => s + Number(o.subTotal), 0);
     const commissionRevenue = subOrders.reduce((s, o) => s + Number(o.commissionAmount), 0);
+    const todayRevenue = subOrders
+      .filter((o) => new Date(o.createdAt).toDateString() === todayStr)
+      .reduce((s, o) => s + Number(o.subTotal), 0);
 
     const chartMap = new Map<string, { gmv: number; comm: number }>();
     for (const o of subOrders) {
@@ -101,7 +138,24 @@ export class AdminService {
     }
 
     return {
-      kpis: { totalGmv, commissionRevenue, activeVendors, activeSkus, openDisputes },
+      kpis: {
+        totalGmv,
+        commissionRevenue,
+        todayRevenue,
+        orderCount,
+        customerCount,
+        activeVendors,
+        activeSkus,
+        openDisputes,
+        openReturns,
+      },
+      counts: {
+        pendingVendors: pendingVendorCount,
+        pendingProducts: pendingProductCount,
+        pendingPayouts: pendingPayoutCount,
+        openReturns,
+        openTickets: openDisputes,
+      },
       chart: Array.from(chartMap.entries()).map(([label, v]) => ({
         label,
         value: v.gmv,
@@ -114,6 +168,7 @@ export class AdminService {
         ratingAvg: v.ratingAvg,
         gmv: v.subOrders.reduce((s, so) => s + Number(so.subTotal), 0),
       })),
+      recentOrders,
       queues: { pendingVendors, pendingProducts, pendingPayouts },
     };
   }
@@ -418,14 +473,22 @@ export class AdminService {
       this.prisma.sizeChart.findMany(),
       this.prisma.product.findMany({
         where: { status: ProductStatus.pending },
-        include: { vendor: { select: { storeName: true } }, category: { select: { name: true } } },
+        include: {
+          vendor: { select: { storeName: true } },
+          category: { select: { name: true } },
+          images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+        },
       }),
       this.prisma.product.findMany({
         where: productWhere,
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { vendor: { select: { storeName: true } }, category: { select: { id: true, name: true } } },
+        include: {
+          vendor: { select: { storeName: true } },
+          category: { select: { id: true, name: true } },
+          images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+        },
       }),
       this.prisma.product.count({ where: productWhere }),
       this.prisma.vendor.findMany({ select: { id: true, storeName: true }, orderBy: { storeName: 'asc' } }),
@@ -642,7 +705,16 @@ export class AdminService {
   async updateProductByAdmin(
     actorId: string,
     productId: string,
-    body: { title?: string; basePrice?: number; categoryId?: string; status?: ProductStatus; isFeatured?: boolean },
+    body: {
+      title?: string;
+      basePrice?: number;
+      categoryId?: string;
+      status?: ProductStatus;
+      isFeatured?: boolean;
+      imageUrl?: string;
+      description?: string;
+      gender?: string;
+    },
     ip?: string,
   ) {
     const prod = await this.prisma.product.update({
@@ -653,8 +725,16 @@ export class AdminService {
         ...(body.categoryId !== undefined ? { categoryId: body.categoryId } : {}),
         ...(body.status !== undefined ? { status: body.status } : {}),
         ...(body.isFeatured !== undefined ? { isFeatured: Boolean(body.isFeatured) } : {}),
+        ...(body.description !== undefined ? { description: body.description.trim() } : {}),
+        ...(body.gender !== undefined ? { gender: body.gender } : {}),
       },
     });
+    if (body.imageUrl?.trim()) {
+      await this.prisma.productImage.deleteMany({ where: { productId } });
+      await this.prisma.productImage.create({
+        data: { productId, url: body.imageUrl.trim(), sortOrder: 0 },
+      });
+    }
     await this.audit.log({
       actorId,
       action: 'PRODUCT_UPDATED_BY_ADMIN',
@@ -664,6 +744,19 @@ export class AdminService {
       ipAddress: ip,
     });
     return prod;
+  }
+
+  async deleteProductByAdmin(actorId: string, productId: string, ip?: string) {
+    const prod = await this.prisma.product.delete({ where: { id: productId } });
+    await this.audit.log({
+      actorId,
+      action: 'PRODUCT_DELETED_BY_ADMIN',
+      entityType: 'product',
+      entityId: productId,
+      metadata: { title: prod.title },
+      ipAddress: ip,
+    });
+    return { deleted: true };
   }
 
   async moderateProduct(
@@ -867,6 +960,10 @@ export class AdminService {
     return { resolved: true, resolution };
   }
 
+  async getSetting(key: string) {
+    return this.prisma.platformSetting.findUnique({ where: { key } });
+  }
+
   async updateSetting(actorId: string, key: string, value: Record<string, unknown>, ip?: string) {
     const setting = await this.prisma.platformSetting.upsert({
       where: { key },
@@ -882,6 +979,207 @@ export class AdminService {
       ipAddress: ip,
     });
     return setting;
+  }
+
+  async globalSearch(q: string) {
+    const term = (q || '').trim();
+    if (!term) return { orders: [], products: [], vendors: [], users: [] };
+    const [orders, products, vendors, users] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { orderNumber: { contains: term, mode: 'insensitive' } },
+        take: 5,
+        select: { id: true, orderNumber: true, grandTotal: true, paymentStatus: true },
+      }),
+      this.prisma.product.findMany({
+        where: { title: { contains: term, mode: 'insensitive' } },
+        take: 5,
+        select: { id: true, title: true, status: true, basePrice: true },
+      }),
+      this.prisma.vendor.findMany({
+        where: { storeName: { contains: term, mode: 'insensitive' } },
+        take: 5,
+        select: { id: true, storeName: true, status: true },
+      }),
+      this.prisma.user.findMany({
+        where: {
+          OR: [
+            { fullName: { contains: term, mode: 'insensitive' } },
+            { email: { contains: term, mode: 'insensitive' } },
+          ],
+        },
+        take: 5,
+        select: { id: true, fullName: true, email: true, role: true },
+      }),
+    ]);
+    return { orders, products, vendors, users };
+  }
+
+  async getCoupons() {
+    return this.prisma.coupon.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { vendor: { select: { storeName: true } } },
+    });
+  }
+
+  async createCoupon(
+    actorId: string,
+    body: {
+      code: string;
+      type: CouponType;
+      value: number;
+      minSpend?: number;
+      usageLimit?: number;
+      expiresAt: string;
+    },
+    ip?: string,
+  ) {
+    const code = body.code.trim().toUpperCase();
+    const coupon = await this.prisma.coupon.create({
+      data: {
+        code,
+        type: body.type,
+        value: Number(body.value),
+        minSpend: Number(body.minSpend ?? 0),
+        usageLimit: Math.max(1, Number(body.usageLimit ?? 100)),
+        expiresAt: new Date(body.expiresAt),
+        isActive: true,
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'COUPON_CREATED',
+      entityType: 'coupon',
+      entityId: coupon.id,
+      metadata: { code },
+      ipAddress: ip,
+    });
+    return coupon;
+  }
+
+  async updateCoupon(
+    actorId: string,
+    id: string,
+    body: { isActive?: boolean; value?: number; usageLimit?: number; expiresAt?: string },
+    ip?: string,
+  ) {
+    const coupon = await this.prisma.coupon.update({
+      where: { id },
+      data: {
+        ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
+        ...(body.value !== undefined ? { value: Number(body.value) } : {}),
+        ...(body.usageLimit !== undefined ? { usageLimit: Number(body.usageLimit) } : {}),
+        ...(body.expiresAt !== undefined ? { expiresAt: new Date(body.expiresAt) } : {}),
+      },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'COUPON_UPDATED',
+      entityType: 'coupon',
+      entityId: id,
+      metadata: body,
+      ipAddress: ip,
+    });
+    return coupon;
+  }
+
+  async deleteCoupon(actorId: string, id: string, ip?: string) {
+    await this.prisma.coupon.delete({ where: { id } });
+    await this.audit.log({
+      actorId,
+      action: 'COUPON_DELETED',
+      entityType: 'coupon',
+      entityId: id,
+      ipAddress: ip,
+    });
+    return { deleted: true };
+  }
+
+  async getSupportTickets(status?: string) {
+    return this.prisma.supportTicket.findMany({
+      where: status && status !== 'all' ? { status: status as TicketStatus } : {},
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        user: { select: { fullName: true, email: true } },
+        order: { select: { orderNumber: true } },
+        messages: {
+          orderBy: { createdAt: 'asc' },
+          include: { sender: { select: { fullName: true, role: true } } },
+        },
+      },
+    });
+  }
+
+  async replySupportTicket(
+    actorId: string,
+    ticketId: string,
+    message: string,
+    status?: TicketStatus,
+    ip?: string,
+  ) {
+    if (!message?.trim()) throw new BadRequestException('Reply message cannot be empty');
+    const created = await this.prisma.supportMessage.create({
+      data: {
+        ticketId,
+        senderId: actorId,
+        body: message.trim(),
+      },
+    });
+    await this.prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: { status: status || TicketStatus.in_progress },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'SUPPORT_TICKET_REPLIED',
+      entityType: 'support_ticket',
+      entityId: ticketId,
+      ipAddress: ip,
+    });
+    return created;
+  }
+
+  async updateSupportTicketStatus(
+    actorId: string,
+    ticketId: string,
+    status: TicketStatus,
+    ip?: string,
+  ) {
+    const ticket = await this.prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: { status },
+    });
+    await this.audit.log({
+      actorId,
+      action: 'SUPPORT_TICKET_STATUS_UPDATED',
+      entityType: 'support_ticket',
+      entityId: ticketId,
+      metadata: { status },
+      ipAddress: ip,
+    });
+    return ticket;
+  }
+
+  async getReviews() {
+    return this.prisma.review.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 60,
+      include: {
+        user: { select: { fullName: true, email: true } },
+        product: { select: { title: true, slug: true } },
+      },
+    });
+  }
+
+  async deleteReview(actorId: string, id: string, ip?: string) {
+    await this.prisma.review.delete({ where: { id } });
+    await this.audit.log({
+      actorId,
+      action: 'REVIEW_DELETED',
+      entityType: 'review',
+      entityId: id,
+      ipAddress: ip,
+    });
+    return { deleted: true };
   }
 }
 
@@ -1087,6 +1385,11 @@ export class AdminController {
     return this.service.resolveDispute(user.sub, id, resolution, req.ip);
   }
 
+  @Get('settings/:key')
+  getSetting(@Param('key') key: string) {
+    return this.service.getSetting(key);
+  }
+
   @Patch('settings/:key')
   updateSetting(
     @CurrentUser() user: AuthUser,
@@ -1095,6 +1398,100 @@ export class AdminController {
     @Req() req: Request,
   ) {
     return this.service.updateSetting(user.sub, key, value, req.ip);
+  }
+
+  @Delete('products/:id')
+  deleteProduct(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ) {
+    return this.service.deleteProductByAdmin(user.sub, id, req.ip);
+  }
+
+  @Get('search')
+  search(@Query('q') q?: string) {
+    return this.service.globalSearch(q || '');
+  }
+
+  @Get('coupons')
+  coupons() {
+    return this.service.getCoupons();
+  }
+
+  @Post('coupons')
+  createCoupon(
+    @CurrentUser() user: AuthUser,
+    @Body()
+    body: {
+      code: string;
+      type: CouponType;
+      value: number;
+      minSpend?: number;
+      usageLimit?: number;
+      expiresAt: string;
+    },
+    @Req() req: Request,
+  ) {
+    return this.service.createCoupon(user.sub, body, req.ip);
+  }
+
+  @Patch('coupons/:id')
+  updateCoupon(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: { isActive?: boolean; value?: number; usageLimit?: number; expiresAt?: string },
+    @Req() req: Request,
+  ) {
+    return this.service.updateCoupon(user.sub, id, body, req.ip);
+  }
+
+  @Delete('coupons/:id')
+  deleteCoupon(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ) {
+    return this.service.deleteCoupon(user.sub, id, req.ip);
+  }
+
+  @Get('support')
+  support(@Query('status') status?: string) {
+    return this.service.getSupportTickets(status);
+  }
+
+  @Post('support/:id/reply')
+  replySupport(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() body: { message: string; status?: TicketStatus },
+    @Req() req: Request,
+  ) {
+    return this.service.replySupportTicket(user.sub, id, body.message, body.status, req.ip);
+  }
+
+  @Patch('support/:id/status')
+  updateSupportStatus(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body('status') status: TicketStatus,
+    @Req() req: Request,
+  ) {
+    return this.service.updateSupportTicketStatus(user.sub, id, status, req.ip);
+  }
+
+  @Get('reviews')
+  reviews() {
+    return this.service.getReviews();
+  }
+
+  @Delete('reviews/:id')
+  deleteReview(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ) {
+    return this.service.deleteReview(user.sub, id, req.ip);
   }
 
   @Get('users')

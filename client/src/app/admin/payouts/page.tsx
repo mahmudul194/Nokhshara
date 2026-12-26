@@ -2,150 +2,177 @@
 
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
-import { DataTable } from '@/components/ui/Table';
-import { ToastBanner, type ToastMessage } from '@/components/ui/Toast';
+import { AdminButton, AdminToast, PageHeader, StatusPill, TabBar } from '@/components/admin/AdminUI';
 
-interface AdminPayoutsResponse {
-  payouts: Array<{
-    id: string;
-    amount: string;
-    method: string;
-    target: string;
-    status: string;
-    refNo?: string | null;
-    createdAt: string;
-    vendor: { id: string; storeName: string; slug: string };
-  }>;
-  pagination: { page: number; total: number; totalPages: number };
+interface PayoutRow {
+  id: string;
+  amount: string;
+  method: string;
+  target: string;
+  status: string;
+  refNo?: string | null;
+  createdAt: string;
+  vendor: { id: string; storeName: string; slug: string };
 }
 
 export default function AdminPayoutsPage() {
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
-  const [refInputs, setRefInputs] = useState<Record<string, string>>({});
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [refs, setRefs] = useState<Record<string, string>>({});
+  const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
 
-  const notify = (tone: 'success' | 'error', text: string) =>
-    setToast({ id: String(Date.now()), tone, text });
-
-  const { data } = useQuery({
-    queryKey: ['admin-payouts', statusFilter, page],
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-payouts', status, page],
     queryFn: () =>
-      apiFetch<AdminPayoutsResponse>(`/admin/payouts?status=${statusFilter}&page=${page}`),
+      apiFetch<{ payouts: PayoutRow[]; pagination: { page: number; total: number; totalPages: number } }>(
+        `/admin/payouts?status=${status}&page=${page}`,
+      ),
   });
 
-  const handlePayout = async (id: string, status: 'paid' | 'rejected') => {
+  const handleAction = async (id: string, nextStatus: 'paid' | 'rejected') => {
     try {
       await apiFetch(`/admin/payouts/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ status, refNo: refInputs[id] || `TX-${Date.now()}` }),
+        body: JSON.stringify({ status: nextStatus, refNo: refs[id] || `TX-${Date.now()}` }),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-overview-badge'] });
-      notify('success', `Payout marked ${status}`);
+      setToast({
+        id: String(Date.now()),
+        tone: 'success',
+        text: nextStatus === 'paid' ? 'Marked as paid' : 'Payout rejected',
+      });
     } catch (err) {
-      notify('error', err instanceof Error ? err.message : 'Payout update failed');
+      setToast({ id: String(Date.now()), tone: 'error', text: err instanceof Error ? err.message : 'Update failed' });
     }
   };
 
+  const exportCsv = () => {
+    const rows = data?.payouts ?? [];
+    const header = 'Seller,Amount,Method,Account,Status,Reference,Date\n';
+    const body = rows
+      .map(
+        (r) =>
+          `"${r.vendor.storeName}",${r.amount},${r.method},"${r.target}",${r.status},"${r.refNo || ''}",${r.createdAt}`,
+      )
+      .join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nokshara-payouts-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const rows = data?.payouts ?? [];
+
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[#D2CFC5] pb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker text-[#1B3B2B]">ESCROW &amp; SETTLEMENT</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#111111] mt-1">
-            Vendor Payouts
-          </h1>
+    <div className="space-y-6">
+      <PageHeader
+        title="Payouts & Escrow"
+        description="Approve seller withdrawal requests and record bank or mobile wallet transfer references."
+        actions={
+          <AdminButton variant="secondary" onClick={exportCsv}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </AdminButton>
+        }
+      />
+
+      <TabBar
+        active={status}
+        onChange={(id) => {
+          setStatus(id);
+          setPage(1);
+        }}
+        tabs={[
+          { id: 'all', label: 'All Payouts' },
+          { id: 'requested', label: 'Pending Requests' },
+          { id: 'paid', label: 'Paid' },
+          { id: 'rejected', label: 'Rejected' },
+        ]}
+      />
+
+      <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[14px]">
+            <thead className="bg-[#FAFAF8] text-[12px] font-medium text-[#62625E] border-b border-[#E6E5E0]">
+              <tr>
+                <th className="px-6 py-3">Seller</th>
+                <th className="px-6 py-3">Amount</th>
+                <th className="px-6 py-3">Method &amp; Account</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3">Reference</th>
+                <th className="px-6 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE5]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                    Loading payouts...
+                  </td>
+                </tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[#7A7A75]">
+                    No payout records found.
+                  </td>
+                </tr>
+              ) : (
+                rows.map((p) => (
+                  <tr key={p.id} className="hover:bg-[#FAFAF8]">
+                    <td className="px-6 py-4 font-semibold text-[#111111]">{p.vendor.storeName}</td>
+                    <td className="px-6 py-4 font-semibold tabular-nums">
+                      <Price amount={p.amount} />
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="uppercase text-[12px] font-medium text-[#52524E]">{p.method}</p>
+                      <p className="text-[13px] text-[#111111]">{p.target}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <StatusPill status={p.status} />
+                    </td>
+                    <td className="px-6 py-4">
+                      {p.status === 'requested' ? (
+                        <input
+                          placeholder="Bank / Trx ID"
+                          value={refs[p.id] ?? ''}
+                          onChange={(e) => setRefs({ ...refs, [p.id]: e.target.value })}
+                          className="h-9 w-40 rounded-lg border border-[#D9D8D2] px-2.5 text-[13px]"
+                        />
+                      ) : (
+                        <span className="text-[13px] text-[#62625E]">{p.refNo || '—'}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      {p.status === 'requested' ? (
+                        <div className="inline-flex gap-2">
+                          <AdminButton variant="danger" size="sm" onClick={() => handleAction(p.id, 'rejected')}>
+                            Reject
+                          </AdminButton>
+                          <AdminButton size="sm" onClick={() => handleAction(p.id, 'paid')}>
+                            Mark Paid
+                          </AdminButton>
+                        </div>
+                      ) : (
+                        <span className="text-[12px] text-[#7A7A75]">Settled</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="min-h-[44px] border border-[#D2CFC5] bg-white px-4 text-[15px]"
-        >
-          <option value="all">All Statuses</option>
-          <option value="requested">Requested</option>
-          <option value="processing">Processing</option>
-          <option value="paid">Paid</option>
-          <option value="rejected">Rejected</option>
-        </select>
       </div>
 
-      <DataTable headers={['Vendor', 'Amount', 'Method & Target', 'Bank / MFS Ref', 'Status', 'Action']}>
-        {(data?.payouts || []).map((p) => (
-          <tr key={p.id}>
-            <td className="font-medium">{p.vendor.storeName}</td>
-            <td className="tabular-nums font-medium"><Price amount={p.amount} /></td>
-            <td className="text-[#4A4A48]">{p.method} &bull; {p.target}</td>
-            <td>
-              {p.status === 'paid' || p.status === 'rejected' ? (
-                <span className="text-sm text-[#4A4A48]">{p.refNo || '—'}</span>
-              ) : (
-                <input
-                  type="text"
-                  placeholder="TX Ref #"
-                  value={refInputs[p.id] ?? p.refNo ?? ''}
-                  onChange={(e) => setRefInputs({ ...refInputs, [p.id]: e.target.value })}
-                  className="min-h-[44px] w-40 border border-[#D2CFC5] px-3 text-[15px]"
-                />
-              )}
-            </td>
-            <td>
-              <Badge
-                tone={
-                  p.status === 'paid'
-                    ? 'success'
-                    : p.status === 'rejected'
-                      ? 'danger'
-                      : 'warning'
-                }
-              >
-                {p.status}
-              </Badge>
-            </td>
-            <td>
-              {p.status === 'requested' || p.status === 'processing' ? (
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => handlePayout(p.id, 'paid')}>Mark Paid</Button>
-                  <Button size="sm" variant="danger" onClick={() => handlePayout(p.id, 'rejected')}>
-                    Reject
-                  </Button>
-                </div>
-              ) : (
-                <span className="text-sm text-[#686865]">Settled</span>
-              )}
-            </td>
-          </tr>
-        ))}
-      </DataTable>
-
-      {data && data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-3">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
-          </Button>
-          <span className="text-[14px] tabular-nums text-[#4A4A48]">
-            Page {page} of {data.pagination.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= data.pagination.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      )}
-
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+      <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }

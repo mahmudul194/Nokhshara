@@ -16,10 +16,16 @@ const PredictiveSearchDrawer = dynamic(
   { ssr: false },
 );
 
-export function StorefrontShell({ children }: { children: ReactNode }) {
+export function StorefrontShell({
+  children,
+  announcementText,
+}: {
+  children: ReactNode;
+  announcementText?: string;
+}) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#111111]">
-      <UtilityBar />
+      <UtilityBar announcementText={announcementText} />
       <SiteHeader />
       <main className="flex-1">
         <RouteTransition>{children}</RouteTransition>

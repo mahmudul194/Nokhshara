@@ -685,11 +685,37 @@ const GENDER_SPLIT_ITEMS = [
   },
 ];
 
-export function MenWomenSplit() {
+export interface StorefrontSplitConfig {
+  womenTitle?: string;
+  womenSubtitle?: string;
+  womenImage?: string;
+  menTitle?: string;
+  menSubtitle?: string;
+  menImage?: string;
+}
+
+export function MenWomenSplit({ config }: { config?: StorefrontSplitConfig | null }) {
+  const items = GENDER_SPLIT_ITEMS.map((item, idx) => {
+    if (idx === 0) {
+      return {
+        ...item,
+        title: config?.womenTitle?.trim() || item.title,
+        description: config?.womenSubtitle?.trim() || item.description,
+        image: config?.womenImage?.trim() || item.image,
+      };
+    }
+    return {
+      ...item,
+      title: config?.menTitle?.trim() || item.title,
+      description: config?.menSubtitle?.trim() || item.description,
+      image: config?.menImage?.trim() || item.image,
+    };
+  });
+
   return (
     <section aria-label="Shop Women and Men" className="w-full bg-[#FFFFFF] py-1.5 px-0">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 w-full">
-        {GENDER_SPLIT_ITEMS.map((item, idx) => (
+        {items.map((item, idx) => (
           <ClipUp key={item.title} delay={idx * 0.08} className="w-full">
             <CurtainLink
               href={item.href}
