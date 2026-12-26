@@ -171,7 +171,13 @@ export function SlideOver({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+            <div
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 space-y-5"
+            >
+              {children}
+            </div>
             {footer && (
               <div className="border-t border-[#E6E5E0] bg-[#FAFAF8] px-6 py-4 flex flex-wrap items-center justify-end gap-2.5">
                 {footer}

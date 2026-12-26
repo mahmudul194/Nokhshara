@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
@@ -23,6 +24,12 @@ const CurtainOverlay = dynamic(
 );
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isDashboard =
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/vendor/') ||
+    pathname?.startsWith('/account');
+
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -41,6 +48,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (isDashboard) return;
     const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (isTouch || reduced) return;
@@ -61,7 +69,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       cancelAnimationFrame(rafId);
       lenis.destroy();
     };
-  }, []);
+  }, [isDashboard]);
 
   return (
     <QueryClientProvider client={queryClient}>

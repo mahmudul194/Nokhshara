@@ -139,9 +139,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const counts = overview?.counts;
 
   const renderNav = (onSelect?: () => void) => (
-    <nav className="space-y-5">
+    <nav className="space-y-4">
       {NAV_GROUPS.map((group) => (
-        <div key={group.title} className="space-y-1">
+        <div key={group.title} className="space-y-0.5">
           <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8E88]">
             {group.title}
           </p>
@@ -151,15 +151,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             const badge = item.badgeKey ? (counts?.[item.badgeKey] ?? 0) : 0;
             return (
               <Link
-                key={item.href}
-                href={item.href}
-                onClick={onSelect}
-                className={`flex h-10 items-center justify-between gap-2.5 rounded-lg px-3 text-[14px] transition-colors ${
-                  active
-                    ? 'bg-[#1B3B2B] text-white font-medium'
-                    : 'text-[#3F3F3C] hover:bg-[#EFECE5] hover:text-[#111111]'
-                }`}
-              >
+            key={item.href}
+            href={item.href}
+            onClick={onSelect}
+            className={`flex h-9 items-center justify-between gap-2.5 rounded-lg px-3 text-[14px] transition-colors ${
+              active
+                ? 'bg-[#1B3B2B] text-white font-medium'
+                : 'text-[#3F3F3C] hover:bg-[#EFECE5] hover:text-[#111111]'
+            }`}
+          >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span className="truncate">{item.label}</span>
@@ -196,7 +196,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-3 py-5">{renderNav()}</div>
+        <div
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4"
+        >
+          {renderNav()}
+        </div>
 
         <div className="border-t border-[#E6E5E0] p-4 space-y-2">
           <Link
@@ -269,7 +275,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto px-3 py-4">
+              <div
+                data-lenis-prevent
+                onWheel={(e) => e.stopPropagation()}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4"
+              >
                 {renderNav(() => setMobileOpen(false))}
               </div>
               <div className="border-t border-[#E6E5E0] p-4 space-y-2">
@@ -309,7 +319,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   Esc
                 </button>
               </div>
-              <div className="max-h-[380px] overflow-y-auto p-3 space-y-4">
+              <div
+                data-lenis-prevent
+                onWheel={(e) => e.stopPropagation()}
+                className="max-h-[380px] overflow-y-auto overscroll-contain p-3 space-y-4"
+              >
                 {searchQ.trim().length < 2 ? (
                   <div className="space-y-1">
                     <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8E8E88]">
