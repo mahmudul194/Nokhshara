@@ -113,7 +113,7 @@ export function ProductCard({
       onMouseLeave={() => setHovered(false)}
       className="group flex flex-col"
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE8E1]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F3EE]">
         <CurtainLink
           href={`/product/${product.slug}`}
           label={product.title}
