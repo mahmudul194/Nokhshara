@@ -28,31 +28,39 @@ import { CurtainLink } from '@/components/motion/CurtainTransition';
 const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
   {
     id: 'editorial-hero-1',
-    title: 'Considered Tailoring',
-    subtitle: 'Small-batch architectural garments from independent fashion houses.',
-    imageUrl: '/images/banners/hero-editorial-1.webp',
-    linkUrl: '/shop',
+    title: 'Silk, Sun & Structure.',
+    kicker: '01 / TERRACOTTA EDIT',
+    subtitle: 'Fluid raw-silk tailoring shaped for warm light and unhurried movement.',
+    imageUrl: '/images/banners/hero-og-terracotta.webp',
+    ctaLabel: 'Explore Women',
+    ctaHref: '/collections/women',
   },
   {
     id: 'editorial-hero-2',
-    title: 'Natural Fiber Edit',
-    subtitle: 'Breathable knitwear, raw linen, and hand-finished textures.',
-    imageUrl: '/images/banners/hero-editorial-2.webp',
-    linkUrl: '/collections/women',
+    title: 'Woven in Emerald & Craft.',
+    kicker: '02 / ATELIER CAPSULE',
+    subtitle: 'Champagne handloom textures layered with architectural dark wool.',
+    imageUrl: '/images/banners/hero-og-emerald.webp',
+    ctaLabel: 'Shop Menswear',
+    ctaHref: '/collections/men',
   },
   {
     id: 'editorial-hero-3',
-    title: 'Structured Suiting',
-    subtitle: 'Precision-cut silhouettes built for movement and longevity.',
-    imageUrl: '/images/lookbook/tailoring.webp',
-    linkUrl: '/collections/men',
+    title: 'Cobalt Lines. Clean Utility.',
+    kicker: '03 / OUTERWEAR ARCHIVE',
+    subtitle: 'Cropped proportions and crisp cotton twill built for shifting seasons.',
+    imageUrl: '/images/banners/hero-og-cobalt.webp',
+    ctaLabel: 'Shop Outerwear',
+    ctaHref: '/collections/outerwear',
   },
   {
     id: 'editorial-hero-4',
-    title: 'Everyday Archive',
-    subtitle: 'Neutral staples designed to layer seamlessly across seasons.',
-    imageUrl: '/images/lookbook/handloom.webp',
-    linkUrl: '/shop?sort=newest',
+    title: 'Golden Hour Tailoring.',
+    kicker: '04 / SEASONAL STUDY',
+    subtitle: 'Band-collar linen-wool jackets and breathable ivory shirting.',
+    imageUrl: '/images/banners/hero-og-ochre.webp',
+    ctaLabel: 'Explore Archive',
+    ctaHref: '/shop',
   },
 ];
 
@@ -62,6 +70,7 @@ const SLIDE_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
 export interface HomeCampaignSlide {
   id: string;
   title: string;
+  kicker?: string | null;
   subtitle?: string;
   imageUrl: string;
   linkUrl?: string;
@@ -210,117 +219,161 @@ export function HeroBento({
             onAnimationComplete={handleTrackComplete}
             className="flex h-full w-full will-change-transform"
           >
-            {extendedSlides.map((slide, idx) => (
-              <div key={`${slide.id}-${idx}`} className="relative h-full w-full shrink-0 overflow-hidden">
-                <SafeImage
-                  src={slide.imageUrl}
-                  alt={slide.title}
-                  fill
-                  priority={idx === 0}
-                  loading="eager"
-                  decoding="sync"
-                  sizes="100vw"
-                  className="object-cover object-[72%_top]"
-                />
-              </div>
-            ))}
+            {extendedSlides.map((slide, idx) => {
+              const slidePos = idx % count;
+              const modelOnLeft = slidePos % 2 === 1;
+              return (
+                <div key={`${slide.id}-${idx}`} className="relative h-full w-full shrink-0 overflow-hidden">
+                  <SafeImage
+                    src={slide.imageUrl}
+                    alt={slide.title}
+                    fill
+                    priority={idx === 0}
+                    loading="eager"
+                    decoding="sync"
+                    sizes="100vw"
+                    className={`object-cover ${modelOnLeft ? 'object-[28%_top]' : 'object-[72%_top]'}`}
+                  />
+                </div>
+              );
+            })}
           </m.div>
         </div>
 
-        {/* Clean editorial fade for header and left-aligned text legibility */}
+        {/* Clean editorial fade for header and alternating left/right text legibility */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             background:
-              'linear-gradient(180deg, rgba(20,20,20,0.48) 0%, rgba(20,20,20,0.14) 28%, rgba(20,20,20,0.18) 65%, rgba(20,20,20,0.52) 100%)',
+              'linear-gradient(180deg, rgba(16,16,16,0.44) 0%, rgba(16,16,16,0.10) 26%, rgba(16,16,16,0.12) 68%, rgba(16,16,16,0.44) 100%)',
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-700"
           style={{
             background:
-              'linear-gradient(90deg, rgba(20,20,20,0.48) 0%, rgba(20,20,20,0.18) 42%, rgba(20,20,20,0) 70%)',
+              safeIndex % 2 === 1
+                ? 'linear-gradient(270deg, rgba(16,16,16,0.52) 0%, rgba(16,16,16,0.20) 40%, rgba(16,16,16,0) 68%)'
+                : 'linear-gradient(90deg, rgba(16,16,16,0.52) 0%, rgba(16,16,16,0.20) 40%, rgba(16,16,16,0) 68%)',
           }}
         />
 
-        {/* Forgefit-inspired asymmetric layout: spacer -> mid-frame left copy/CTA -> bottom-left frosted controls */}
-        <div className="relative z-10 h-full w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-[76px] pb-6 flex flex-col gap-6">
+        {/* Alternating asymmetric layout: odd slides align text left, even slides align text right */}
+        <div className="relative z-10 h-full w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 pt-[76px] pb-8 flex flex-col gap-6">
           <div className="flex-1" />
 
-          <div className="max-w-[440px]">
-            <AnimatePresence mode="wait">
-              <m.div
-                key={current.id}
-                initial={reduced ? { opacity: 0 } : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: reduced ? 0.15 : 0.25 }}
-                className="space-y-4"
-              >
-                <h1 className="font-display font-normal text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.98] tracking-[-0.025em] text-[#FFFFFF] text-balance">
-                  {words.map((word, idx) => (
-                    <span key={`${word}-${idx}`} className="inline-block overflow-hidden mr-[0.22em] last:mr-0 align-bottom">
-                      <m.span
-                        className="inline-block will-change-transform"
-                        initial={reduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
-                        animate={{ y: '0%', opacity: 1 }}
-                        transition={{
-                          duration: reduced ? 0.15 : DURATION.section,
-                          delay: reduced ? 0 : idx * 0.055,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                      >
-                        {word}
-                      </m.span>
-                    </span>
-                  ))}
-                </h1>
+          <div
+            className={`w-full flex ${
+              safeIndex % 2 === 1 ? 'justify-end' : 'justify-start'
+            }`}
+          >
+            <div
+              className={`max-w-[490px] ${
+                safeIndex % 2 === 1 ? 'text-right items-end flex flex-col' : 'text-left items-start flex flex-col'
+              }`}
+            >
+              <AnimatePresence mode="wait">
+                <m.div
+                  key={current.id}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: reduced ? 0.15 : 0.25 }}
+                  className={`space-y-4 flex flex-col ${
+                    safeIndex % 2 === 1 ? 'items-end text-right' : 'items-start text-left'
+                  }`}
+                >
+                  {current.kicker && (
+                    <m.p
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: reduced ? 0.15 : 0.35, ease: EASE_OUT_EXPO }}
+                      className="text-[11px] sm:text-[12px] font-medium uppercase tracking-[0.22em] text-[#FFFFFF]/80"
+                    >
+                      {current.kicker}
+                    </m.p>
+                  )}
 
-                {current.subtitle && (
-                  <m.p
+                  <h1 className="font-display font-normal text-[clamp(2.75rem,5vw,4.75rem)] leading-[0.96] tracking-[-0.025em] text-[#FFFFFF] text-balance">
+                    {words.map((word, idx) => (
+                      <span key={`${word}-${idx}`} className="inline-block overflow-hidden mr-[0.2em] last:mr-0 align-bottom">
+                        <m.span
+                          className="inline-block will-change-transform"
+                          initial={reduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
+                          animate={{ y: '0%', opacity: 1 }}
+                          transition={{
+                            duration: reduced ? 0.15 : DURATION.section,
+                            delay: reduced ? 0 : idx * 0.055,
+                            ease: EASE_OUT_EXPO,
+                          }}
+                        >
+                          {word}
+                        </m.span>
+                      </span>
+                    ))}
+                  </h1>
+
+                  {current.subtitle && (
+                    <m.p
+                      initial={reduced ? { opacity: 0 } : { y: 12, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
+                      className="text-[15px] sm:text-[16px] leading-[1.5] text-[#FFFFFF]/85 max-w-[390px] text-balance"
+                    >
+                      {current.subtitle}
+                    </m.p>
+                  )}
+
+                  <m.div
                     initial={reduced ? { opacity: 0 } : { y: 12, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
-                    className="text-[16px] leading-[1.45] text-[#FFFFFF]/82 max-w-[380px] text-balance"
+                    transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.2, ease: EASE_OUT_EXPO }}
+                    className="pt-2"
                   >
-                    {current.subtitle}
-                  </m.p>
-                )}
-
-                <m.div
-                  initial={reduced ? { opacity: 0 } : { y: 12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: reduced ? 0.15 : 0.45, delay: 0.2, ease: EASE_OUT_EXPO }}
-                  className="pt-2"
-                >
-                  <MagneticButton className="inline-block">
-                    <CurtainLink
-                      href={slideHref}
-                      label={current.title}
-                      data-cursor="EXPLORE"
-                      className="group relative inline-flex h-[46px] items-center justify-center rounded-full border border-[#FFFFFF] bg-[#FFFFFF] px-7 text-[14px] font-semibold text-[#111111] transition-colors duration-300 hover:bg-transparent hover:text-[#FFFFFF] overflow-hidden"
-                    >
-                      <span className="relative inline-flex h-[20px] flex-col overflow-hidden leading-[20px]">
-                        <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                          {ctaLabel(slideHref)}
+                    <MagneticButton className="inline-block">
+                      <CurtainLink
+                        href={slideHref}
+                        label={current.title}
+                        data-cursor="EXPLORE"
+                        className="group relative inline-flex h-[46px] items-center justify-center rounded-full border border-[#FFFFFF] bg-[#FFFFFF] px-7 text-[14px] font-semibold text-[#111111] transition-colors duration-300 hover:bg-transparent hover:text-[#FFFFFF] overflow-hidden"
+                      >
+                        <span className="relative inline-flex h-[20px] flex-col overflow-hidden leading-[20px]">
+                          <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full">
+                            {ctaLabel(slideHref)}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
+                          >
+                            {ctaLabel(slideHref)}
+                          </span>
                         </span>
-                        <span
-                          aria-hidden="true"
-                          className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
-                        >
-                          {ctaLabel(slideHref)}
-                        </span>
-                      </span>
-                    </CurtainLink>
-                  </MagneticButton>
+                      </CurtainLink>
+                    </MagneticButton>
+                  </m.div>
                 </m.div>
-              </m.div>
-            </AnimatePresence>
+              </AnimatePresence>
+            </div>
           </div>
 
-          <div className="flex-1" />
+          <div className="flex-1 flex items-end justify-between">
+            <div className="flex items-center gap-2">
+              {heroSlides.map((s, idx) => (
+                <span
+                  key={s.id}
+                  aria-hidden="true"
+                  className={`h-[2px] transition-all duration-500 ${
+                    idx === safeIndex ? 'w-10 bg-[#FFFFFF]' : 'w-4 bg-[#FFFFFF]/35'
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-[12px] tabular-nums tracking-[0.18em] text-[#FFFFFF]/80">
+              {String(safeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+          </div>
         </div>
       </section>
 
