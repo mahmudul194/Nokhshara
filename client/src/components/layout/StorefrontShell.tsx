@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { UtilityBar } from './UtilityBar';
 import { SiteHeader } from './SiteHeader';
@@ -28,11 +29,16 @@ export function StorefrontShell({
   children: ReactNode;
   announcementText?: string;
 }) {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#111111]">
-      <UtilityBar announcementText={announcementText} />
-      <SiteHeader />
-      <main className="flex-1">
+      <div className="fixed top-0 inset-x-0 z-50 flex flex-col">
+        <UtilityBar announcementText={announcementText} />
+        <SiteHeader />
+      </div>
+      <main className={`flex-1 ${isHome ? 'pt-[36px]' : 'pt-[108px]'}`}>
         <RouteTransition>{children}</RouteTransition>
       </main>
       <SiteFooter />

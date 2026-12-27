@@ -62,7 +62,6 @@ export function SiteHeader() {
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cartBounce, setCartBounce] = useState(false);
 
@@ -73,7 +72,6 @@ export function SiteHeader() {
 
   const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
   const prevCount = useRef(cartCount);
-  const lastY = useRef(0);
 
   useEffect(() => {
     if (cartCount > prevCount.current) {
@@ -101,9 +99,7 @@ export function SiteHeader() {
     setHoveredCat(null);
     setAccountOpen(false);
     setMobileMenuOpen(false);
-    setHidden(false);
     const y = window.scrollY;
-    lastY.current = y;
     const threshold = getSolidThreshold();
     setScrolled(y >= threshold);
   }, [pathname, isHome]);
@@ -113,22 +109,6 @@ export function SiteHeader() {
       const y = window.scrollY;
       const threshold = getSolidThreshold();
       setScrolled(y >= threshold);
-      if (!isHome) {
-        if (y > 160 && y > lastY.current + 6) {
-          setHidden(true);
-          setHoveredCat(null);
-        } else if (y < lastY.current - 6 || y < 100) {
-          setHidden(false);
-        }
-      } else {
-        if (y > threshold + 120 && y > lastY.current + 6) {
-          setHidden(true);
-          setHoveredCat(null);
-        } else if (y < lastY.current - 6 || y < threshold) {
-          setHidden(false);
-        }
-      }
-      lastY.current = y;
     };
     syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
@@ -153,23 +133,21 @@ export function SiteHeader() {
 
   return (
     <>
-    <m.header
-      initial={false}
-      animate={{ y: hidden ? '-100%' : '0%' }}
-      transition={{ duration: DURATION.ui, ease: EASE_OUT_EXPO }}
+    <header
       onMouseLeave={() => setHoveredCat(null)}
-      className={`sticky top-0 z-40 transition-colors duration-200 ${isHome ? '-mb-[76px]' : ''} ${
+      className={`relative transition-colors duration-200 ${
         overlayHero
           ? scrolled
-            ? 'border-b border-white/15 bg-[#161A18]/55 backdrop-blur-md text-[#FFFFFF]'
+            ? 'border-b border-white/15 bg-[#161A18]/65 backdrop-blur-md text-[#FFFFFF]'
             : 'border-b border-transparent bg-transparent text-[#FFFFFF]'
           : scrolled
             ? 'border-b border-[#D2CFC5] bg-[#F5F4F0]/98 backdrop-blur-md text-[#111111]'
             : 'border-b border-[#D2CFC5] bg-[#F5F4F0]/95 backdrop-blur-md text-[#111111]'
       }`}
     >
-      <div className="container-monolith flex h-[76px] items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="container-monolith relative flex lg:grid lg:grid-cols-3 h-[72px] items-center justify-between gap-3">
+        {/* Left: mobile menu toggle + desktop nav links */}
+        <div className="flex items-center lg:justify-self-start h-full min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -180,59 +158,62 @@ export function SiteHeader() {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <Link
-            href="/"
-            className={`font-display text-3xl sm:text-4xl tracking-[-0.03em] leading-none shrink-0 transition-colors ${
-              overlayHero ? 'text-[#FFFFFF]' : 'text-[#111111]'
-            }`}
-          >
-            NOKSHARA
-          </Link>
+
+          <nav className="hidden lg:flex items-center gap-1 h-full">
+            {NAV_CATEGORIES.map((cat) => {
+              const active = hoveredCat === cat.label || pathname.startsWith(cat.href.split('?')[0]);
+              return (
+                <CurtainLink
+                  key={cat.label}
+                  href={cat.href}
+                  label={cat.label}
+                  onMouseEnter={() => setHoveredCat(cat.label)}
+                  className={`relative flex items-center px-3.5 h-full text-[15px] font-medium transition-colors whitespace-nowrap first:pl-0 ${
+                    overlayHero
+                      ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
+                      : active
+                        ? 'text-[#1B3B2B]'
+                        : 'text-[#111111]/85 hover:text-[#1B3B2B]'
+                  }`}
+                >
+                  <span>{cat.label}</span>
+                  {active && (
+                    <m.span
+                      layoutId="header-active-bar"
+                      transition={SOFT_SPRING}
+                      className={`absolute inset-x-3.5 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#1B3B2B]'}`}
+                    />
+                  )}
+                </CurtainLink>
+              );
+            })}
+          </nav>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-2 h-full">
-          {NAV_CATEGORIES.map((cat) => {
-            const active = hoveredCat === cat.label || pathname.startsWith(cat.href.split('?')[0]);
-            return (
-              <CurtainLink
-                key={cat.label}
-                href={cat.href}
-                label={cat.label}
-                onMouseEnter={() => setHoveredCat(cat.label)}
-                className={`relative flex items-center px-4 h-full text-[15px] font-medium transition-colors ${
-                  overlayHero
-                    ? 'text-[#FFFFFF]/90 hover:text-[#FFFFFF]'
-                    : active
-                      ? 'text-[#1B3B2B]'
-                      : 'text-[#111111]/85 hover:text-[#1B3B2B]'
-                }`}
-              >
-                <span>{cat.label}</span>
-                {active && (
-                  <m.span
-                    layoutId="header-active-bar"
-                    transition={SOFT_SPRING}
-                    className={`absolute inset-x-4 bottom-0 h-[2px] ${overlayHero ? 'bg-[#FFFFFF]' : 'bg-[#1B3B2B]'}`}
-                  />
-                )}
-              </CurtainLink>
-            );
-          })}
-        </nav>
+        {/* Center: NOKSHARA brand mark */}
+        <Link
+          href="/"
+          className={`absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 lg:justify-self-center font-display text-[26px] sm:text-3xl lg:text-4xl tracking-[-0.03em] leading-none shrink-0 transition-colors ${
+            overlayHero ? 'text-[#FFFFFF]' : 'text-[#111111]'
+          }`}
+        >
+          NOKSHARA
+        </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Right: Search, Wishlist, Account, Bag */}
+        <div className="flex items-center lg:justify-self-end gap-0.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={openSearch}
             aria-label="Search catalog"
-            className={`flex min-h-[42px] min-w-[42px] items-center justify-center gap-2 sm:rounded-full sm:px-4 text-[14px] transition-colors cursor-pointer ${
+            className={`flex min-h-[40px] min-w-[40px] sm:min-h-[42px] sm:min-w-[42px] items-center justify-center gap-2 xl:rounded-full xl:px-4 text-[14px] transition-colors cursor-pointer rounded-full ${
               overlayHero
-                ? 'sm:border sm:border-white/25 sm:bg-white/10 sm:backdrop-blur-md text-[#FFFFFF] hover:bg-white/20'
-                : 'sm:border sm:border-[#D2CFC5] sm:bg-[#EAE8E1]/60 text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111]'
+                ? 'xl:border xl:border-white/25 xl:bg-white/10 xl:backdrop-blur-md text-[#FFFFFF] hover:bg-white/20'
+                : 'xl:border xl:border-[#D2CFC5] xl:bg-[#EAE8E1]/60 text-[#4A4A48] hover:border-[#1B3B2B] hover:text-[#111111]'
             }`}
           >
-            <Search className="h-5 w-5 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">Search items...</span>
+            <Search className="h-5 w-5 xl:h-4 xl:w-4" />
+            <span className="hidden xl:inline">Search items...</span>
           </button>
 
           <Link
@@ -245,7 +226,7 @@ export function SiteHeader() {
             <Heart className="h-5 w-5" />
           </Link>
 
-          <div className="relative">
+          <div className="relative hidden sm:block">
             <button
               type="button"
               onClick={() => setAccountOpen((o) => !o)}
@@ -413,7 +394,7 @@ export function SiteHeader() {
           </m.div>
         )}
       </AnimatePresence>
-    </m.header>
+    </header>
 
       {/* Mobile Navigation Drawer (outside m.header so transform/backdrop-blur never clips fixed inset-0) */}
       <AnimatePresence>
@@ -465,6 +446,13 @@ export function SiteHeader() {
                 ))}
               </div>
               <div className="mt-auto space-y-3 pt-6 border-t border-[#D2CFC5]">
+                <Link
+                  href={user ? portalHref : '/login'}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center justify-center border border-[#D2CFC5] text-[15px] font-medium"
+                >
+                  {user ? 'My Account' : 'Sign In / Register'}
+                </Link>
                 <Link
                   href="/account/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
