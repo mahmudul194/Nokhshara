@@ -31,7 +31,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     title: 'Silk, Sun & Structure.',
     kicker: '01 / TERRACOTTA EDIT',
     subtitle: 'Fluid raw-silk tailoring shaped for warm light and unhurried movement.',
-    imageUrl: '/images/banners/hero-og-terracotta.webp',
+    imageUrl: '/images/banners/hero-hd-terracotta.webp',
     ctaLabel: 'Explore Women',
     ctaHref: '/collections/women',
   },
@@ -40,7 +40,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     title: 'Woven in Emerald & Craft.',
     kicker: '02 / ATELIER CAPSULE',
     subtitle: 'Champagne handloom textures layered with architectural dark wool.',
-    imageUrl: '/images/banners/hero-og-emerald.webp',
+    imageUrl: '/images/banners/hero-hd-emerald.webp',
     ctaLabel: 'Shop Menswear',
     ctaHref: '/collections/men',
   },
@@ -49,7 +49,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     title: 'Cobalt Lines. Clean Utility.',
     kicker: '03 / OUTERWEAR ARCHIVE',
     subtitle: 'Cropped proportions and crisp cotton twill built for shifting seasons.',
-    imageUrl: '/images/banners/hero-og-cobalt.webp',
+    imageUrl: '/images/banners/hero-hd-cobalt.webp',
     ctaLabel: 'Shop Outerwear',
     ctaHref: '/collections/outerwear',
   },
@@ -58,7 +58,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     title: 'Golden Hour Tailoring.',
     kicker: '04 / SEASONAL STUDY',
     subtitle: 'Band-collar linen-wool jackets and breathable ivory shirting.',
-    imageUrl: '/images/banners/hero-og-ochre.webp',
+    imageUrl: '/images/banners/hero-hd-ochre.webp',
     ctaLabel: 'Explore Archive',
     ctaHref: '/shop',
   },
@@ -205,7 +205,7 @@ export function HeroBento({
         onPointerUp={handlePointerUp}
         data-hero-section
         onKeyDown={handleKeyDown}
-        className="relative w-full h-[80svh] sm:h-[calc(100svh-36px)] min-h-[580px] max-h-[920px] overflow-hidden bg-[#141414] outline-none select-none"
+        className="relative w-full h-[66svh] sm:h-[100svh] min-h-[480px] sm:min-h-[600px] max-h-[960px] overflow-hidden bg-[#141414] outline-none select-none"
       >
         {/* Permanently mounted seamless horizontal filmstrip — all slides preloaded */}
         <div className="absolute inset-0 overflow-hidden">
@@ -228,6 +228,7 @@ export function HeroBento({
                     src={slide.imageUrl}
                     alt={slide.title}
                     fill
+                    unoptimized
                     priority={idx === 0}
                     loading="eager"
                     decoding="sync"
