@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AnimatePresence, m, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
+import { Price } from '@/components/ui/Price';
 import { ProductCard, type ProductCardData } from '@/components/storefront/ProductCard';
 import { Marquee } from '@/components/ui/Marquee';
 import { DURATION, EASE_OUT_EXPO, usePrefersReducedMotion } from '@/lib/motion';
@@ -901,6 +902,222 @@ export function FlashDealsSection({
               </div>
             </StepStagger>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NewArrivalCard({
+  product,
+  side,
+  wrapperClass,
+  reduced,
+}: {
+  product: ProductCardData;
+  side: 'left' | 'right';
+  wrapperClass: string;
+  reduced: boolean;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [hovered, setHovered] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'center center'],
+  });
+
+  const dir = side === 'left' ? -1 : 1;
+  const x = useTransform(scrollYProgress, [0, 1], [dir * 52, 0]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [dir * 3.5, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.45, 1], [0.25, 0.85, 1]);
+
+  const primaryImg = product.images[0]?.url || '/images/products/shirt-1.webp';
+  const secondaryImg = product.images[1]?.url || primaryImg;
+  const baseNum = Number(product.basePrice);
+  const saleVariant = product.variants.find(
+    (v) =>
+      v.salePrice !== null &&
+      v.salePrice !== undefined &&
+      Number(v.salePrice) > 0 &&
+      Number(v.salePrice) < Number(v.price ?? baseNum),
+  );
+  const displayPrice = saleVariant ? Number(saleVariant.salePrice) : baseNum;
+  const comparePrice = saleVariant
+    ? Number(saleVariant.price ?? baseNum)
+    : product.compareAtPrice
+      ? Number(product.compareAtPrice)
+      : null;
+
+  return (
+    <div ref={ref} className={wrapperClass}>
+      <m.article
+        style={reduced ? undefined : { x, rotate, scale, opacity }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        data-cursor="VIEW"
+        className="group will-change-transform"
+      >
+        <CurtainLink
+          href={`/product/${product.slug}`}
+          label={product.title}
+          className="block space-y-3"
+        >
+          <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4F3EE]">
+            <SafeImage
+              src={primaryImg}
+              alt={product.title}
+              fill
+              sizes="(min-width:1024px) 32vw, 72vw"
+              className={`object-cover object-center transition-transform duration-700 ease-out ${
+                hovered ? 'scale-[1.04]' : 'scale-100'
+              }`}
+            />
+            {secondaryImg !== primaryImg && (
+              <SafeImage
+                src={secondaryImg}
+                alt={`${product.title} alternate view`}
+                fill
+                sizes="(min-width:1024px) 32vw, 72vw"
+                className={`object-cover object-center transition-opacity duration-500 ${
+                  hovered ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            )}
+          </div>
+
+          <div className="space-y-0.5 pt-0.5">
+            <h3 className="text-[14px] sm:text-[15px] font-medium uppercase tracking-[0.04em] text-[#111111] group-hover:text-[#1B3B2B] transition-colors line-clamp-1">
+              {product.title}
+            </h3>
+            <div className="flex items-baseline gap-2 text-[14px] tabular-nums">
+              <Price amount={displayPrice} className="text-[#5C5B57] font-medium" />
+              {comparePrice && comparePrice > displayPrice && (
+                <Price amount={comparePrice} className="text-[#9A9890] line-through text-[13px]" />
+              )}
+            </div>
+          </div>
+        </CurtainLink>
+      </m.article>
+    </div>
+  );
+}
+
+const NEW_ARRIVAL_SLOTS = [
+  { side: 'left' as const, desktopClass: 'w-[86%] lg:w-[80%] mr-auto lg:mt-0' },
+  { side: 'right' as const, desktopClass: 'w-[84%] lg:w-[76%] ml-auto mt-14 lg:mt-48' },
+  { side: 'left' as const, desktopClass: 'w-[88%] lg:w-[82%] lg:ml-[2%] mt-14 lg:mt-20' },
+  { side: 'right' as const, desktopClass: 'w-[84%] lg:w-[78%] ml-auto lg:mr-[2%] mt-14 lg:mt-36' },
+  { side: 'left' as const, desktopClass: 'w-[82%] lg:w-[76%] mr-auto lg:ml-[2%] mt-14 lg:mt-24' },
+  { side: 'right' as const, desktopClass: 'w-[88%] lg:w-[80%] ml-auto mt-14 lg:mt-32' },
+];
+
+export function NewArrivalsShowcase({
+  products,
+  href = '/shop?sort=newest',
+}: {
+  products: ProductCardData[];
+  href?: string;
+}) {
+  const reduced = usePrefersReducedMotion();
+  const visible = products.slice(0, 6);
+  if (visible.length === 0) return null;
+
+  return (
+    <section
+      aria-label="New Arrivals"
+      className="relative w-full bg-[#FFFFFF] border-b border-[#E5E3DC] overflow-x-clip py-20 lg:py-28"
+    >
+      {/* Mobile clean centered header (keeps cards unobstructed on narrow screens) */}
+      <div className="md:hidden px-5 pb-12 text-center flex flex-col items-center">
+        <p className="kicker text-[#C84B31] mb-2.5">04 / Latest Release</p>
+        <h2 className="leading-[0.9] text-[#111111]">
+          <span className="block font-display italic font-normal text-[clamp(3rem,12vw,4rem)] tracking-[-0.02em]">
+            New
+          </span>
+          <span className="block font-sans font-semibold uppercase text-[clamp(2.25rem,10vw,3.25rem)] tracking-[-0.035em] mt-1">
+            Arrivals
+          </span>
+        </h2>
+        <CurtainLink
+          href={href}
+          label="New Arrivals"
+          className="mt-5 inline-flex items-center gap-2 border-b border-[#111111] pb-1 text-[13px] font-medium uppercase tracking-[0.14em] text-[#111111]"
+        >
+          View All <ArrowRight className="h-3.5 w-3.5" />
+        </CurtainLink>
+      </div>
+
+      {/* Desktop centered sticky title floating between the alternating left/right cards */}
+      <div className="hidden md:flex pointer-events-none absolute inset-0 z-20 justify-center">
+        <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center text-center px-6">
+          <p className="kicker text-[#C84B31] mb-3">04 / Latest Release</p>
+          <h2 className="leading-[0.9] text-[#111111] select-none">
+            <span className="block font-display italic font-normal text-[clamp(3.25rem,6.5vw,5.75rem)] tracking-[-0.02em]">
+              New
+            </span>
+            <span className="block font-sans font-semibold uppercase text-[clamp(2.5rem,5.4vw,4.75rem)] tracking-[-0.035em] mt-1">
+              Arrivals
+            </span>
+          </h2>
+          <CurtainLink
+            href={href}
+            label="New Arrivals"
+            className="pointer-events-auto mt-7 inline-flex items-center gap-2 border-b border-[#111111] pb-1 text-[13px] font-medium uppercase tracking-[0.14em] text-[#111111] hover:text-[#1B3B2B] hover:border-[#1B3B2B] transition-colors"
+          >
+            View All <ArrowRight className="h-3.5 w-3.5" />
+          </CurtainLink>
+        </div>
+      </div>
+
+      {/* Mobile alternating left/right cascade */}
+      <div className="md:hidden relative z-10 px-5 flex flex-col gap-12">
+        {visible.map((product, idx) => (
+          <NewArrivalCard
+            key={product.id}
+            product={product}
+            side={idx % 2 === 0 ? 'left' : 'right'}
+            wrapperClass={idx % 2 === 0 ? 'w-[80%] mr-auto' : 'w-[80%] ml-auto'}
+            reduced={reduced}
+          />
+        ))}
+      </div>
+
+      {/* Desktop asymmetric two-column staggered showcase (cards glide inward from left & right on scroll) */}
+      <div className="hidden md:grid relative z-10 max-w-[1440px] mx-auto px-8 lg:px-12 grid-cols-2 md:gap-x-36 lg:gap-x-60 xl:gap-x-72">
+        <div className="flex flex-col">
+          {visible
+            .filter((_, idx) => idx % 2 === 0)
+            .map((product, i) => {
+              const slot = NEW_ARRIVAL_SLOTS[i * 2] || NEW_ARRIVAL_SLOTS[0];
+              return (
+                <NewArrivalCard
+                  key={product.id}
+                  product={product}
+                  side="left"
+                  wrapperClass={slot.desktopClass}
+                  reduced={reduced}
+                />
+              );
+            })}
+        </div>
+
+        <div className="flex flex-col mt-14 md:mt-0">
+          {visible
+            .filter((_, idx) => idx % 2 === 1)
+            .map((product, i) => {
+              const slot = NEW_ARRIVAL_SLOTS[i * 2 + 1] || NEW_ARRIVAL_SLOTS[1];
+              return (
+                <NewArrivalCard
+                  key={product.id}
+                  product={product}
+                  side="right"
+                  wrapperClass={slot.desktopClass}
+                  reduced={reduced}
+                />
+              );
+            })}
         </div>
       </div>
     </section>

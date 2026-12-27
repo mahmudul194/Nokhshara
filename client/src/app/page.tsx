@@ -1,8 +1,8 @@
 import { StorefrontShell } from '@/components/layout/StorefrontShell';
 import {
-  EditorialProductGrid,
   HeroBento,
   MenWomenSplit,
+  NewArrivalsShowcase,
   PinnedCollectionsSection,
   RethinkWardrobeSection,
   type HomeCampaignSlide,
@@ -52,11 +52,8 @@ export default async function HomePage() {
       <HeroBento slides={homeData.heroSlides} promos={homeData.sidePromos} />
       <RethinkWardrobeSection />
       <MenWomenSplit config={homeData.storefront} />
-      <EditorialProductGrid
-        kicker="04 / Latest Release"
-        title="New Arrivals"
+      <NewArrivalsShowcase
         href="/shop?sort=newest"
-        variant="new"
         products={homeData.newArrivals ?? []}
       />
       <PinnedCollectionsSection />
