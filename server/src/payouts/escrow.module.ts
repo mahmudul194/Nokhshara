@@ -59,17 +59,26 @@ export class EscrowService {
       return;
     }
 
-    const result = await this.prisma.vendorSubOrder.updateMany({
-      where: {
-        fulfillmentStatus: FulfillmentStatus.delivered,
-        escrowStatus: EscrowStatus.held,
-        escrowReleaseAt: { lte: new Date() },
-      },
-      data: { escrowStatus: EscrowStatus.released },
-    });
+    try {
+      const result = await this.prisma.vendorSubOrder.updateMany({
+        where: {
+          fulfillmentStatus: FulfillmentStatus.delivered,
+          escrowStatus: EscrowStatus.held,
+          escrowReleaseAt: { lte: new Date() },
+        },
+        data: { escrowStatus: EscrowStatus.released },
+      });
 
-    if (result.count > 0) {
-      this.logger.log(`Released escrow on ${result.count} matured sub-orders`);
+      if (result.count > 0) {
+        this.logger.log(`Released escrow on ${result.count} matured sub-orders`);
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'P1001' || code === 'P1002' || code === 'P1008' || code === 'P1017') {
+        this.logger.warn(`Escrow release skipped: database temporarily unreachable (${code}). Will retry next hour.`);
+        return;
+      }
+      this.logger.error(`Escrow release failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 }
