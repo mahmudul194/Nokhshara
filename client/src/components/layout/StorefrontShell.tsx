@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { UtilityBar } from './UtilityBar';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { RouteTransition } from '@/components/motion/MotionPrimitives';
@@ -24,7 +23,6 @@ const WelcomePopup = dynamic(
 
 export function StorefrontShell({
   children,
-  announcementText,
 }: {
   children: ReactNode;
   announcementText?: string;
@@ -34,11 +32,8 @@ export function StorefrontShell({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F4F0] text-[#111111]">
-      <div className="fixed top-0 inset-x-0 z-50 flex flex-col">
-        <UtilityBar announcementText={announcementText} />
-        <SiteHeader />
-      </div>
-      <main className={`flex-1 ${isHome ? 'pt-[36px]' : 'pt-[108px]'}`}>
+      <SiteHeader />
+      <main className={`flex-1 ${isHome ? 'pt-0' : 'pt-[92px] sm:pt-[102px]'}`}>
         <RouteTransition>{children}</RouteTransition>
       </main>
       <SiteFooter />
