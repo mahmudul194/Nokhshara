@@ -88,6 +88,31 @@ export class NotificationsService {
       </div>`,
     });
   }
+
+  async sendWelcomeNewsletterEmail(
+    to: string,
+    name: string | undefined,
+    couponCode: string,
+    minSpendNote = 'Valid on orders over BDT 1,500.',
+  ): Promise<void> {
+    const safeName = (name || '').trim().replace(/[&<>"']/g, '');
+    const greeting = safeName ? `Welcome to Nokshara, ${safeName}` : 'Welcome to Nokshara';
+    const safeCode = couponCode.replace(/[&<>"']/g, '');
+    const safeNote = minSpendNote.replace(/[&<>"']/g, '');
+    await this.sendEmail({
+      to,
+      subject: `Your Nokshara welcome code: ${safeCode}`,
+      html: `<div style="font-family:Inter,sans-serif;color:#141416;max-width:520px;margin:0 auto;padding:36px;background:#F5F4F0;border:1px solid #D2CFC5;">
+        <p style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#C84B31;margin:0 0 12px;">New Member Offer</p>
+        <h2 style="margin:0 0 12px;font-weight:600;color:#111111;">${greeting}</h2>
+        <p style="color:#4A4A48;font-size:15px;line-height:1.6;margin:0 0 20px;">Thank you for joining the archive. Use the code below at checkout to unlock your welcome discount.</p>
+        <div style="background:#FFFFFF;border:1px dashed #1B3B2B;padding:18px;text-align:center;margin:0 0 20px;">
+          <p style="margin:0;font-size:26px;letter-spacing:0.18em;font-weight:700;color:#1B3B2B;">${safeCode}</p>
+        </div>
+        <p style="color:#62625E;font-size:13px;margin:0;">${safeNote}</p>
+      </div>`,
+    });
+  }
 }
 
 @Global()

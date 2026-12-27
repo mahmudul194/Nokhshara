@@ -11,14 +11,36 @@ import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
 const STORAGE_KEY = 'nokshara-welcome-popup-dismissed';
 const SHOW_DELAY_MS = 1400;
 
+interface WelcomePopupConfig {
+  enabled: boolean;
+  kicker: string;
+  headline: string;
+  subtitle: string;
+  couponCode: string;
+  minSpendNote: string;
+  imageUrl: string;
+}
+
+const DEFAULT_CONFIG: WelcomePopupConfig = {
+  enabled: true,
+  kicker: 'Welcome to Nokshara',
+  headline: 'Enjoy 10% Off Your First Order',
+  subtitle: 'Get early access to new atelier releases, limited runs, and seasonal edits.',
+  couponCode: 'WELCOME10',
+  minSpendNote: 'Apply this code in your bag or at checkout on orders over BDT 1,500.',
+  imageUrl: '/images/banners/welcome-popup.webp',
+};
+
 export function WelcomePopup() {
   const [open, setOpen] = useState(false);
+  const [config, setConfig] = useState<WelcomePopupConfig>(DEFAULT_CONFIG);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [couponCode, setCouponCode] = useState<string | null>(null);
+  const [minSpendNote, setMinSpendNote] = useState(DEFAULT_CONFIG.minSpendNote);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -28,11 +50,31 @@ export function WelcomePopup() {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-    }, SHOW_DELAY_MS);
+    let cancelled = false;
+    let timer: number | undefined;
 
-    return () => window.clearTimeout(timer);
+    apiFetch<Partial<WelcomePopupConfig>>('/campaigns/welcome-popup')
+      .then((remote) => {
+        if (cancelled) return;
+        const merged = { ...DEFAULT_CONFIG, ...(remote || {}) };
+        setConfig(merged);
+        setMinSpendNote(merged.minSpendNote);
+        if (!merged.enabled) return;
+        timer = window.setTimeout(() => {
+          if (!cancelled) setOpen(true);
+        }, SHOW_DELAY_MS);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        timer = window.setTimeout(() => {
+          if (!cancelled) setOpen(true);
+        }, SHOW_DELAY_MS);
+      });
+
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
 
   const dismiss = () => {
@@ -68,14 +110,19 @@ export function WelcomePopup() {
 
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ subscribed: boolean; welcomeCoupon?: string }>(
-        '/newsletter/subscribe',
-        {
-          method: 'POST',
-          body: JSON.stringify({ email: cleanEmail }),
-        },
-      );
-      setCouponCode(res?.welcomeCoupon || 'WELCOME10');
+      const res = await apiFetch<{
+        subscribed: boolean;
+        welcomeCoupon?: string;
+        minSpendNote?: string;
+      }>('/newsletter/subscribe', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim() || undefined,
+          email: cleanEmail,
+        }),
+      });
+      setCouponCode(res?.welcomeCoupon || config.couponCode || 'WELCOME10');
+      if (res?.minSpendNote) setMinSpendNote(res.minSpendNote);
       try {
         window.localStorage.setItem(STORAGE_KEY, '1');
       } catch {
@@ -98,6 +145,9 @@ export function WelcomePopup() {
       setCopied(false);
     }
   };
+
+  const headlineText = config.headline.trim();
+  const splitMatch = headlineText.match(/^(Enjoy\s+10%\s+Off)\s+(Your\s+First\s+Order)$/i);
 
   return (
     <AnimatePresence>
@@ -124,7 +174,6 @@ export function WelcomePopup() {
             transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
             className="relative z-10 w-full max-w-[840px] overflow-hidden rounded-2xl border border-[#D2CFC5] bg-[#FFFFFF] shadow-2xl grid grid-cols-1 md:grid-cols-12"
           >
-            {/* Floating close button */}
             <button
               type="button"
               onClick={dismiss}
@@ -134,7 +183,6 @@ export function WelcomePopup() {
               <X className="h-4 w-4" />
             </button>
 
-            {/* Left column: Form / Reward */}
             <div className="md:col-span-6 p-7 sm:p-10 flex flex-col justify-center bg-[#FFFFFF]">
               <AnimatePresence mode="wait">
                 {!couponCode ? (
@@ -147,17 +195,23 @@ export function WelcomePopup() {
                     className="space-y-5"
                   >
                     <div className="space-y-2.5 text-center">
-                      <p className="kicker text-[#C84B31]">Welcome to Nokshara</p>
+                      <p className="kicker text-[#C84B31]">{config.kicker}</p>
                       <h2
                         id="welcome-popup-title"
                         className="font-display text-[clamp(2.1rem,3.6vw,2.75rem)] leading-[1.02] tracking-[-0.02em] text-[#111111]"
                       >
-                        Enjoy 10% Off
-                        <br />
-                        Your First Order
+                        {splitMatch ? (
+                          <>
+                            {splitMatch[1]}
+                            <br />
+                            {splitMatch[2]}
+                          </>
+                        ) : (
+                          headlineText
+                        )}
                       </h2>
                       <p className="text-[15px] leading-relaxed text-[#5C5B57] max-w-[320px] mx-auto">
-                        Get early access to new atelier releases, limited runs, and seasonal edits.
+                        {config.subtitle}
                       </p>
                     </div>
 
@@ -248,10 +302,10 @@ export function WelcomePopup() {
                         id="welcome-popup-title"
                         className="font-display text-[2.25rem] leading-[1.05] text-[#111111]"
                       >
-                        Your 10% Code Is Ready
+                        Your Code Is Ready
                       </h2>
                       <p className="text-[14px] text-[#5C5B57] max-w-[300px] mx-auto">
-                        Apply this code in your bag or at checkout on orders over BDT 1,500.
+                        {minSpendNote}
                       </p>
                     </div>
 
@@ -281,10 +335,9 @@ export function WelcomePopup() {
               </AnimatePresence>
             </div>
 
-            {/* Right column: Full-bleed editorial visual */}
             <div className="hidden md:block md:col-span-6 relative min-h-[480px] bg-[#9E462C] overflow-hidden">
               <SafeImage
-                src="/images/banners/welcome-popup.webp"
+                src={config.imageUrl || DEFAULT_CONFIG.imageUrl}
                 alt="Nokshara seasonal editorial portrait"
                 fill
                 sizes="420px"

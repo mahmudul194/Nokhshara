@@ -8,7 +8,21 @@ import { NotificationsService } from '../notifications/notifications.module';
 class SubscribeNewsletterDto {
   @IsEmail()
   email!: string;
+
+  @IsOptional()
+  @IsString()
+  name?: string;
 }
+
+const DEFAULT_WELCOME_POPUP = {
+  enabled: true,
+  kicker: 'Welcome to Nokshara',
+  headline: 'Enjoy 10% Off Your First Order',
+  subtitle: 'Get early access to new atelier releases, limited runs, and seasonal edits.',
+  couponCode: 'WELCOME10',
+  minSpendNote: 'Apply this code in your bag or at checkout on orders over BDT 1,500.',
+  imageUrl: '/images/banners/welcome-popup.webp',
+};
 
 class ContactInquiryDto {
   @IsString()
@@ -160,14 +174,41 @@ export class CampaignsService {
     };
   }
 
-  async subscribeNewsletter(email: string) {
-    const clean = email.trim().toLowerCase();
-    await this.prisma.newsletterSubscriber.upsert({
-      where: { email: clean },
-      update: {},
-      create: { email: clean },
+  async getWelcomePopupConfig() {
+    const setting = await this.prisma.platformSetting.findUnique({ where: { key: 'welcome_popup' } });
+    const value = (setting?.value as Record<string, unknown>) || {};
+    return {
+      enabled: value.enabled !== false,
+      kicker: typeof value.kicker === 'string' && value.kicker.trim() ? value.kicker : DEFAULT_WELCOME_POPUP.kicker,
+      headline: typeof value.headline === 'string' && value.headline.trim() ? value.headline : DEFAULT_WELCOME_POPUP.headline,
+      subtitle: typeof value.subtitle === 'string' && value.subtitle.trim() ? value.subtitle : DEFAULT_WELCOME_POPUP.subtitle,
+      couponCode: typeof value.couponCode === 'string' && value.couponCode.trim() ? value.couponCode.trim().toUpperCase() : DEFAULT_WELCOME_POPUP.couponCode,
+      minSpendNote: typeof value.minSpendNote === 'string' && value.minSpendNote.trim() ? value.minSpendNote : DEFAULT_WELCOME_POPUP.minSpendNote,
+      imageUrl: typeof value.imageUrl === 'string' && value.imageUrl.trim() ? value.imageUrl : DEFAULT_WELCOME_POPUP.imageUrl,
+    };
+  }
+
+  async subscribeNewsletter(email: string, name?: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name?.trim() || null;
+    const popup = await this.getWelcomePopupConfig();
+
+    const subscriber = await this.prisma.newsletterSubscriber.upsert({
+      where: { email: cleanEmail },
+      update: cleanName ? { name: cleanName } : {},
+      create: { email: cleanEmail, name: cleanName },
     });
-    return { subscribed: true, welcomeCoupon: 'WELCOME10' };
+
+    this.notifications
+      .sendWelcomeNewsletterEmail(cleanEmail, cleanName || subscriber.name || undefined, popup.couponCode, popup.minSpendNote)
+      .catch(() => undefined);
+
+    return {
+      subscribed: true,
+      welcomeCoupon: popup.couponCode,
+      minSpendNote: popup.minSpendNote,
+      name: subscriber.name,
+    };
   }
 
   async submitContact(dto: ContactInquiryDto) {
@@ -202,10 +243,16 @@ export class CampaignsController {
     return this.service.getHomeData();
   }
 
+  @Get('campaigns/welcome-popup')
+  @ApiOperation({ summary: 'Get active welcome popup offer configuration' })
+  getWelcomePopup() {
+    return this.service.getWelcomePopupConfig();
+  }
+
   @Post('newsletter/subscribe')
   @ApiOperation({ summary: 'Subscribe to newsletter and receive first-order coupon' })
   subscribe(@Body() dto: SubscribeNewsletterDto) {
-    return this.service.subscribeNewsletter(dto.email);
+    return this.service.subscribeNewsletter(dto.email, dto.name);
   }
 
   @Post('contact')

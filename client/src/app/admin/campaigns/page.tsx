@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Search, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import {
   AdminButton,
   AdminToast,
+  ConfirmDialog,
   ImageUploadField,
   PageHeader,
   StatusPill,
@@ -33,10 +34,29 @@ interface StorefrontConfig {
   menImage?: string;
 }
 
+interface WelcomePopupConfig {
+  enabled: boolean;
+  kicker: string;
+  headline: string;
+  subtitle: string;
+  couponCode: string;
+  minSpendNote: string;
+  imageUrl: string;
+}
+
+interface SubscriberRow {
+  id: string;
+  name?: string | null;
+  email: string;
+  createdAt: string;
+}
+
 export default function AdminStorefrontPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState('hero');
   const [toast, setToast] = useState<{ id: string; tone: 'success' | 'error'; text: string } | null>(null);
+  const [subSearch, setSubSearch] = useState('');
+  const [deleteSub, setDeleteSub] = useState<SubscriberRow | null>(null);
 
   const [newSlide, setNewSlide] = useState({
     title: '',
@@ -55,6 +75,16 @@ export default function AdminStorefrontPage() {
     menImage: '/images/men.avif',
   });
 
+  const [popupConfig, setPopupConfig] = useState<WelcomePopupConfig>({
+    enabled: true,
+    kicker: 'Welcome to Nokshara',
+    headline: 'Enjoy 10% Off Your First Order',
+    subtitle: 'Get early access to new atelier releases, limited runs, and seasonal edits.',
+    couponCode: 'WELCOME10',
+    minSpendNote: 'Apply this code in your bag or at checkout on orders over BDT 1,500.',
+    imageUrl: '/images/banners/welcome-popup.webp',
+  });
+
   const notify = (tone: 'success' | 'error', text: string) =>
     setToast({ id: String(Date.now()), tone, text });
 
@@ -68,13 +98,34 @@ export default function AdminStorefrontPage() {
     queryFn: () => apiFetch<{ value?: StorefrontConfig } | null>('/admin/settings/storefront'),
   });
 
+  const { data: popupSetting } = useQuery({
+    queryKey: ['admin-setting-welcome-popup'],
+    queryFn: () => apiFetch<{ value?: Partial<WelcomePopupConfig> } | null>('/admin/settings/welcome_popup'),
+  });
+
+  const { data: newsletterData, isLoading: loadingSubs } = useQuery({
+    queryKey: ['admin-newsletter', subSearch],
+    queryFn: () =>
+      apiFetch<{ subscribers: SubscriberRow[]; total: number }>(
+        `/admin/newsletter?q=${encodeURIComponent(subSearch)}`,
+      ),
+  });
+
   useEffect(() => {
     if (storefrontSetting?.value) {
       setConfig((prev) => ({ ...prev, ...storefrontSetting.value }));
     }
   }, [storefrontSetting]);
 
+  useEffect(() => {
+    if (popupSetting?.value) {
+      setPopupConfig((prev) => ({ ...prev, ...popupSetting.value }));
+    }
+  }, [popupSetting]);
+
   const heroSlides = (catalog?.campaigns ?? []).filter((c) => c.type === 'hero_slide');
+  const subscribers = newsletterData?.subscribers ?? [];
+  const totalSubs = newsletterData?.total ?? subscribers.length;
 
   const createSlide = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,11 +189,57 @@ export default function AdminStorefrontPage() {
     }
   };
 
+  const savePopupConfig = async () => {
+    try {
+      await apiFetch('/admin/settings/welcome_popup', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          value: {
+            ...popupConfig,
+            couponCode: popupConfig.couponCode.trim().toUpperCase() || 'WELCOME10',
+          },
+        }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-setting-welcome-popup'] });
+      notify('success', 'Welcome popup settings saved');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to save popup settings');
+    }
+  };
+
+  const handleDeleteSubscriber = async () => {
+    if (!deleteSub) return;
+    try {
+      await apiFetch(`/admin/newsletter/${deleteSub.id}`, { method: 'DELETE' });
+      setDeleteSub(null);
+      await queryClient.invalidateQueries({ queryKey: ['admin-newsletter'] });
+      notify('success', 'Subscriber removed');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Failed to delete subscriber');
+    }
+  };
+
+  const exportSubscribersCsv = () => {
+    const header = 'Name,Email,SubscribedAt';
+    const rows = subscribers.map((s) => {
+      const safeName = (s.name || '').replace(/"/g, '""');
+      const safeEmail = s.email.replace(/"/g, '""');
+      return `"${safeName}","${safeEmail}","${new Date(s.createdAt).toISOString()}"`;
+    });
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nokshara-subscribers.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Storefront Editor"
-        description="Edit the actual banners, text, and images displayed on the live Nokshara homepage."
+        description="Edit the banners, text, welcome offer popup, and subscriber list for the live Nokshara storefront."
       />
 
       <TabBar
@@ -152,6 +249,8 @@ export default function AdminStorefrontPage() {
           { id: 'hero', label: 'Hero Slides', count: heroSlides.length },
           { id: 'split', label: 'Women & Men Split' },
           { id: 'announcement', label: 'Top Bar Message' },
+          { id: 'popup', label: 'Welcome Popup' },
+          { id: 'subscribers', label: 'Subscribers', count: totalSubs },
         ]}
       />
 
@@ -302,6 +401,168 @@ export default function AdminStorefrontPage() {
           <AdminButton onClick={saveConfig}>Save Message</AdminButton>
         </div>
       )}
+
+      {tab === 'popup' && (
+        <div className="rounded-xl border border-[#E6E5E0] bg-white p-6 space-y-5 max-w-3xl">
+          <div className="flex items-center justify-between gap-4 border-b border-[#E6E5E0] pb-4">
+            <div>
+              <h2 className="text-[16px] font-semibold text-[#111111]">First-Visit Welcome Offer</h2>
+              <p className="text-[13px] text-[#62625E]">Shown once to new storefront visitors after 1.4 seconds.</p>
+            </div>
+            <label className="inline-flex items-center gap-2.5 text-[14px] font-medium text-[#111111] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={popupConfig.enabled}
+                onChange={(e) => setPopupConfig({ ...popupConfig, enabled: e.target.checked })}
+                className="h-4 w-4 rounded accent-[#1B3B2B]"
+              />
+              <span>{popupConfig.enabled ? 'Enabled' : 'Disabled'}</span>
+            </label>
+          </div>
+
+          <ImageUploadField
+            label="Popup Portrait Image (3:4 recommended)"
+            value={popupConfig.imageUrl}
+            onChange={(url) => setPopupConfig({ ...popupConfig, imageUrl: url })}
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Small Kicker</label>
+              <input
+                value={popupConfig.kicker}
+                onChange={(e) => setPopupConfig({ ...popupConfig, kicker: e.target.value })}
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[13px] font-medium text-[#3F3F3C]">Coupon Code (must exist in Coupons)</label>
+              <input
+                value={popupConfig.couponCode}
+                onChange={(e) => setPopupConfig({ ...popupConfig, couponCode: e.target.value.toUpperCase() })}
+                placeholder="WELCOME10"
+                className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px] uppercase"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Headline</label>
+            <input
+              value={popupConfig.headline}
+              onChange={(e) => setPopupConfig({ ...popupConfig, headline: e.target.value })}
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Subtitle</label>
+            <textarea
+              rows={2}
+              value={popupConfig.subtitle}
+              onChange={(e) => setPopupConfig({ ...popupConfig, subtitle: e.target.value })}
+              className="w-full rounded-lg border border-[#D9D8D2] p-3 text-[14px]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[13px] font-medium text-[#3F3F3C]">Post-Signup Note (also sent in welcome email)</label>
+            <input
+              value={popupConfig.minSpendNote}
+              onChange={(e) => setPopupConfig({ ...popupConfig, minSpendNote: e.target.value })}
+              className="w-full h-10 rounded-lg border border-[#D9D8D2] px-3 text-[14px]"
+            />
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <AdminButton onClick={savePopupConfig}>Save Popup Settings</AdminButton>
+          </div>
+        </div>
+      )}
+
+      {tab === 'subscribers' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative w-full sm:w-80">
+              <Search className="h-4 w-4 text-[#7A7A75] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={subSearch}
+                onChange={(e) => setSubSearch(e.target.value)}
+                placeholder="Search by name or email..."
+                className="h-10 w-full rounded-lg border border-[#D9D8D2] bg-white pl-9 pr-3 text-[14px]"
+              />
+            </div>
+            <AdminButton
+              variant="secondary"
+              disabled={subscribers.length === 0}
+              onClick={exportSubscribersCsv}
+            >
+              <Download className="h-4 w-4" />
+              <span>Export CSV</span>
+            </AdminButton>
+          </div>
+
+          <div className="rounded-xl border border-[#E6E5E0] bg-white overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[14px]">
+                <thead className="bg-[#FAFAF8] text-[12px] font-semibold uppercase tracking-[0.04em] text-[#62625E] border-b border-[#E6E5E0]">
+                  <tr>
+                    <th className="px-5 py-3.5">Name</th>
+                    <th className="px-5 py-3.5">Email</th>
+                    <th className="px-5 py-3.5">Subscribed</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EEEDE8]">
+                  {loadingSubs ? (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-10 text-center text-[#62625E]">
+                        Loading subscribers...
+                      </td>
+                    </tr>
+                  ) : subscribers.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-10 text-center text-[#62625E]">
+                        No newsletter subscribers yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    subscribers.map((s) => (
+                      <tr key={s.id} className="h-14 hover:bg-[#FAFAF8]">
+                        <td className="px-5 py-3 font-medium text-[#111111]">{s.name || '—'}</td>
+                        <td className="px-5 py-3 text-[#3F3F3C]">{s.email}</td>
+                        <td className="px-5 py-3 text-[#62625E] whitespace-nowrap">
+                          {new Date(s.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="px-5 py-3 text-right">
+                          <AdminButton
+                            variant="ghost"
+                            size="sm"
+                            className="text-[#9F1239]"
+                            onClick={() => setDeleteSub(s)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </AdminButton>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteSub)}
+        title="Remove subscriber?"
+        message={`This removes ${deleteSub?.email} from your newsletter subscriber list.`}
+        confirmLabel="Remove"
+        onCancel={() => setDeleteSub(null)}
+        onConfirm={handleDeleteSubscriber}
+      />
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />
     </div>

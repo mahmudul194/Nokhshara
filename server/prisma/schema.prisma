@@ -679,6 +679,7 @@ model FlashSaleItem {
 model NewsletterSubscriber {
   id        String   @id @default(uuid())
   email     String   @unique
+  name      String?
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("newsletter_subscribers")

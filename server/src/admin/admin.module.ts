@@ -1181,6 +1181,40 @@ export class AdminService {
     });
     return { deleted: true };
   }
+
+  async getNewsletterSubscribers(q?: string) {
+    const where: Prisma.NewsletterSubscriberWhereInput = q?.trim()
+      ? {
+          OR: [
+            { email: { contains: q.trim(), mode: 'insensitive' } },
+            { name: { contains: q.trim(), mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const [subscribers, total] = await Promise.all([
+      this.prisma.newsletterSubscriber.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: 500,
+      }),
+      this.prisma.newsletterSubscriber.count({ where }),
+    ]);
+
+    return { subscribers, total };
+  }
+
+  async deleteNewsletterSubscriber(actorId: string, id: string, ip?: string) {
+    await this.prisma.newsletterSubscriber.delete({ where: { id } });
+    await this.audit.log({
+      actorId,
+      action: 'NEWSLETTER_SUBSCRIBER_DELETED',
+      entityType: 'newsletter_subscriber',
+      entityId: id,
+      ipAddress: ip,
+    });
+    return { deleted: true };
+  }
 }
 
 @ApiTags('admin')
@@ -1537,6 +1571,20 @@ export class AdminController {
   @Get('payouts')
   payouts(@Query('status') status?: string, @Query('page') page?: string) {
     return this.service.getPayouts(status, Number(page || 1), 15);
+  }
+
+  @Get('newsletter')
+  newsletter(@Query('q') q?: string) {
+    return this.service.getNewsletterSubscribers(q);
+  }
+
+  @Delete('newsletter/:id')
+  deleteNewsletter(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ) {
+    return this.service.deleteNewsletterSubscriber(user.sub, id, req.ip);
   }
 }
 
