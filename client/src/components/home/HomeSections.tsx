@@ -1032,13 +1032,9 @@ export function NewArrivalsShowcase({
       {/* Mobile clean centered header (keeps cards unobstructed on narrow screens) */}
       <div className="md:hidden px-5 pb-12 text-center flex flex-col items-center">
         <p className="kicker text-[#C84B31] mb-2.5">04 / Latest Release</p>
-        <h2 className="leading-[0.9] text-[#111111]">
-          <span className="block font-display italic font-normal text-[clamp(3rem,12vw,4rem)] tracking-[-0.02em]">
-            New
-          </span>
-          <span className="block font-sans font-semibold uppercase text-[clamp(2.25rem,10vw,3.25rem)] tracking-[-0.035em] mt-1">
-            Arrivals
-          </span>
+        <h2 className="font-display font-normal uppercase leading-[0.94] tracking-[-0.02em] text-[#111111]">
+          <span className="block text-[clamp(2.75rem,11vw,3.75rem)]">New</span>
+          <span className="block text-[clamp(2.75rem,11vw,3.75rem)]">Arrivals</span>
         </h2>
         <CurtainLink
           href={href}
@@ -1053,13 +1049,9 @@ export function NewArrivalsShowcase({
       <div className="hidden md:flex pointer-events-none absolute inset-0 z-20 justify-center">
         <div className="sticky top-0 h-[100svh] flex flex-col items-center justify-center text-center px-6">
           <p className="kicker text-[#C84B31] mb-3">04 / Latest Release</p>
-          <h2 className="leading-[0.9] text-[#111111] select-none">
-            <span className="block font-display italic font-normal text-[clamp(3.25rem,6.5vw,5.75rem)] tracking-[-0.02em]">
-              New
-            </span>
-            <span className="block font-sans font-semibold uppercase text-[clamp(2.5rem,5.4vw,4.75rem)] tracking-[-0.035em] mt-1">
-              Arrivals
-            </span>
+          <h2 className="font-display font-normal uppercase leading-[0.94] tracking-[-0.02em] text-[#111111] select-none">
+            <span className="block text-[clamp(3.25rem,6vw,5.25rem)]">New</span>
+            <span className="block text-[clamp(3.25rem,6vw,5.25rem)]">Arrivals</span>
           </h2>
           <CurtainLink
             href={href}
