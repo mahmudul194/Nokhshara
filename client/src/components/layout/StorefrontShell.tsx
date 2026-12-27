@@ -16,6 +16,11 @@ const PredictiveSearchDrawer = dynamic(
   { ssr: false },
 );
 
+const WelcomePopup = dynamic(
+  () => import('@/components/storefront/WelcomePopup').then((m) => m.WelcomePopup),
+  { ssr: false },
+);
+
 export function StorefrontShell({
   children,
   announcementText,
@@ -33,6 +38,7 @@ export function StorefrontShell({
       <SiteFooter />
       <CartDrawer />
       <PredictiveSearchDrawer />
+      <WelcomePopup />
     </div>
   );
 }
