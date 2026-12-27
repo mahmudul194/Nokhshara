@@ -8,8 +8,9 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { apiFetch } from '@/lib/api';
 import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
 
-const STORAGE_KEY = 'nokshara-welcome-popup-dismissed';
-const SHOW_DELAY_MS = 1400;
+const DISMISSED_SESSION_KEY = 'nokshara-welcome-popup-dismissed';
+const CLAIMED_STORAGE_KEY = 'nokshara-welcome-popup-claimed';
+const SHOW_DELAY_MS = 1200;
 
 interface WelcomePopupConfig {
   enabled: boolean;
@@ -45,42 +46,47 @@ export function WelcomePopup() {
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) === '1') return;
+      if (window.localStorage.getItem(CLAIMED_STORAGE_KEY) === '1') return;
+      if (window.sessionStorage.getItem(DISMISSED_SESSION_KEY) === '1') return;
     } catch {
       return;
     }
 
     let cancelled = false;
-    let timer: number | undefined;
+    let disabledRemotely = false;
 
+    // Show immediately after delay without blocking on slow/cold-starting API
+    const timer = window.setTimeout(() => {
+      if (!cancelled && !disabledRemotely) setOpen(true);
+    }, SHOW_DELAY_MS);
+
+    // Sync live admin popup config in parallel; hide if admin turned it off
     apiFetch<Partial<WelcomePopupConfig>>('/campaigns/welcome-popup')
       .then((remote) => {
         if (cancelled) return;
         const merged = { ...DEFAULT_CONFIG, ...(remote || {}) };
         setConfig(merged);
         setMinSpendNote(merged.minSpendNote);
-        if (!merged.enabled) return;
-        timer = window.setTimeout(() => {
-          if (!cancelled) setOpen(true);
-        }, SHOW_DELAY_MS);
+        if (!merged.enabled) {
+          disabledRemotely = true;
+          window.clearTimeout(timer);
+          setOpen(false);
+        }
       })
       .catch(() => {
-        if (cancelled) return;
-        timer = window.setTimeout(() => {
-          if (!cancelled) setOpen(true);
-        }, SHOW_DELAY_MS);
+        // Keep default config and let popup stay visible
       });
 
     return () => {
       cancelled = true;
-      if (timer) window.clearTimeout(timer);
+      window.clearTimeout(timer);
     };
   }, []);
 
   const dismiss = () => {
     setOpen(false);
     try {
-      window.localStorage.setItem(STORAGE_KEY, '1');
+      window.sessionStorage.setItem(DISMISSED_SESSION_KEY, '1');
     } catch {
       // ignore storage errors
     }
@@ -124,7 +130,7 @@ export function WelcomePopup() {
       setCouponCode(res?.welcomeCoupon || config.couponCode || 'WELCOME10');
       if (res?.minSpendNote) setMinSpendNote(res.minSpendNote);
       try {
-        window.localStorage.setItem(STORAGE_KEY, '1');
+        window.localStorage.setItem(CLAIMED_STORAGE_KEY, '1');
       } catch {
         // ignore storage errors
       }
