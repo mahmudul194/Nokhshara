@@ -30,14 +30,14 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     id: 'editorial-hero-1',
     title: 'Considered Tailoring',
     subtitle: 'Small-batch architectural garments from independent fashion houses.',
-    imageUrl: '/images/banners/hero-2.webp',
+    imageUrl: '/images/banners/hero-editorial-1.webp',
     linkUrl: '/shop',
   },
   {
     id: 'editorial-hero-2',
     title: 'Natural Fiber Edit',
     subtitle: 'Breathable knitwear, raw linen, and hand-finished textures.',
-    imageUrl: '/images/lookbook/handloom.webp',
+    imageUrl: '/images/banners/hero-editorial-2.webp',
     linkUrl: '/collections/women',
   },
   {
@@ -51,7 +51,7 @@ const DEFAULT_HERO_SLIDES: HomeCampaignSlide[] = [
     id: 'editorial-hero-4',
     title: 'Everyday Archive',
     subtitle: 'Neutral staples designed to layer seamlessly across seasons.',
-    imageUrl: '/images/banners/hero-1.webp',
+    imageUrl: '/images/lookbook/handloom.webp',
     linkUrl: '/shop?sort=newest',
   },
 ];
@@ -220,7 +220,7 @@ export function HeroBento({
                   loading="eager"
                   decoding="sync"
                   sizes="100vw"
-                  className="object-cover object-center"
+                  className="object-cover object-[72%_top]"
                 />
               </div>
             ))}
