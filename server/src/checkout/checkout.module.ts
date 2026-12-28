@@ -434,11 +434,15 @@ export class CheckoutService {
     };
   }
 
+  private cleanupRunning = false;
+
   @Cron(CronExpression.EVERY_MINUTE)
   async releaseExpiredReservations(): Promise<void> {
     if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('[PROJECT_REF]')) {
       return;
     }
+    if (this.cleanupRunning) return;
+    this.cleanupRunning = true;
 
     try {
       const expired = await this.prisma.stockReservation.findMany({
@@ -463,11 +467,13 @@ export class CheckoutService {
       this.logger.log(`Released ${expired.length} expired stock reservations`);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      if (code === 'P1001' || code === 'P1002' || code === 'P1008' || code === 'P1017') {
+      if (code === 'P1001' || code === 'P1002' || code === 'P1008' || code === 'P1017' || code === 'P2024') {
         this.logger.warn(`Reservation cleanup skipped: database temporarily unreachable (${code}). Will retry next minute.`);
         return;
       }
       this.logger.error(`Reservation cleanup failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      this.cleanupRunning = false;
     }
   }
 }
