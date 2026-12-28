@@ -42,8 +42,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${instrumentSerif.variable} ${hankenGrotesk.variable} ${hindSiliguri.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=location.pathname;if(/^\\/(admin|vendor\\/|account)/.test(p))return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(sessionStorage.getItem('nokshara_intro_seen')==='1')return;document.documentElement.setAttribute('data-nokshara-intro','pending');}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[#F5F4F0] text-[#111111] antialiased selection:bg-[#1B3B2B] selection:text-[#F5F4F0]">
         <AppProviders>{children}</AppProviders>
       </body>

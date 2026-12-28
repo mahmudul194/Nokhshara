@@ -48,6 +48,41 @@ body {
   overflow-x: clip;
 }
 
+/* Startup intro curtain: visible on frame 0 only when <head> script sets pending */
+[data-intro-curtain] {
+  display: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+html[data-nokshara-intro="pending"] [data-intro-curtain] {
+  display: flex;
+}
+
+html[data-nokshara-intro="pending"] body {
+  overflow: hidden;
+}
+
+[data-intro-curtain][data-exiting="true"] {
+  transform: translate3d(0, -100%, 0);
+}
+
+@keyframes introWordmarkIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+[data-intro-curtain] [data-intro-wordmark] {
+  animation: introWordmarkIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .font-display {
   font-family: var(--font-instrument), Georgia, serif;
 }

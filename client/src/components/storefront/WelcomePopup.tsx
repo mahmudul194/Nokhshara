@@ -10,7 +10,9 @@ import { DURATION, EASE_OUT_EXPO } from '@/lib/motion';
 
 const DISMISSED_SESSION_KEY = 'nokshara-welcome-popup-dismissed';
 const CLAIMED_STORAGE_KEY = 'nokshara-welcome-popup-claimed';
-const SHOW_DELAY_MS = 1200;
+const AFTER_INTRO_DELAY_MS = 500;
+const NO_INTRO_DELAY_MS = 900;
+const INTRO_FALLBACK_TIMEOUT_MS = 3000;
 
 interface WelcomePopupConfig {
   enabled: boolean;
@@ -54,11 +56,32 @@ export function WelcomePopup() {
 
     let cancelled = false;
     let disabledRemotely = false;
+    let showTimer: number | undefined;
+    let fallbackTimer: number | undefined;
 
-    // Show immediately after delay without blocking on slow/cold-starting API
-    const timer = window.setTimeout(() => {
-      if (!cancelled && !disabledRemotely) setOpen(true);
-    }, SHOW_DELAY_MS);
+    const scheduleOpen = (delayMs: number) => {
+      if (cancelled || disabledRemotely || showTimer) return;
+      showTimer = window.setTimeout(() => {
+        if (!cancelled && !disabledRemotely) setOpen(true);
+      }, delayMs);
+    };
+
+    const introPending =
+      document.documentElement.getAttribute('data-nokshara-intro') === 'pending' &&
+      !(window as unknown as { __noksharaIntroDone?: boolean }).__noksharaIntroDone;
+
+    const onIntroDone = () => {
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      scheduleOpen(AFTER_INTRO_DELAY_MS);
+    };
+
+    if (introPending) {
+      // Wait for the NOKSHARA startup curtain transition to finish before showing popup
+      window.addEventListener('nokshara:intro-done', onIntroDone, { once: true });
+      fallbackTimer = window.setTimeout(() => scheduleOpen(0), INTRO_FALLBACK_TIMEOUT_MS);
+    } else {
+      scheduleOpen(NO_INTRO_DELAY_MS);
+    }
 
     // Sync live admin popup config in parallel; hide if admin turned it off
     apiFetch<Partial<WelcomePopupConfig>>('/campaigns/welcome-popup')
@@ -69,7 +92,8 @@ export function WelcomePopup() {
         setMinSpendNote(merged.minSpendNote);
         if (!merged.enabled) {
           disabledRemotely = true;
-          window.clearTimeout(timer);
+          if (showTimer) window.clearTimeout(showTimer);
+          if (fallbackTimer) window.clearTimeout(fallbackTimer);
           setOpen(false);
         }
       })
@@ -79,7 +103,9 @@ export function WelcomePopup() {
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      window.removeEventListener('nokshara:intro-done', onIntroDone);
+      if (showTimer) window.clearTimeout(showTimer);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
     };
   }, []);
 

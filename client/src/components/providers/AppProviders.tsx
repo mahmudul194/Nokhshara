@@ -7,11 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Lenis from 'lenis';
 import { useAuthStore } from '@/stores/authStore';
-
-const BrandedIntro = dynamic(
-  () => import('@/components/motion/MotionPrimitives').then((m) => m.BrandedIntro),
-  { ssr: false },
-);
+import { BrandedIntro } from '@/components/motion/MotionPrimitives';
 
 const FlyToBagOverlay = dynamic(
   () => import('@/components/motion/MotionPrimitives').then((m) => m.FlyToBagOverlay),

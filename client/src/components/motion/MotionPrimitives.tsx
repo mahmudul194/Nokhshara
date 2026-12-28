@@ -525,42 +525,65 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 }
 
 export function BrandedIntro() {
-  const [visible, setVisible] = useState(false);
-  const reduced = usePrefersReducedMotion();
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    if (reduced || typeof sessionStorage === 'undefined') return;
-    if (sessionStorage.getItem('nokshara_intro_seen')) return;
-    setVisible(true);
-    const t = setTimeout(() => {
-      sessionStorage.setItem('nokshara_intro_seen', '1');
-      setVisible(false);
-    }, 850);
-    return () => clearTimeout(t);
-  }, [reduced]);
+    const html = document.documentElement;
+    const isPending = html.getAttribute('data-nokshara-intro') === 'pending';
+
+    const finishIntro = () => {
+      try {
+        sessionStorage.setItem('nokshara_intro_seen', '1');
+      } catch {
+        // ignore storage errors
+      }
+      html.removeAttribute('data-nokshara-intro');
+      (window as unknown as { __noksharaIntroDone?: boolean }).__noksharaIntroDone = true;
+      window.dispatchEvent(new Event('nokshara:intro-done'));
+    };
+
+    if (!isPending) {
+      (window as unknown as { __noksharaIntroDone?: boolean }).__noksharaIntroDone = true;
+      window.dispatchEvent(new Event('nokshara:intro-done'));
+      return;
+    }
+
+    let exitTimer: number | undefined;
+    let doneTimer: number | undefined;
+    let startedExit = false;
+
+    const startExit = () => {
+      if (startedExit) return;
+      startedExit = true;
+      if (exitTimer) window.clearTimeout(exitTimer);
+      setExiting(true);
+      doneTimer = window.setTimeout(finishIntro, 560);
+    };
+
+    // Allow users to click/tap to skip intro immediately
+    const onSkip = () => startExit();
+    window.addEventListener('pointerdown', onSkip, { once: true });
+    exitTimer = window.setTimeout(startExit, 650);
+
+    return () => {
+      window.removeEventListener('pointerdown', onSkip);
+      if (exitTimer) window.clearTimeout(exitTimer);
+      if (doneTimer) window.clearTimeout(doneTimer);
+    };
+  }, []);
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <m.div
-          initial={{ y: '0%' }}
-          animate={{ y: '0%' }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-          className="pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-[#161A18] text-[#F5F4F0]"
-        >
-          <m.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-            className="text-center space-y-2"
-          >
-            <p className="kicker text-[#C84B31]">Archive 04</p>
-            <p className="font-display text-6xl sm:text-8xl tracking-[-0.03em]">NOKSHARA</p>
-          </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
+    <div
+      data-intro-curtain=""
+      data-exiting={exiting ? 'true' : 'false'}
+      aria-hidden="true"
+      className="fixed inset-0 z-[100] items-center justify-center bg-[#161A18] text-[#F5F4F0] cursor-pointer"
+    >
+      <div data-intro-wordmark="" className="text-center space-y-2">
+        <p className="kicker text-[#C84B31]">Archive 04</p>
+        <p className="font-display text-6xl sm:text-8xl tracking-[-0.03em]">NOKSHARA</p>
+      </div>
+    </div>
   );
 }
 
